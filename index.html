@@ -251,7 +251,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       width: 100%;
-      max-width: 450px;
+      max-width: 440px;
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -266,18 +266,6 @@
       font-size: 13px;
       font-weight: 800;
       color: #38bdf8;
-    }
-
-    /* Hidden Audio YouTube Container */
-    #hidden-yt-audio-rack {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      left: -9999px;
-      top: -9999px;
-      opacity: 0;
-      pointer-events: none;
-      overflow: hidden;
     }
 
     /* Body Layout: Left Sidebar + Main Workspace */
@@ -1684,35 +1672,28 @@
       </div>
     </header>
 
-    <!-- Instant YouTube / Web Video & Audio Link Modal -->
+    <!-- Instant YouTube / Web Video Link Modal -->
     <div class="modal-backdrop" id="link-modal">
       <div class="modal-box">
         <div class="modal-head">
-          <span>Stream YouTube / Web Video &amp; Audio URL</span>
+          <span>Stream YouTube / Web Video URL</span>
           <button class="sb-mini-btn" id="close-link-modal-btn">&times;</button>
         </div>
         <div class="form-field">
-          <label>Paste YouTube Link or Direct Media URL</label>
+          <label>Paste YouTube Link or Direct Video URL</label>
           <input type="url" id="web-url-input" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/...">
         </div>
         <div class="form-grid-2">
           <div class="form-field">
             <label>Custom Label (Optional)</label>
-            <input type="text" id="web-url-title" placeholder="e.g., Background Music / Keynote">
+            <input type="text" id="web-url-title" placeholder="e.g., Keynote Live Stream">
           </div>
           <div class="form-field">
-            <label>Load Into Screen or Audio CH</label>
+            <label>Load Into Screen</label>
             <select id="web-url-target">
-              <optgroup label="Video Screens (Video + Audio)">
-                <option value="V1">Screen 1 (SCR 1)</option>
-                <option value="V2">Screen 2 (SCR 2)</option>
-                <option value="V3">Screen 3 (SCR 3)</option>
-              </optgroup>
-              <optgroup label="Audio Channels (Sound Only)">
-                <option value="A1">Audio Channel 1 (CH 1 - Sound Only)</option>
-                <option value="A2">Audio Channel 2 (CH 2 - Sound Only)</option>
-                <option value="A3">Audio Channel 3 (CH 3 - Sound Only)</option>
-              </optgroup>
+              <option value="1">Screen 1 (SCR 1)</option>
+              <option value="2">Screen 2 (SCR 2)</option>
+              <option value="3">Screen 3 (SCR 3)</option>
             </select>
           </div>
         </div>
@@ -1740,9 +1721,6 @@
       </div>
     </div>
 
-    <!-- Hidden Rack for Audio-Only YouTube Streams -->
-    <div id="hidden-yt-audio-rack"></div>
-
     <!-- Main Workspace Body -->
     <div class="workspace-body">
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -1768,7 +1746,7 @@
 
         <div class="sb-section-head">
           <span id="current-folder-label">All Media (0)</span>
-          <span style="font-size:9px; color:#64748b;">Active Screen / CH</span>
+          <span style="font-size:9px; color:#64748b;">Active Screen</span>
         </div>
         <div class="media-bin-list" id="media-bin-list"></div>
       </aside>
@@ -2224,9 +2202,9 @@
     ];
 
     const audioDecks = [
-      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, loop: false, volume: 1.0, paused: false, isSeeking: false },
-      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, loop: false, volume: 1.0, paused: false, isSeeking: false },
-      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, loop: false, volume: 1.0, paused: false, isSeeking: false }
+      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, loop: false, volume: 1.0, isSeeking: false }
     ];
 
     let liveDeckId = 1;
@@ -2406,7 +2384,7 @@
       return id;
     }
 
-    function registerWebLink(rawUrl, customTitle, preferredType) {
+    function registerWebLink(rawUrl, customTitle) {
       const cleanUrl = (rawUrl || '').trim();
       if (!cleanUrl) return -1;
 
@@ -2436,8 +2414,6 @@
           if (seg) inferredName = decodeURIComponent(seg);
         } catch (e) {}
 
-        const detected = detectPlayableCategory(cleanUrl, '');
-        const cat = preferredType === 'audio' ? 'audio' : (detected || 'video');
         const label = (customTitle && customTitle.trim()) ? customTitle.trim() : inferredName;
         mediaRegistry.push({
           id,
@@ -2445,7 +2421,7 @@
           size: 0,
           file: null,
           url: cleanUrl,
-          category: cat,
+          category: 'video',
           folderPath,
           isRemote: true
         });
@@ -2476,21 +2452,18 @@
       if (idx === -1) return;
       const item = mediaRegistry[idx];
 
-      // Unload from any Video Screens currently using it
       decks.forEach(d => {
         if (d.mediaId === mediaId) {
           assignVisualToDeck(d.id, -1);
         }
       });
 
-      // Unload from any Audio Channels currently using it
       audioDecks.forEach(a => {
         if (a.mediaId === mediaId) {
           assignAudioToDeck(a.id, -1);
         }
       });
 
-      // Remove any cues referencing this media
       for (let i = showCues.length - 1; i >= 0; i--) {
         if (showCues[i].mediaId === mediaId) {
           showCues.splice(i, 1);
@@ -2498,7 +2471,6 @@
       }
       renderCueTable();
 
-      // Revoke local blob URL to free RAM
       if (!item.isRemote && item.url && item.url.startsWith('blob:')) {
         try {
           URL.revokeObjectURL(item.url);
@@ -2549,13 +2521,10 @@
       const urlVal = webUrlInput.value.trim();
       if (!urlVal) return;
 
-      const targetVal = webUrlTarget.value || 'V1';
-      const isAudioTarget = targetVal.startsWith('A');
-      const targetNum = parseInt(targetVal.slice(1), 10) || 1;
-
-      const id = registerWebLink(urlVal, webUrlTitle.value, isAudioTarget ? 'audio' : 'video');
+      const id = registerWebLink(urlVal, webUrlTitle.value);
       if (id < 0) return;
 
+      const targetScr = parseInt(webUrlTarget.value, 10) || 1;
       webUrlInput.value = '';
       webUrlTitle.value = '';
       linkModal.classList.remove('active');
@@ -2564,12 +2533,7 @@
       refreshAllDropdowns();
 
       if (loadImmediately) {
-        if (isAudioTarget) {
-          assignAudioToDeck(targetNum, id);
-          setLiveAudioDeck(targetNum);
-        } else {
-          assignVisualToDeck(targetNum, id);
-        }
+        assignVisualToDeck(targetScr, id);
       }
     }
 
@@ -2631,8 +2595,6 @@
         let catMatch = true;
         if (selectedCategoryFilter === 'video') {
           catMatch = item.category === 'video' || item.category === 'youtube';
-        } else if (selectedCategoryFilter === 'audio') {
-          catMatch = item.category === 'audio' || item.category === 'youtube';
         } else if (selectedCategoryFilter !== 'all') {
           catMatch = item.category === selectedCategoryFilter;
         }
@@ -2688,50 +2650,12 @@
         folderInfo.title = 'Folder: ' + item.folderPath;
         folderInfo.innerHTML = '&#128194; ' + item.folderPath;
 
+        const actions = document.createElement('div');
+        actions.className = 'bin-actions';
+
         let anyAssigned = false;
 
-        if (item.category !== 'audio') {
-          const visActions = document.createElement('div');
-          visActions.className = 'bin-actions';
-          [1, 2, 3].forEach(scr => {
-            const b = document.createElement('button');
-            b.className = 'assign-pill';
-            const vDeck = decks.find(d => d.id === scr);
-            const isAssigned = vDeck && vDeck.mediaId === item.id;
-            const isLiveNow = isAssigned && !isBlackout && liveDeckId === scr;
-
-            if (isLiveNow) {
-              b.classList.add('assigned-live-video');
-              b.textContent = 'SCR ' + scr + ' - LIVE';
-              anyAssigned = true;
-            } else if (isAssigned) {
-              b.classList.add('assigned-deck');
-              b.textContent = 'SCR ' + scr + ' - SET';
-              anyAssigned = true;
-            } else {
-              b.textContent = 'SCR ' + scr;
-            }
-
-            b.addEventListener('click', () => {
-              if (isAssigned) {
-                setLiveDeck(scr);
-              } else {
-                assignVisualToDeck(scr, item.id);
-              }
-            });
-            visActions.appendChild(b);
-          });
-          card.appendChild(top);
-          card.appendChild(folderInfo);
-          card.appendChild(visActions);
-        } else {
-          card.appendChild(top);
-          card.appendChild(folderInfo);
-        }
-
-        if (item.category === 'audio' || item.category === 'youtube') {
-          const audActions = document.createElement('div');
-          audActions.className = 'bin-actions';
+        if (item.category === 'audio') {
           [1, 2, 3].forEach(ch => {
             const b = document.createElement('button');
             b.className = 'assign-pill';
@@ -2758,15 +2682,46 @@
                 assignAudioToDeck(ch, item.id);
               }
             });
-            audActions.appendChild(b);
+            actions.appendChild(b);
           });
-          card.appendChild(audActions);
+        } else {
+          [1, 2, 3].forEach(scr => {
+            const b = document.createElement('button');
+            b.className = 'assign-pill';
+            const vDeck = decks.find(d => d.id === scr);
+            const isAssigned = vDeck && vDeck.mediaId === item.id;
+            const isLiveNow = isAssigned && !isBlackout && liveDeckId === scr;
+
+            if (isLiveNow) {
+              b.classList.add('assigned-live-video');
+              b.textContent = 'SCR ' + scr + ' - LIVE';
+              anyAssigned = true;
+            } else if (isAssigned) {
+              b.classList.add('assigned-deck');
+              b.textContent = 'SCR ' + scr + ' - SET';
+              anyAssigned = true;
+            } else {
+              b.textContent = 'SCR ' + scr;
+            }
+
+            b.addEventListener('click', () => {
+              if (isAssigned) {
+                setLiveDeck(scr);
+              } else {
+                assignVisualToDeck(scr, item.id);
+              }
+            });
+            actions.appendChild(b);
+          });
         }
 
         if (anyAssigned) {
           card.classList.add('has-assignment');
         }
 
+        card.appendChild(top);
+        card.appendChild(folderInfo);
+        card.appendChild(actions);
         binListEl.appendChild(card);
       });
     }
@@ -2786,7 +2741,6 @@
     const audioChannels = document.getElementById('audio-channels');
     const programScreen = document.getElementById('program-screen');
     const fullStageOverlay = document.getElementById('full-stage-overlay');
-    const hiddenYtAudioRack = document.getElementById('hidden-yt-audio-rack');
     const liveStatusText = document.getElementById('live-status-text');
     const liveAudioStatus = document.getElementById('live-audio-status');
     const hdmiWinStatus = document.getElementById('hdmi-win-status');
@@ -3059,7 +3013,6 @@
 
     function buildAudioUI() {
       audioChannels.innerHTML = '';
-      hiddenYtAudioRack.innerHTML = '';
 
       audioDecks.forEach(aDeck => {
         const strip = document.createElement('div');
@@ -3069,9 +3022,6 @@
         audioEl.preload = 'auto';
         audioEl.loop = aDeck.loop;
         audioEl.volume = 1.0;
-
-        const audioYt = createYouTubeIframe();
-        hiddenYtAudioRack.appendChild(audioYt);
 
         const lineTop = document.createElement('div');
         lineTop.className = 'a-line-top';
@@ -3145,14 +3095,6 @@
         resetBtn.className = 'ctrl-btn';
         resetBtn.textContent = '0:00';
         resetBtn.addEventListener('click', () => {
-          const media = aDeck.mediaId >= 0 ? mediaRegistry.find(m => m.id === aDeck.mediaId) : null;
-          if (media && media.category === 'youtube') {
-            aDeck.paused = false;
-            postYouTubeCommand(audioYt, 'seekTo', [0, true]);
-            postYouTubeCommand(audioYt, 'playVideo');
-            updateLiveAudioState();
-            return;
-          }
           const isLive = !isAudioMuted && aDeck.id === liveAudioId;
           connectElementToRouter(audioEl, isLive ? aDeck.volume : 0);
           audioEl.currentTime = 0;
@@ -3223,7 +3165,6 @@
         domRefs.audio[aDeck.id] = {
           strip,
           audioEl,
-          yt: audioYt,
           onAirBtn,
           playPauseBtn,
           seekSlider,
@@ -3261,14 +3202,13 @@
         select.innerHTML = '<option value="-1">-- Empty / Select Audio --</option>';
 
         const audioItems = mediaRegistry.filter(m =>
-          (m.category === 'audio' || m.category === 'youtube') &&
+          m.category === 'audio' &&
           (selectedFolderPath === 'All Media' || m.folderPath === selectedFolderPath || m.folderPath.startsWith(selectedFolderPath + '/') || m.id === currentId)
         );
         audioItems.forEach(item => {
           const opt = document.createElement('option');
           opt.value = String(item.id);
-          const prefix = item.category === 'youtube' ? '[YT] ' : '';
-          opt.textContent = prefix + item.name;
+          opt.textContent = item.name;
           if (item.id === currentId) opt.selected = true;
           select.appendChild(opt);
         });
@@ -3368,11 +3308,9 @@
       if (!aDeck || !ref) return;
 
       aDeck.mediaId = mediaId;
-      aDeck.paused = false;
       ref.audioEl.pause();
       ref.audioEl.removeAttribute('src');
       ref.audioEl.load();
-      ref.yt.src = '';
       ref.seekSlider.value = '0';
       ref.timeLabel.textContent = '00:00/00:00';
 
@@ -3383,15 +3321,8 @@
         return;
       }
 
-      if (media.category === 'youtube') {
-        const isLive = !isAudioMuted && aDeck.id === liveAudioId;
-        ref.yt.src = buildYouTubeEmbedUrl(media.ytId, !isLive, aDeck.loop);
-        ref.timeLabel.textContent = 'YT AUDIO';
-      } else {
-        ref.audioEl.src = media.url;
-        ref.audioEl.currentTime = 0;
-      }
-
+      ref.audioEl.src = media.url;
+      ref.audioEl.currentTime = 0;
       refreshAllDropdowns();
       updateLiveAudioState();
     }
@@ -3424,15 +3355,6 @@
       audioDecks.forEach(aDeck => {
         const ref = domRefs.audio[aDeck.id];
         if (!ref) return;
-        const media = aDeck.mediaId >= 0 ? mediaRegistry.find(m => m.id === aDeck.mediaId) : null;
-
-        if (media && media.category === 'youtube') {
-          const isStopped = aDeck.paused;
-          ref.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + aDeck.keyToggle + ']';
-          ref.playPauseBtn.classList.toggle('paused-state', isStopped);
-          return;
-        }
-
         const aud = ref.audioEl;
         const isStopped = aud.paused;
         ref.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + aDeck.keyToggle + ']';
@@ -3564,17 +3486,8 @@
     function togglePlayPauseAudio(audioId) {
       const aDeck = audioDecks.find(a => a.id === audioId);
       const ref = domRefs.audio[audioId];
-      if (!aDeck || !ref || aDeck.mediaId < 0) return;
+      if (!aDeck || !ref || !ref.audioEl.src) return;
 
-      const media = mediaRegistry.find(m => m.id === aDeck.mediaId);
-      if (media && media.category === 'youtube') {
-        aDeck.paused = !aDeck.paused;
-        postYouTubeCommand(ref.yt, aDeck.paused ? 'pauseVideo' : 'playVideo');
-        updateLiveAudioState();
-        return;
-      }
-
-      if (!ref.audioEl.src) return;
       const isLive = !isAudioMuted && aDeck.id === liveAudioId;
       connectElementToRouter(ref.audioEl, isLive ? aDeck.volume : 0);
 
@@ -3591,12 +3504,7 @@
       isAudioMuted = false;
       const ref = domRefs.audio[audioId];
       const aDeck = audioDecks.find(a => a.id === audioId);
-      const media = (aDeck && aDeck.mediaId >= 0) ? mediaRegistry.find(m => m.id === aDeck.mediaId) : null;
-
-      if (media && media.category === 'youtube' && ref) {
-        aDeck.paused = false;
-        postYouTubeCommand(ref.yt, 'playVideo');
-      } else if (ref && ref.audioEl.src) {
+      if (ref && ref.audioEl.src) {
         connectElementToRouter(ref.audioEl, aDeck ? aDeck.volume : 1);
         if (ref.audioEl.paused) {
           ref.audioEl.play().catch(() => {});
@@ -3684,19 +3592,13 @@
         const isLive = !isAudioMuted && aDeck.id === liveAudioId;
         ref.strip.classList.toggle('is-live', isLive);
 
-        const media = aDeck.mediaId >= 0 ? mediaRegistry.find(m => m.id === aDeck.mediaId) : null;
-        if (media && media.category === 'youtube') {
-          postYouTubeCommand(ref.yt, 'setVolume', [Math.round(aDeck.volume * 100)]);
-          postYouTubeCommand(ref.yt, isLive ? 'unMute' : 'mute');
+        if (ref.audioEl._gainNode) {
+          ref.audioEl.muted = false;
+          ref.audioEl.volume = 1.0;
+          ref.audioEl._gainNode.gain.value = isLive ? aDeck.volume : 0;
         } else {
-          if (ref.audioEl._gainNode) {
-            ref.audioEl.muted = false;
-            ref.audioEl.volume = 1.0;
-            ref.audioEl._gainNode.gain.value = isLive ? aDeck.volume : 0;
-          } else {
-            ref.audioEl.muted = !isLive;
-            ref.audioEl.volume = aDeck.volume;
-          }
+          ref.audioEl.muted = !isLive;
+          ref.audioEl.volume = aDeck.volume;
         }
 
         ref.onAirBtn.textContent = isLive ? 'ON AIR [' + aDeck.keySend + ']' : 'TAKE [' + aDeck.keySend + ']';
