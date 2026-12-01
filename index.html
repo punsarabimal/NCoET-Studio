@@ -225,7 +225,7 @@
 
     /* Collapsible Left Sidebar */
     .left-sidebar {
-      width: 235px;
+      width: 265px;
       background: var(--bg-panel);
       border-right: 1px solid var(--border-subtle);
       display: flex;
@@ -242,13 +242,13 @@
     }
 
     .sb-section-head {
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-secondary);
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(0, 0, 0, 0.25);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -270,8 +270,9 @@
       background: var(--bg-elevated);
     }
 
-    .folder-list {
-      max-height: 155px;
+    /* Folder Tree Styling */
+    .folder-tree {
+      max-height: 175px;
       overflow-y: auto;
       padding: 5px;
       border-bottom: 1px solid var(--border-subtle);
@@ -280,27 +281,49 @@
       gap: 2px;
     }
 
-    .folder-item {
+    .tree-node {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 8px;
+      padding: 5px 7px;
       border-radius: 4px;
       font-size: 11px;
       color: var(--text-secondary);
       cursor: pointer;
+      gap: 4px;
     }
 
-    .folder-item:hover {
+    .tree-node:hover {
       background: var(--bg-card);
       color: var(--text-primary);
     }
 
-    .folder-item.active {
-      background: rgba(59, 130, 246, 0.18);
+    .tree-node.active {
+      background: rgba(59, 130, 246, 0.2);
       color: #60a5fa;
       font-weight: 700;
-      border: 1px solid rgba(59, 130, 246, 0.35);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .tree-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .tree-branch {
+      font-family: ui-monospace, monospace;
+      color: #475569;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .tree-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .folder-count {
@@ -309,6 +332,40 @@
       padding: 1px 5px;
       border-radius: 8px;
       color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Category Filter Pills (All / Videos / Images / Music) */
+    .cat-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      padding: 5px 6px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .cat-pill {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      padding: 3px 2px;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .cat-pill:hover {
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .cat-pill.active {
+      background: var(--accent-blue);
+      color: #ffffff;
     }
 
     .media-bin-list {
@@ -317,18 +374,22 @@
       padding: 6px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .bin-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 4px;
+      border-radius: 5px;
       padding: 6px 7px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
+    }
+
+    .bin-card.has-assignment {
+      border-color: #3b82f6;
     }
 
     .bin-card-top {
@@ -357,6 +418,16 @@
       overflow: hidden;
       text-overflow: ellipsis;
       font-size: 10px;
+      font-weight: 600;
+    }
+
+    .bin-folder-tag {
+      font-size: 9px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 2px;
     }
 
     .bin-actions {
@@ -364,6 +435,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
+      margin-top: 1px;
     }
 
     .assign-pill {
@@ -373,16 +445,37 @@
       border: 1px solid var(--border-strong);
       padding: 3px 0;
       font-size: 9px;
-      font-weight: 700;
+      font-weight: 800;
       border-radius: 3px;
       cursor: pointer;
       text-align: center;
+      transition: all 0.1s ease;
     }
 
     .assign-pill:hover {
-      background: var(--accent-blue);
-      color: #ffffff;
       border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    /* Highlighted states showing which Screen/Channel currently holds this media */
+    .assign-pill.assigned-deck {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .assign-pill.assigned-live-video {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+    }
+
+    .assign-pill.assigned-live-audio {
+      background: var(--tally-green);
+      border-color: #6ee7b7;
+      color: #022c22;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
     }
 
     /* Main Tab Views Container */
@@ -456,10 +549,15 @@
       gap: 7px;
       min-width: 0;
       min-height: 0;
+      align-items: center;
+      justify-items: center;
     }
 
     .mv-box {
       position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
       background: #000000;
       border: 2px solid var(--border-subtle);
       border-radius: 4px;
@@ -469,7 +567,7 @@
       justify-content: center;
       cursor: pointer;
       min-width: 0;
-      min-height: 95px;
+      min-height: 90px;
     }
 
     .mv-box.is-live {
@@ -591,15 +689,29 @@
       background: var(--tally-red);
     }
 
-    .program-monitor-frame {
-      position: relative;
+    .program-stage-wrap {
       flex: 1;
-      background: #000000;
-      border: 2px solid var(--tally-red-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #040508;
       border-radius: 4px;
       overflow: hidden;
       min-width: 0;
       min-height: 140px;
+    }
+
+    .program-monitor-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      max-width: 100%;
+      max-height: 100%;
+      background: #000000;
+      border: 2px solid var(--tally-red-dark);
+      border-radius: 4px;
+      overflow: hidden;
     }
 
     .program-monitor-frame video,
@@ -1036,7 +1148,7 @@
       flex-wrap: wrap;
     }
 
-    /* TAB 2, 3, 4: DEDICATED STUDIO PAGES */
+    /* DEDICATED STUDIO PAGES (CUE LIST, GRAPHICS, AUDIO ROUTING, SCREEN SIZE) */
     .page-container {
       flex: 1;
       padding: 12px;
@@ -1142,6 +1254,43 @@
       border-color: var(--tally-green);
     }
 
+    /* Aspect Ratio Cards */
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .ratio-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .ratio-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .ratio-card.active {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .ratio-preview-box {
+      border: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border-radius: 3px;
+    }
+
     /* Footer */
     .studio-footer {
       min-height: 24px;
@@ -1230,14 +1379,14 @@
         top: 0;
         left: 0;
         bottom: 0;
-        width: 260px;
-        max-width: 82vw;
+        width: 270px;
+        max-width: 84vw;
         box-shadow: 6px 0 24px rgba(0, 0, 0, 0.75);
         transform: translateX(0);
       }
 
       .left-sidebar.collapsed {
-        width: 260px;
+        width: 270px;
         transform: translateX(-105%);
       }
 
@@ -1256,9 +1405,7 @@
         height: auto;
       }
 
-      .program-monitor-frame {
-        aspect-ratio: 16 / 9;
-        height: auto;
+      .program-stage-wrap {
         min-height: 180px;
       }
 
@@ -1328,6 +1475,7 @@
           <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
           <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
           <button class="tab-btn" data-tab="tab-routing">Audio Routing</button>
+          <button class="tab-btn" data-tab="tab-display" id="display-tab-btn">Screen Size (16:9)</button>
         </nav>
       </div>
 
@@ -1346,20 +1494,28 @@
     <div class="workspace-body">
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <!-- Collapsible Left Folder & Media Sidebar -->
+      <!-- Collapsible Left Folder Tree & Media Sidebar -->
       <aside class="left-sidebar" id="left-sidebar">
         <div class="sb-section-head">
-          <span>Show Folders</span>
+          <span>Folder Tree</span>
           <div style="display:flex; gap:4px;">
             <button class="sb-mini-btn" id="new-folder-btn">+ New</button>
             <button class="sb-mini-btn" id="close-sidebar-btn" title="Close Sidebar">&times;</button>
           </div>
         </div>
-        <div class="folder-list" id="folder-list"></div>
+        <div class="folder-tree" id="folder-tree"></div>
+
+        <!-- Category Filter Tabs: All / Videos / Images / Music -->
+        <div class="cat-filter-bar" id="cat-filter-bar">
+          <button class="cat-pill active" data-cat="all">All</button>
+          <button class="cat-pill" data-cat="video">Videos</button>
+          <button class="cat-pill" data-cat="image">Images</button>
+          <button class="cat-pill" data-cat="audio">Music</button>
+        </div>
 
         <div class="sb-section-head">
           <span id="current-folder-label">All Media (0)</span>
-          <span style="font-size:9px; color:#64748b;">Quick Assign</span>
+          <span style="font-size:9px; color:#64748b;">Active Screen</span>
         </div>
         <div class="media-bin-list" id="media-bin-list"></div>
       </aside>
@@ -1373,7 +1529,7 @@
             <div class="sources-multiview">
               <div class="pane-label">
                 <span>Input Multiviewer (Tap monitor to take live)</span>
-                <span style="color:#64748b;">16:9 Monitors</span>
+                <span id="mv-ratio-badge" style="color:#38bdf8;">16:9 Monitors</span>
               </div>
               <div class="three-monitors-grid" id="monitors-grid"></div>
             </div>
@@ -1386,15 +1542,17 @@
                 </div>
                 <span id="hdmi-win-status" style="color:#64748b;">HDMI: Closed</span>
               </div>
-              <div class="program-monitor-frame" id="program-screen">
-                <div class="pgm-frozen-overlay">FRAME FROZEN</div>
-                <div class="overlay-lower-third" id="pgm-lt-box">
-                  <span class="lt-name" id="pgm-lt-name">Speaker Name</span>
-                  <span class="lt-role" id="pgm-lt-role">Designation / Topic</span>
-                </div>
-                <div class="overlay-ticker" id="pgm-ticker-box">
-                  <span class="ticker-badge">LIVE</span>
-                  <div class="ticker-track" id="pgm-ticker-text">Welcome to NCoET Kuliyapitiya Live Broadcast Console</div>
+              <div class="program-stage-wrap">
+                <div class="program-monitor-frame" id="program-screen">
+                  <div class="pgm-frozen-overlay">FRAME FROZEN</div>
+                  <div class="overlay-lower-third" id="pgm-lt-box">
+                    <span class="lt-name" id="pgm-lt-name">Speaker Name</span>
+                    <span class="lt-role" id="pgm-lt-role">Designation / Topic</span>
+                  </div>
+                  <div class="overlay-ticker" id="pgm-ticker-box">
+                    <span class="ticker-badge">LIVE</span>
+                    <div class="ticker-track" id="pgm-ticker-text">Welcome to NCoET Kuliyapitiya Live Broadcast Console</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1565,6 +1723,63 @@
           </div>
         </div>
 
+        <!-- TAB 5: SCREEN SIZE & ASPECT RATIO (DEFAULT 16:9) -->
+        <div class="tab-view" id="tab-display">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Output Screen Aspect Ratio (Default: 16:9)</span>
+                <span id="current-ratio-status" style="color:#10b981;">Active: 16:9 Widescreen</span>
+              </div>
+              <p style="font-size:11px; color:#94a3b8;">
+                Choose the display aspect ratio for your Multiviewer Monitors, Program Output, and External HDMI Window.
+              </p>
+
+              <div class="ratio-grid" id="ratio-grid">
+                <div class="ratio-card active" data-ratio="16/9" data-label="16:9">
+                  <div class="ratio-preview-box" style="width:64px; height:36px;"></div>
+                  <strong style="font-size:12px;">16:9 Widescreen (Default)</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Standard HD / Full HD Projector</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="4/3" data-label="4:3">
+                  <div class="ratio-preview-box" style="width:52px; height:39px;"></div>
+                  <strong style="font-size:12px;">4:3 Standard</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Classic Hall / Lecture Projector</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="21/9" data-label="21:9">
+                  <div class="ratio-preview-box" style="width:74px; height:32px;"></div>
+                  <strong style="font-size:12px;">21:9 Cinema / LED Wall</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Wide Stage LED Backdrop</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="9/16" data-label="9:16">
+                  <div class="ratio-preview-box" style="width:26px; height:46px;"></div>
+                  <strong style="font-size:12px;">9:16 Vertical</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Portrait Display / Mobile Stream</span>
+                </div>
+
+                <div class="ratio-card" data-ratio="1/1" data-label="1:1">
+                  <div class="ratio-preview-box" style="width:42px; height:42px;"></div>
+                  <strong style="font-size:12px;">1:1 Square</strong>
+                  <span style="font-size:10px; color:#94a3b8;">Square Panel / Social Feed</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Video &amp; Image Scaling Mode</span>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="hdr-btn hdr-btn-blue" id="fit-contain-btn">Fit Inside Frame (No Cropping)</button>
+                <button class="hdr-btn" id="fit-cover-btn">Fill Entire Frame (Stretch/Crop to Fit)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </main>
     </div>
 
@@ -1578,19 +1793,23 @@
   <div id="full-stage-overlay"></div>
 
   <script>
-    const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg'];
-    const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac'];
+    // Strict playable media format allowlists (ignores .pptx, .pdf, .doc, etc.)
+    const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.avif', '.ico'];
+    const VIDEO_EXTS = ['.mp4', '.webm', '.mov', '.mkv', '.avi', '.m4v', '.ogv', '.3gp'];
+    const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus', '.wma'];
 
-    function detectMediaCategory(name, mime) {
-      if (mime) {
-        if (mime.startsWith('image/')) return 'image';
-        if (mime.startsWith('audio/')) return 'audio';
-        if (mime.startsWith('video/')) return 'video';
-      }
+    function detectPlayableCategory(name, mime) {
       const lower = (name || '').toLowerCase();
       if (IMAGE_EXTS.some(ext => lower.endsWith(ext))) return 'image';
+      if (VIDEO_EXTS.some(ext => lower.endsWith(ext))) return 'video';
       if (AUDIO_EXTS.some(ext => lower.endsWith(ext))) return 'audio';
-      return 'video';
+
+      if (mime) {
+        if (mime.startsWith('image/')) return 'image';
+        if (mime.startsWith('video/')) return 'video';
+        if (mime.startsWith('audio/')) return 'audio';
+      }
+      return null; // Reject non-playable files like .pptx, .pdf, .txt
     }
 
     function formatSeconds(sec) {
@@ -1612,6 +1831,7 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    // Navigation Tabs Logic
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1622,6 +1842,7 @@
       });
     });
 
+    // Responsive Sidebar Drawer & Collapse Logic
     const leftSidebar = document.getElementById('left-sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 
@@ -1658,8 +1879,10 @@
       syncSidebarState();
     });
 
-    const folders = ['All Media', 'Videos', 'Audio & SFX'];
-    let selectedFolder = 'All Media';
+    // Folder Tree & Category State
+    const folderPaths = new Set(['All Media']);
+    let selectedFolderPath = 'All Media';
+    let selectedCategoryFilter = 'all'; // 'all' | 'video' | 'image' | 'audio'
     const mediaRegistry = [];
     const showCues = [];
 
@@ -1684,6 +1907,11 @@
 
     let isLowerThirdOn = false;
     let isTickerOn = false;
+
+    // Screen Aspect Ratio & Scaling State (Default 16:9)
+    let activeAspectRatio = '16/9';
+    let activeAspectLabel = '16:9';
+    let activeObjectFit = 'contain';
 
     // Web Audio Multi-Bus Router with Direct Master Clock Sync
     let audioCtx = null;
@@ -1710,7 +1938,6 @@
 
         mixDestination = audioCtx.createMediaStreamDestination();
 
-        // Connect master mix to both direct destination (keeps Chromium audio clock active for all channels) and stream buses
         masterBusGain.connect(directDefaultGain);
         directDefaultGain.connect(audioCtx.destination);
         masterBusGain.connect(mixDestination);
@@ -1793,26 +2020,33 @@
       if (badge) badge.textContent = activeCount + ' Bus Active';
     }
 
-    function ensureFolder(folderName) {
-      if (folderName && !folders.includes(folderName)) {
-        folders.push(folderName);
-      }
+    // Register folder hierarchy paths (e.g., "Event/Subfolder")
+    function registerFolderHierarchy(fullPath) {
+      if (!fullPath || fullPath === 'All Media') return;
+      const parts = fullPath.split('/').filter(Boolean);
+      let acc = '';
+      parts.forEach(part => {
+        acc = acc ? (acc + '/' + part) : part;
+        folderPaths.add(acc);
+      });
     }
 
     function registerMediaFile(file, customFolder) {
+      const category = detectPlayableCategory(file.name, file.type);
+      if (!category) return -1; // Ignore non-playable files like .pptx
+
       const existing = mediaRegistry.find(m => m.name === file.name && m.size === file.size);
       if (existing) return existing.id;
 
-      const category = detectMediaCategory(file.name, file.type);
-      let folder = customFolder || (category === 'audio' ? 'Audio & SFX' : 'Videos');
-
+      let folderPath = customFolder || 'Local Files';
       if (!customFolder && file.webkitRelativePath) {
-        const parts = file.webkitRelativePath.split('/');
+        const parts = file.webkitRelativePath.split('/').filter(Boolean);
         if (parts.length > 1) {
-          folder = parts[parts.length - 2];
+          parts.pop(); // remove filename
+          folderPath = parts.join('/');
         }
       }
-      ensureFolder(folder);
+      registerFolderHierarchy(folderPath);
 
       const id = mediaRegistry.length;
       mediaRegistry.push({
@@ -1822,38 +2056,75 @@
         file,
         url: URL.createObjectURL(file),
         category,
-        folder
+        folderPath
       });
       return id;
     }
 
+    // Category filter buttons in sidebar
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        selectedCategoryFilter = pill.dataset.cat;
+        renderSidebar();
+      });
+    });
+
     function renderSidebar() {
-      const folderListEl = document.getElementById('folder-list');
+      const treeEl = document.getElementById('folder-tree');
       const binListEl = document.getElementById('media-bin-list');
       const folderLabelEl = document.getElementById('current-folder-label');
 
-      folderListEl.innerHTML = '';
-      folders.forEach(fName => {
-        const count = fName === 'All Media'
-          ? mediaRegistry.length
-          : mediaRegistry.filter(m => m.folder === fName).length;
+      treeEl.innerHTML = '';
 
-        const row = document.createElement('div');
-        row.className = 'folder-item' + (selectedFolder === fName ? ' active' : '');
-        row.innerHTML = '<span>' + fName + '</span><span class="folder-count">' + count + '</span>';
-        row.addEventListener('click', () => {
-          selectedFolder = fName;
+      // Sort folder paths hierarchically
+      const sortedPaths = ['All Media', ...Array.from(folderPaths).filter(p => p !== 'All Media').sort()];
+
+      sortedPaths.forEach(path => {
+        const isRootAll = path === 'All Media';
+        const parts = path.split('/');
+        const depth = isRootAll ? 0 : parts.length - 1;
+        const leafName = isRootAll ? 'All Media' : parts[parts.length - 1];
+
+        const count = isRootAll
+          ? mediaRegistry.length
+          : mediaRegistry.filter(m => m.folderPath === path || m.folderPath.startsWith(path + '/')).length;
+
+        const node = document.createElement('div');
+        node.className = 'tree-node' + (selectedFolderPath === path ? ' active' : '');
+        node.style.paddingLeft = (7 + depth * 12) + 'px';
+
+        const branchPrefix = isRootAll ? '&#128193;' : (depth > 0 ? '&#9492;&#9472; &#128194;' : '&#128194;');
+        node.innerHTML =
+          '<div class="tree-label-wrap">' +
+            '<span class="tree-branch">' + branchPrefix + '</span>' +
+            '<span class="tree-name" title="' + path + '">' + leafName + '</span>' +
+          '</div>' +
+          '<span class="folder-count">' + count + '</span>';
+
+        node.addEventListener('click', () => {
+          selectedFolderPath = path;
           renderSidebar();
           refreshAllDropdowns();
         });
-        folderListEl.appendChild(row);
+        treeEl.appendChild(node);
       });
 
-      const filtered = selectedFolder === 'All Media'
-        ? mediaRegistry
-        : mediaRegistry.filter(m => m.folder === selectedFolder);
+      // Filter media by selected folder (including subfolders) + selected category tab
+      const filtered = mediaRegistry.filter(item => {
+        const folderMatch = selectedFolderPath === 'All Media' ||
+          item.folderPath === selectedFolderPath ||
+          item.folderPath.startsWith(selectedFolderPath + '/');
+        const catMatch = selectedCategoryFilter === 'all' || item.category === selectedCategoryFilter;
+        return folderMatch && catMatch;
+      });
 
-      folderLabelEl.textContent = selectedFolder + ' (' + filtered.length + ')';
+      const shortTitle = selectedFolderPath === 'All Media'
+        ? 'All Media'
+        : selectedFolderPath.split('/').pop();
+      folderLabelEl.textContent = shortTitle + ' (' + filtered.length + ')';
+
       binListEl.innerHTML = '';
 
       filtered.forEach(item => {
@@ -1867,17 +2138,42 @@
         top.className = 'bin-card-top';
         top.innerHTML = '<span class="type-pill ' + pillClass + '">' + pillText + '</span><span class="bin-name" title="' + item.name + '">' + item.name + '</span>';
 
+        const folderInfo = document.createElement('div');
+        folderInfo.className = 'bin-folder-tag';
+        folderInfo.title = 'Folder: ' + item.folderPath;
+        folderInfo.innerHTML = '&#128194; ' + item.folderPath;
+
         const actions = document.createElement('div');
         actions.className = 'bin-actions';
+
+        let anyAssigned = false;
 
         if (item.category === 'audio') {
           [1, 2, 3].forEach(ch => {
             const b = document.createElement('button');
             b.className = 'assign-pill';
-            b.textContent = 'CH ' + ch;
+            const aDeck = audioDecks.find(d => d.id === ch);
+            const isAssigned = aDeck && aDeck.mediaId === item.id;
+            const isLiveNow = isAssigned && !isAudioMuted && liveAudioId === ch;
+
+            if (isLiveNow) {
+              b.classList.add('assigned-live-audio');
+              b.textContent = 'CH ' + ch + ' • LIVE';
+              anyAssigned = true;
+            } else if (isAssigned) {
+              b.classList.add('assigned-deck');
+              b.textContent = 'CH ' + ch + ' • SET';
+              anyAssigned = true;
+            } else {
+              b.textContent = 'CH ' + ch;
+            }
+
             b.addEventListener('click', () => {
-              assignAudioToDeck(ch, item.id);
-              if (isMobileViewport()) syncSidebarState(true);
+              if (isAssigned) {
+                setLiveAudioDeck(ch);
+              } else {
+                assignAudioToDeck(ch, item.id);
+              }
             });
             actions.appendChild(b);
           });
@@ -1885,27 +2181,50 @@
           [1, 2, 3].forEach(scr => {
             const b = document.createElement('button');
             b.className = 'assign-pill';
-            b.textContent = 'SCR ' + scr;
+            const vDeck = decks.find(d => d.id === scr);
+            const isAssigned = vDeck && vDeck.mediaId === item.id;
+            const isLiveNow = isAssigned && !isBlackout && liveDeckId === scr;
+
+            if (isLiveNow) {
+              b.classList.add('assigned-live-video');
+              b.textContent = 'SCR ' + scr + ' • LIVE';
+              anyAssigned = true;
+            } else if (isAssigned) {
+              b.classList.add('assigned-deck');
+              b.textContent = 'SCR ' + scr + ' • SET';
+              anyAssigned = true;
+            } else {
+              b.textContent = 'SCR ' + scr;
+            }
+
             b.addEventListener('click', () => {
-              assignVisualToDeck(scr, item.id);
-              if (isMobileViewport()) syncSidebarState(true);
+              if (isAssigned) {
+                setLiveDeck(scr);
+              } else {
+                assignVisualToDeck(scr, item.id);
+              }
             });
             actions.appendChild(b);
           });
         }
 
+        if (anyAssigned) {
+          card.classList.add('has-assignment');
+        }
+
         card.appendChild(top);
+        card.appendChild(folderInfo);
         card.appendChild(actions);
         binListEl.appendChild(card);
       });
     }
 
     document.getElementById('new-folder-btn').addEventListener('click', () => {
-      const name = prompt('Enter new folder name:');
+      const name = prompt('Enter new folder name (use / for subfolder, e.g., Event/Videos):');
       if (name && name.trim()) {
-        const clean = name.trim();
-        ensureFolder(clean);
-        selectedFolder = clean;
+        const clean = name.trim().replace(/^\/+|\/+$/g, '');
+        registerFolderHierarchy(clean);
+        selectedFolderPath = clean;
         renderSidebar();
       }
     });
@@ -2024,10 +2343,12 @@
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (file) {
-            const id = registerMediaFile(file, selectedFolder === 'All Media' ? 'Videos' : selectedFolder);
-            renderSidebar();
-            refreshAllDropdowns();
-            assignVisualToDeck(deck.id, id);
+            const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
+            if (id >= 0) {
+              renderSidebar();
+              refreshAllDropdowns();
+              assignVisualToDeck(deck.id, id);
+            }
           }
         });
 
@@ -2183,15 +2504,17 @@
 
         const fileInput = document.createElement('input');
         fileInput.type = 'file';
-        fileInput.accept = 'audio/*,video/*';
+        fileInput.accept = 'audio/*';
         fileInput.style.display = 'none';
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (file) {
-            const id = registerMediaFile(file, selectedFolder === 'All Media' ? 'Audio & SFX' : selectedFolder);
-            renderSidebar();
-            refreshAllDropdowns();
-            assignAudioToDeck(aDeck.id, id);
+            const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
+            if (id >= 0) {
+              renderSidebar();
+              refreshAllDropdowns();
+              assignAudioToDeck(aDeck.id, id);
+            }
           }
         });
 
@@ -2310,9 +2633,12 @@
         const select = document.getElementById('deck-select-' + deck.id);
         if (!select) return;
         const currentId = deck.mediaId;
-        select.innerHTML = '<option value="-1">-- Select Media --</option>';
+        select.innerHTML = '<option value="-1">-- Select Video / Image --</option>';
 
-        const visualItems = mediaRegistry.filter(m => m.category !== 'audio' && (selectedFolder === 'All Media' || m.folder === selectedFolder || m.id === currentId));
+        const visualItems = mediaRegistry.filter(m =>
+          m.category !== 'audio' &&
+          (selectedFolderPath === 'All Media' || m.folderPath === selectedFolderPath || m.folderPath.startsWith(selectedFolderPath + '/') || m.id === currentId)
+        );
         visualItems.forEach(item => {
           const opt = document.createElement('option');
           opt.value = String(item.id);
@@ -2327,9 +2653,12 @@
         const select = document.getElementById('audio-select-' + aDeck.id);
         if (!select) return;
         const currentId = aDeck.mediaId;
-        select.innerHTML = '<option value="-1">-- Select Track --</option>';
+        select.innerHTML = '<option value="-1">-- Select Music / Audio --</option>';
 
-        const audioItems = mediaRegistry.filter(m => m.category === 'audio' && (selectedFolder === 'All Media' || m.folder === selectedFolder || m.id === currentId));
+        const audioItems = mediaRegistry.filter(m =>
+          m.category === 'audio' &&
+          (selectedFolderPath === 'All Media' || m.folderPath === selectedFolderPath || m.folderPath.startsWith(selectedFolderPath + '/') || m.id === currentId)
+        );
         audioItems.forEach(item => {
           const opt = document.createElement('option');
           opt.value = String(item.id);
@@ -2346,7 +2675,7 @@
         mediaRegistry.forEach(item => {
           const opt = document.createElement('option');
           opt.value = String(item.id);
-          opt.textContent = '[' + item.folder + '] ' + item.name;
+          opt.textContent = '[' + item.folderPath + '] ' + item.name;
           cueSel.appendChild(opt);
         });
       }
@@ -2375,6 +2704,7 @@
 
       const media = mediaRegistry.find(m => m.id === mediaId);
       if (!media) {
+        renderSidebar();
         updateLiveVisualState();
         syncExternalHdmiWindow(true);
         return;
@@ -2624,6 +2954,8 @@
       } else {
         liveStatusText.textContent = 'PROGRAM OUT • SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
       }
+
+      renderSidebar();
     }
 
     function updateLiveAudioState() {
@@ -2655,8 +2987,69 @@
         liveAudioStatus.textContent = 'Audio Mixer • CH ' + liveAudioId + ' On Air';
         liveAudioStatus.style.color = '#10b981';
       }
+
+      renderSidebar();
     }
 
+    // Screen Size & Aspect Ratio Controls
+    function applyAspectRatioAndFit() {
+      programScreen.style.aspectRatio = activeAspectRatio;
+      document.getElementById('display-tab-btn').textContent = 'Screen Size (' + activeAspectLabel + ')';
+      document.getElementById('mv-ratio-badge').textContent = activeAspectLabel + ' Monitors';
+      document.getElementById('current-ratio-status').textContent = 'Active: ' + activeAspectLabel;
+
+      decks.forEach(deck => {
+        domRefs.preview[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.preview[deck.id].img.style.objectFit = activeObjectFit;
+        domRefs.program[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.program[deck.id].img.style.objectFit = activeObjectFit;
+        domRefs.full[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.full[deck.id].img.style.objectFit = activeObjectFit;
+      });
+
+      if (hdmiWindow && !hdmiWindow.closed) {
+        const doc = hdmiWindow.document;
+        const stage = doc.getElementById('ext-stage-box');
+        if (stage) {
+          stage.style.aspectRatio = activeAspectRatio;
+        }
+        [1, 2, 3].forEach(id => {
+          const v = doc.getElementById('ext-vid-' + id);
+          const im = doc.getElementById('ext-img-' + id);
+          if (v) v.style.objectFit = activeObjectFit;
+          if (im) im.style.objectFit = activeObjectFit;
+        });
+      }
+    }
+
+    document.querySelectorAll('.ratio-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.ratio-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        activeAspectRatio = card.dataset.ratio;
+        activeAspectLabel = card.dataset.label;
+        applyAspectRatioAndFit();
+      });
+    });
+
+    const fitContainBtn = document.getElementById('fit-contain-btn');
+    const fitCoverBtn = document.getElementById('fit-cover-btn');
+
+    fitContainBtn.addEventListener('click', () => {
+      activeObjectFit = 'contain';
+      fitContainBtn.classList.add('hdr-btn-blue');
+      fitCoverBtn.classList.remove('hdr-btn-blue');
+      applyAspectRatioAndFit();
+    });
+
+    fitCoverBtn.addEventListener('click', () => {
+      activeObjectFit = 'cover';
+      fitCoverBtn.classList.add('hdr-btn-blue');
+      fitContainBtn.classList.remove('hdr-btn-blue');
+      applyAspectRatioAndFit();
+    });
+
+    // Live Graphics
     function syncGraphicsOverlays() {
       const ltName = document.getElementById('lt-name-input').value || 'Speaker Name';
       const ltRole = document.getElementById('lt-role-input').value || '';
@@ -2717,6 +3110,7 @@
     document.getElementById('lt-role-input').addEventListener('input', syncGraphicsOverlays);
     document.getElementById('ticker-text-input').addEventListener('input', syncGraphicsOverlays);
 
+    // Show Cue List Logic
     function renderCueTable() {
       const tbody = document.getElementById('cue-table-body');
       tbody.innerHTML = '';
@@ -2769,6 +3163,7 @@
       renderCueTable();
     });
 
+    // External HDMI Window
     function openExternalHdmiWindow() {
       if (hdmiWindow && !hdmiWindow.closed) {
         hdmiWindow.focus();
@@ -2789,10 +3184,17 @@
 <title>HDMI Clean Output</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body, html { width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none; font-family: sans-serif; }
+  body, html {
+    width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none;
+    font-family: sans-serif; display: flex; align-items: center; justify-content: center;
+  }
+  #ext-stage-box {
+    position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+    aspect-ratio: ${activeAspectRatio}; background: #000000; overflow: hidden;
+  }
   video, img {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: contain; background: #000000; opacity: 0; pointer-events: none;
+    object-fit: ${activeObjectFit}; background: #000000; opacity: 0; pointer-events: none;
   }
   video.active, img.active { opacity: 1; z-index: 10; }
   #ext-lt-box {
@@ -2814,19 +3216,21 @@
 </style>
 </head>
 <body>
-  <video id="ext-vid-1" playsinline></video>
-  <img id="ext-img-1" alt="">
-  <video id="ext-vid-2" playsinline></video>
-  <img id="ext-img-2" alt="">
-  <video id="ext-vid-3" playsinline></video>
-  <img id="ext-img-3" alt="">
-  <div id="ext-lt-box">
-    <span id="ext-lt-name">Speaker Name</span>
-    <span id="ext-lt-role">Designation</span>
-  </div>
-  <div id="ext-ticker-box">
-    <span class="t-badge">LIVE</span>
-    <div id="ext-ticker-text">Live Broadcast</div>
+  <div id="ext-stage-box">
+    <video id="ext-vid-1" playsinline></video>
+    <img id="ext-img-1" alt="">
+    <video id="ext-vid-2" playsinline></video>
+    <img id="ext-img-2" alt="">
+    <video id="ext-vid-3" playsinline></video>
+    <img id="ext-img-3" alt="">
+    <div id="ext-lt-box">
+      <span id="ext-lt-name">Speaker Name</span>
+      <span id="ext-lt-role">Designation</span>
+    </div>
+    <div id="ext-ticker-box">
+      <span class="t-badge">LIVE</span>
+      <div id="ext-ticker-text">Live Broadcast</div>
+    </div>
   </div>
   <script>
     document.addEventListener('dblclick', () => {
@@ -2854,6 +3258,7 @@
       setTimeout(() => {
         syncExternalHdmiWindow(true);
         syncGraphicsOverlays();
+        applyAspectRatioAndFit();
         updateLiveVisualState();
       }, 150);
     }
@@ -2911,6 +3316,7 @@
       });
     }
 
+    // Bulk File & Folder Loaders (Strictly filters out non-playable files like .pptx)
     function handleIncomingFiles(fileList) {
       const files = Array.from(fileList);
       let visSlot = 0;
@@ -2919,6 +3325,8 @@
       files.forEach(file => {
         if (file.name.startsWith('.')) return;
         const id = registerMediaFile(file);
+        if (id < 0) return; // Skip non-playable files
+
         const item = mediaRegistry.find(m => m.id === id);
         if (!item) return;
 
@@ -2949,6 +3357,7 @@
     document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
     document.getElementById('folder-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
 
+    // Audio Output Routing Setup
     busOutputs.forEach(bus => {
       const chk = document.getElementById('sink-enable-' + bus.id);
       const sel = document.getElementById('sink-select-' + bus.id);
@@ -3087,6 +3496,7 @@
     buildVideoUI();
     buildAudioUI();
     refreshAllDropdowns();
+    applyAspectRatioAndFit();
     updateLiveVisualState();
     updateLiveAudioState();
     enumerateAudioOutputs(false);
