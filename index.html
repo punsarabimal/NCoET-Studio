@@ -48,6 +48,20 @@
       overflow: hidden;
     }
 
+    /* Full Console Mouse Lock Shield */
+    #console-lock-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(7, 9, 13, 0.14);
+      display: none;
+      cursor: not-allowed;
+    }
+
+    #console-lock-shield.active {
+      display: block;
+    }
+
     /* Top Header & Navigation Tabs */
     .top-navbar {
       min-height: 44px;
@@ -59,7 +73,8 @@
       padding: 4px 12px;
       gap: 8px;
       flex-shrink: 0;
-      z-index: 60;
+      position: relative;
+      z-index: 9995;
     }
 
     .nav-left {
@@ -215,8 +230,11 @@
       color: #ffffff;
     }
 
-    /* Keyboard Lock Button States */
+    /* Master Console Lock Button (Always clickable even when locked) */
     .key-lock-btn {
+      position: relative;
+      z-index: 9999;
+      pointer-events: auto !important;
       background: rgba(16, 185, 129, 0.14);
       border-color: #10b981;
       color: #6ee7b7;
@@ -227,16 +245,22 @@
       background: #d97706;
       border-color: #fbbf24;
       color: #ffffff;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.65);
     }
 
     .key-lock-btn.warn-shake {
       background: var(--tally-red);
       border-color: #fca5a5;
-      transform: scale(1.04);
+      transform: scale(1.05);
     }
 
-    /* Modals (Quick Link, Save Show & Delete Confirmation) */
+    body.console-is-locked .nav-left,
+    body.console-is-locked .nav-right > *:not(#key-lock-btn) {
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1656,6 +1680,9 @@
 </head>
 <body>
 
+  <!-- Transparent Mouse Shield when Console is Locked -->
+  <div id="console-lock-shield" title="Console Locked - Double-click Unlock button at top right"></div>
+
   <div class="app-shell">
     <!-- Top Header & Navigation Tabs -->
     <header class="top-navbar">
@@ -1677,10 +1704,11 @@
 
       <div class="nav-right">
         <div class="studio-clock" id="studio-clock">00:00:00</div>
-        <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Click to Lock Keys | Double-Click to Unlock Keys">Keys: UNLOCKED</button>
-        <button class="hdr-btn hdr-btn-green" id="open-save-modal-btn" title="Save Show Project as JSON">Save Show</button>
+        <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Single-Click to Lock Keys &amp; Mouse | Double-Click to Unlock">Console: UNLOCKED</button>
+        <button class="hdr-btn hdr-btn-green" id="open-save-modal-btn" title="Download Show Project as JSON">Save Show</button>
         <label class="hdr-btn" for="load-show-input" title="Load Show Project JSON">Load Show</label>
         <input type="file" id="load-show-input" accept=".json,application/json" style="display:none;">
+        <button class="hdr-btn" id="open-reset-modal-btn" style="border-color:rgba(239,68,68,0.45); color:#fca5a5;" title="Clear Browser Local Save &amp; Reset">Clear Local</button>
         <button class="hdr-btn hdr-btn-amber" id="open-link-modal-btn">+ Link</button>
         <label class="hdr-btn" for="folder-loader">+ Folder</label>
         <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
@@ -1690,6 +1718,23 @@
         <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
       </div>
     </header>
+
+    <!-- Custom Clear Local Save Confirmation Modal -->
+    <div class="modal-backdrop" id="confirm-reset-modal">
+      <div class="modal-box" style="max-width:400px;">
+        <div class="modal-head" style="color:#f87171;">
+          <span>Clear Local Browser Save &amp; Reset</span>
+          <button class="sb-mini-btn" id="close-reset-modal-btn">&times;</button>
+        </div>
+        <p style="font-size:12px; color:#e2e8f0; line-height:1.55;">
+          Are you sure you want to delete the saved local show data from this browser and reset <strong>StageCast Pro</strong> to a clean state?
+        </p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="cancel-reset-btn" style="padding:6px 12px;">Cancel</button>
+          <button class="hdr-btn hdr-btn-red" id="confirm-reset-btn" style="padding:6px 14px;">Clear &amp; Reset</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Custom Save Show (.JSON) Dialog Modal -->
     <div class="modal-backdrop" id="save-show-modal">
@@ -2076,6 +2121,9 @@
   <div id="full-stage-overlay"></div>
 
   <script>
+    const AUTO_SAVE_STORAGE_KEY = 'stagecast_pro_autosave_v1';
+    let isRestoringState = false;
+
     const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.avif', '.ico'];
     const VIDEO_EXTS = ['.mp4', '.webm', '.mov', '.mkv', '.avi', '.m4v', '.ogv', '.3gp'];
     const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus', '.wma'];
@@ -2145,39 +2193,61 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Master Keyboard Lock State (Single-Click to Lock | Double-Click to Unlock)
-    let isKeyboardLocked = false;
+    // Master Console Lock State (Single-Click to Lock Keys & Mouse | Double-Click to Unlock)
+    let isConsoleLocked = false;
     const keyLockBtn = document.getElementById('key-lock-btn');
+    const consoleLockShield = document.getElementById('console-lock-shield');
     const studioFooter = document.getElementById('studio-footer');
 
-    function updateKeyLockUI() {
-      if (isKeyboardLocked) {
+    function triggerLockPulse() {
+      keyLockBtn.classList.add('warn-shake');
+      setTimeout(() => keyLockBtn.classList.remove('warn-shake'), 220);
+    }
+
+    function updateConsoleLockUI() {
+      document.body.classList.toggle('console-is-locked', isConsoleLocked);
+      consoleLockShield.classList.toggle('active', isConsoleLocked);
+
+      if (isConsoleLocked) {
         keyLockBtn.classList.add('is-locked');
-        keyLockBtn.innerHTML = '&#128274; Keys: LOCKED (Dbl-Click)';
+        keyLockBtn.innerHTML = '&#128274; Console: LOCKED (Dbl-Click)';
         if (studioFooter) {
-          studioFooter.innerHTML = '<span style="color:#fbbf24; font-weight:700;">&#128274; KEYBOARD SHORTCUTS LOCKED &bull; Double-click "Keys: LOCKED" button at top right to unlock</span><span>Mouse controls remain active</span>';
+          studioFooter.innerHTML = '<span style="color:#fbbf24; font-weight:700;">&#128274; KEYBOARD &amp; MOUSE LOCKED &bull; Double-click "Console: LOCKED" button at top right to unlock</span><span>All controls protected</span>';
         }
       } else {
         keyLockBtn.classList.remove('is-locked');
-        keyLockBtn.innerHTML = '&#128275; Keys: UNLOCKED';
+        keyLockBtn.innerHTML = '&#128275; Console: UNLOCKED';
         if (studioFooter) {
           studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>';
         }
       }
     }
 
-    keyLockBtn.addEventListener('click', () => {
-      if (!isKeyboardLocked) {
-        isKeyboardLocked = true;
-        updateKeyLockUI();
+    keyLockBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isConsoleLocked) {
+        isConsoleLocked = true;
+        updateConsoleLockUI();
       }
     });
 
-    keyLockBtn.addEventListener('dblclick', () => {
-      if (isKeyboardLocked) {
-        isKeyboardLocked = false;
-        updateKeyLockUI();
+    keyLockBtn.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      if (isConsoleLocked) {
+        isConsoleLocked = false;
+        updateConsoleLockUI();
       }
+    });
+
+    // Global Mouse & Touch Capture Blocker when Console is Locked
+    ['mousedown', 'click', 'dblclick', 'contextmenu', 'touchstart'].forEach(evtName => {
+      window.addEventListener(evtName, (e) => {
+        if (!isConsoleLocked) return;
+        if (e.target === keyLockBtn || keyLockBtn.contains(e.target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        triggerLockPulse();
+      }, true);
     });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2365,6 +2435,7 @@
 
       const badge = document.getElementById('active-bus-badge');
       if (badge) badge.textContent = activeCount + ' Bus Active';
+      triggerAutoSave();
     }
 
     function registerFolderHierarchy(fullPath) {
@@ -2406,7 +2477,6 @@
         isRemote: false
       });
 
-      // Re-link any restored JSON cues or decks waiting for this local file name
       showCues.forEach(cue => {
         if (cue.mediaId === -1 && cue.pendingLocalName === file.name) {
           cue.mediaId = id;
@@ -2481,35 +2551,11 @@
       return id;
     }
 
-    // Custom Save Show (.JSON) Modal & Export/Import Logic
-    const saveShowModal = document.getElementById('save-show-modal');
-    const saveShowFilenameInput = document.getElementById('save-show-filename');
-    const saveSummaryBox = document.getElementById('save-summary-box');
-
-    function openSaveShowModal() {
-      const remoteCount = mediaRegistry.filter(m => m.isRemote).length;
-      const folderCount = Math.max(0, folderPaths.size - 1);
-      saveSummaryBox.innerHTML =
-        '<strong>Included in Show File:</strong><br>' +
-        '&bull; Custom Folders: ' + folderCount + ' &bull; Web / YouTube Links: ' + remoteCount + '<br>' +
-        '&bull; Show Cues: ' + showCues.length + ' &bull; Graphics Presets: ' + (ltPresets.length + tickerPresets.length) + '<br>' +
-        '&bull; Screen Assignments, Loop/Volume Settings &amp; Aspect Ratio (' + activeAspectLabel + ')';
-      saveShowModal.classList.add('active');
-      saveShowFilenameInput.focus();
-      saveShowFilenameInput.select();
-    }
-
-    function closeSaveShowModal() {
-      saveShowModal.classList.remove('active');
-    }
-
-    function exportShowToJson(rawName) {
-      const baseName = (rawName || '').trim() || 'StageCast_Show';
-      const safeName = baseName.replace(/[<>:"/\\|?*]+/g, '_').replace(/\.json$/i, '') + '.json';
-
+    // Build Show State Snapshot (Used by both Browser Local Auto-Save and JSON Export)
+    function buildShowStatePayload() {
       const getMediaById = (id) => (id >= 0 ? mediaRegistry.find(m => m.id === id) : null);
 
-      const payload = {
+      return {
         app: 'StageCast Pro',
         version: 1,
         savedAt: new Date().toISOString(),
@@ -2581,6 +2627,41 @@
           enabled: b.enabled
         }))
       };
+    }
+
+    function triggerAutoSave() {
+      if (isRestoringState) return;
+      try {
+        localStorage.setItem(AUTO_SAVE_STORAGE_KEY, JSON.stringify(buildShowStatePayload()));
+      } catch (e) {}
+    }
+
+    // Custom Save Show (.JSON) Modal & Export/Import Logic
+    const saveShowModal = document.getElementById('save-show-modal');
+    const saveShowFilenameInput = document.getElementById('save-show-filename');
+    const saveSummaryBox = document.getElementById('save-summary-box');
+
+    function openSaveShowModal() {
+      const remoteCount = mediaRegistry.filter(m => m.isRemote).length;
+      const folderCount = Math.max(0, folderPaths.size - 1);
+      saveSummaryBox.innerHTML =
+        '<strong>Included in Show File:</strong><br>' +
+        '&bull; Custom Folders: ' + folderCount + ' &bull; Web / YouTube Links: ' + remoteCount + '<br>' +
+        '&bull; Show Cues: ' + showCues.length + ' &bull; Graphics Presets: ' + (ltPresets.length + tickerPresets.length) + '<br>' +
+        '&bull; Screen Assignments, Loop/Volume Settings &amp; Aspect Ratio (' + activeAspectLabel + ')';
+      saveShowModal.classList.add('active');
+      saveShowFilenameInput.focus();
+      saveShowFilenameInput.select();
+    }
+
+    function closeSaveShowModal() {
+      saveShowModal.classList.remove('active');
+    }
+
+    function exportShowToJson(rawName) {
+      const baseName = (rawName || '').trim() || 'StageCast_Show';
+      const safeName = baseName.replace(/[<>:"/\\|?*]+/g, '_').replace(/\.json$/i, '') + '.json';
+      const payload = buildShowStatePayload();
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const dlUrl = URL.createObjectURL(blob);
@@ -2593,13 +2674,14 @@
       setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
     }
 
-    function importShowFromJson(data) {
+    function importShowFromJson(data, silent) {
       if (!data || data.app !== 'StageCast Pro') {
-        alert('Invalid StageCast Pro JSON file.');
+        if (!silent) alert('Invalid StageCast Pro JSON file.');
         return;
       }
 
-      // 1. Reset current workspace cleanly
+      isRestoringState = true;
+
       decks.forEach(d => {
         d.pendingLocalName = null;
         assignVisualToDeck(d.id, -1);
@@ -2631,7 +2713,6 @@
         p.classList.toggle('active', p.dataset.cat === selectedCategoryFilter);
       });
 
-      // 2. Restore Remote / YouTube Links with exact IDs
       if (Array.isArray(data.remoteMedia)) {
         data.remoteMedia.forEach(rm => {
           registerWebLink(rm.url, rm.name, rm.id, rm.folderPath || 'Web Links');
@@ -2641,7 +2722,6 @@
         nextMediaIdCounter = data.nextMediaIdCounter;
       }
 
-      // 3. Restore Show Cue List
       showCues.length = 0;
       if (Array.isArray(data.showCues)) {
         data.showCues.forEach(c => {
@@ -2656,7 +2736,6 @@
       }
       renderCueTable();
 
-      // 4. Restore Graphics & Overlays
       if (data.graphics) {
         document.getElementById('lt-name-input').value = data.graphics.ltName || '';
         document.getElementById('lt-role-input').value = data.graphics.ltRole || '';
@@ -2667,7 +2746,6 @@
         isTickerOn = Boolean(data.graphics.isTickerOn);
       }
 
-      // 5. Restore Display Aspect Ratio & Scaling Mode
       if (data.display) {
         activeAspectRatio = data.display.activeAspectRatio || '16/9';
         activeAspectLabel = data.display.activeAspectLabel || '16:9';
@@ -2680,7 +2758,6 @@
         fitCoverBtn.classList.toggle('hdr-btn-blue', activeObjectFit === 'cover');
       }
 
-      // 6. Restore Audio Bus States
       if (Array.isArray(data.audioBuses)) {
         data.audioBuses.forEach(bData => {
           const chk = document.getElementById('sink-enable-' + bData.id);
@@ -2688,7 +2765,6 @@
         });
       }
 
-      // 7. Restore Video Decks & Audio Channels
       renderSidebar();
       refreshAllDropdowns();
 
@@ -2734,7 +2810,6 @@
         });
       }
 
-      // 8. Restore Live Tally / Blackout / Mute State
       if (data.liveState) {
         liveDeckId = data.liveState.liveDeckId || 1;
         isBlackout = Boolean(data.liveState.isBlackout);
@@ -2742,12 +2817,73 @@
         isAudioMuted = Boolean(data.liveState.isAudioMuted);
       }
 
+      isRestoringState = false;
+
       syncGraphicsOverlays();
       applyAspectRatioAndFit();
       updateLiveVisualState();
       updateLiveAudioState();
       syncExternalHdmiWindow(true);
+      triggerAutoSave();
     }
+
+    function clearLocalSaveAndReset() {
+      try {
+        localStorage.removeItem(AUTO_SAVE_STORAGE_KEY);
+      } catch (e) {}
+
+      importShowFromJson({
+        app: 'StageCast Pro',
+        version: 1,
+        folders: ['All Media'],
+        selectedFolderPath: 'All Media',
+        selectedCategoryFilter: 'all',
+        nextMediaIdCounter: 0,
+        remoteMedia: [],
+        decks: [
+          { id: 1, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false },
+          { id: 2, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false },
+          { id: 3, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false }
+        ],
+        audioDecks: [
+          { id: 1, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0 },
+          { id: 2, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0 },
+          { id: 3, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0 }
+        ],
+        liveState: { liveDeckId: 1, isBlackout: false, liveAudioId: 1, isAudioMuted: false },
+        showCues: [],
+        graphics: { ltName: '', ltRole: '', tickerText: '', isLowerThirdOn: false, isTickerOn: false, ltPresets: [], tickerPresets: [] },
+        display: { activeAspectRatio: '16/9', activeAspectLabel: '16:9', activeObjectFit: 'contain' },
+        audioBuses: [
+          { id: 1, enabled: true },
+          { id: 2, enabled: false },
+          { id: 3, enabled: false }
+        ]
+      }, true);
+
+      try {
+        localStorage.removeItem(AUTO_SAVE_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    // Clear Local Confirmation Modal Handlers
+    const confirmResetModal = document.getElementById('confirm-reset-modal');
+    document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
+      confirmResetModal.classList.add('active');
+    });
+    document.getElementById('close-reset-modal-btn').addEventListener('click', () => {
+      confirmResetModal.classList.remove('active');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      confirmResetModal.classList.remove('active');
+    });
+    confirmResetModal.addEventListener('click', (e) => {
+      if (e.target === confirmResetModal) confirmResetModal.classList.remove('active');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      confirmResetModal.classList.remove('active');
+      clearLocalSaveAndReset();
+    });
 
     document.getElementById('open-save-modal-btn').addEventListener('click', openSaveShowModal);
     document.getElementById('close-save-modal-btn').addEventListener('click', closeSaveShowModal);
@@ -2776,7 +2912,7 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          importShowFromJson(parsed);
+          importShowFromJson(parsed, false);
           saveShowFilenameInput.value = file.name.replace(/\.json$/i, '');
         } catch (err) {
           alert('Could not read JSON file. Please select a valid StageCast Pro .json file.');
@@ -2840,6 +2976,7 @@
       updateLiveVisualState();
       updateLiveAudioState();
       syncExternalHdmiWindow(true);
+      triggerAutoSave();
     }
 
     document.getElementById('close-delete-modal-btn').addEventListener('click', closeDeleteModal);
@@ -2892,6 +3029,7 @@
       if (loadImmediately) {
         assignVisualToDeck(targetScr, id);
       }
+      triggerAutoSave();
     }
 
     document.getElementById('load-link-now-btn').addEventListener('click', () => submitWebLink(true));
@@ -2903,6 +3041,7 @@
         pill.classList.add('active');
         selectedCategoryFilter = pill.dataset.cat;
         renderSidebar();
+        triggerAutoSave();
       });
     });
 
@@ -2941,6 +3080,7 @@
           selectedFolderPath = path;
           renderSidebar();
           refreshAllDropdowns();
+          triggerAutoSave();
         });
         treeEl.appendChild(node);
       });
@@ -3090,6 +3230,7 @@
         registerFolderHierarchy(clean);
         selectedFolderPath = clean;
         renderSidebar();
+        triggerAutoSave();
       }
     });
 
@@ -3323,6 +3464,7 @@
           progVid.loop = deck.loop;
           fullVid.loop = deck.loop;
           syncExternalHdmiWindow();
+          triggerAutoSave();
         });
         loopLabel.appendChild(loopChk);
         loopLabel.appendChild(document.createTextNode('Loop'));
@@ -3498,6 +3640,7 @@
         loopChk.addEventListener('change', (e) => {
           aDeck.loop = e.target.checked;
           audioEl.loop = aDeck.loop;
+          triggerAutoSave();
         });
         loopLabel.appendChild(loopChk);
         loopLabel.appendChild(document.createTextNode('Loop'));
@@ -3632,6 +3775,7 @@
         refreshAllDropdowns();
         updateLiveVisualState();
         syncExternalHdmiWindow(true);
+        triggerAutoSave();
         return;
       }
 
@@ -3664,6 +3808,7 @@
       refreshAllDropdowns();
       updateLiveVisualState();
       syncExternalHdmiWindow(true);
+      triggerAutoSave();
     }
 
     function assignAudioToDeck(audioId, mediaId) {
@@ -3682,6 +3827,7 @@
       if (!media) {
         refreshAllDropdowns();
         updateLiveAudioState();
+        triggerAutoSave();
         return;
       }
 
@@ -3689,6 +3835,7 @@
       ref.audioEl.currentTime = 0;
       refreshAllDropdowns();
       updateLiveAudioState();
+      triggerAutoSave();
     }
 
     function updateTimelinesLoop() {
@@ -3756,6 +3903,7 @@
         }
         updateLiveVisualState();
         syncExternalHdmiWindow();
+        triggerAutoSave();
         return;
       }
 
@@ -3777,6 +3925,7 @@
       }
       updateLiveVisualState();
       syncExternalHdmiWindow();
+      triggerAutoSave();
     }
 
     function restartDeck(deckId) {
@@ -3838,6 +3987,7 @@
       }
       updateLiveVisualState();
       syncExternalHdmiWindow();
+      triggerAutoSave();
     }
 
     function setLiveDeck(deckId) {
@@ -3845,6 +3995,7 @@
       isBlackout = false;
       updateLiveVisualState();
       syncExternalHdmiWindow();
+      triggerAutoSave();
     }
 
     function togglePlayPauseAudio(audioId) {
@@ -3875,6 +4026,7 @@
         }
       }
       updateLiveAudioState();
+      triggerAutoSave();
     }
 
     function updateLiveVisualState() {
@@ -4012,6 +4164,7 @@
           if (im) im.style.objectFit = activeObjectFit;
         });
       }
+      triggerAutoSave();
     }
 
     document.querySelectorAll('.ratio-card').forEach(card => {
@@ -4094,6 +4247,7 @@
       }
 
       renderGraphicsPresets();
+      triggerAutoSave();
     }
 
     function toggleLowerThird() {
@@ -4162,6 +4316,7 @@
         delBtn.addEventListener('click', () => {
           ltPresets.splice(idx, 1);
           renderGraphicsPresets();
+          triggerAutoSave();
         });
 
         btns.appendChild(fireBtn);
@@ -4204,6 +4359,7 @@
         delBtn.addEventListener('click', () => {
           tickerPresets.splice(idx, 1);
           renderGraphicsPresets();
+          triggerAutoSave();
         });
 
         btns.appendChild(fireBtn);
@@ -4220,6 +4376,7 @@
       if (!name && !role) return;
       ltPresets.push({ name: name || role, role: name ? role : '' });
       renderGraphicsPresets();
+      triggerAutoSave();
     });
 
     document.getElementById('save-ticker-preset-btn').addEventListener('click', () => {
@@ -4227,6 +4384,7 @@
       if (!text) return;
       tickerPresets.push(text);
       renderGraphicsPresets();
+      triggerAutoSave();
     });
 
     document.getElementById('clear-lt-btn').addEventListener('click', () => {
@@ -4301,11 +4459,13 @@
       showCues.push({ title, mediaId, pendingLocalName: null, target });
       titleInput.value = '';
       renderCueTable();
+      triggerAutoSave();
     });
 
     document.getElementById('clear-cues-btn').addEventListener('click', () => {
       showCues.length = 0;
       renderCueTable();
+      triggerAutoSave();
     });
 
     // External HDMI Window
@@ -4528,6 +4688,7 @@
       audioDecks.forEach(a => {
         if (a.mediaId >= 0) assignAudioToDeck(a.id, a.mediaId);
       });
+      triggerAutoSave();
     }
 
     document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
@@ -4616,9 +4777,17 @@
       isBlackout = !isBlackout;
       updateLiveVisualState();
       syncExternalHdmiWindow();
+      triggerAutoSave();
     });
 
     window.addEventListener('keydown', (e) => {
+      if (isConsoleLocked) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerLockPulse();
+        return;
+      }
+
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' && (document.activeElement.type === 'text' || document.activeElement.type === 'url')) return;
       if (tag === 'SELECT') document.activeElement.blur();
@@ -4626,6 +4795,10 @@
       const key = e.key.toUpperCase();
 
       if (key === 'ESCAPE') {
+        if (confirmResetModal.classList.contains('active')) {
+          confirmResetModal.classList.remove('active');
+          return;
+        }
         if (saveShowModal.classList.contains('active')) {
           closeSaveShowModal();
           return;
@@ -4645,12 +4818,6 @@
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
         }
-        return;
-      }
-
-      if (isKeyboardLocked) {
-        keyLockBtn.classList.add('warn-shake');
-        setTimeout(() => keyLockBtn.classList.remove('warn-shake'), 220);
         return;
       }
 
@@ -4682,10 +4849,12 @@
         isBlackout = !isBlackout;
         updateLiveVisualState();
         syncExternalHdmiWindow();
+        triggerAutoSave();
       }
-    });
+    }, true);
 
-    updateKeyLockUI();
+    // Initialize UI & Restore Browser Local Auto-Save if available
+    updateConsoleLockUI();
     renderSidebar();
     buildVideoUI();
     buildAudioUI();
@@ -4695,6 +4864,15 @@
     updateLiveVisualState();
     updateLiveAudioState();
     enumerateAudioOutputs(false);
+
+    try {
+      const savedAutoState = localStorage.getItem(AUTO_SAVE_STORAGE_KEY);
+      if (savedAutoState) {
+        const parsedAuto = JSON.parse(savedAutoState);
+        importShowFromJson(parsedAuto, true);
+      }
+    } catch (e) {}
+
     requestAnimationFrame(updateTimelinesLoop);
   </script>
 </body>
