@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>NCoET Broadcast Studio Suite</title>
+  <title>StageCast Pro • Live Broadcast Studio Suite</title>
   <style>
     :root {
       --bg-root: #07090d;
@@ -108,9 +108,10 @@
 
     .brand-title {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.02em;
       white-space: nowrap;
+      color: #f8fafc;
     }
 
     /* Scrollable Top Tabs */
@@ -457,7 +458,6 @@
       color: #ffffff;
     }
 
-    /* Highlighted states showing which Screen/Channel currently holds this media */
     .assign-pill.assigned-deck {
       background: #1d4ed8;
       border-color: #60a5fa;
@@ -1148,7 +1148,7 @@
       flex-wrap: wrap;
     }
 
-    /* DEDICATED STUDIO PAGES (CUE LIST, GRAPHICS, AUDIO ROUTING, SCREEN SIZE) */
+    /* DEDICATED STUDIO PAGES */
     .page-container {
       flex: 1;
       padding: 12px;
@@ -1231,6 +1231,53 @@
     .cue-table td {
       padding: 7px 8px;
       border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .preset-list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 7px 10px;
+    }
+
+    .preset-row.is-live-preset {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .preset-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .preset-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .bus-card-grid {
@@ -1466,8 +1513,8 @@
       <div class="nav-left">
         <button class="sidebar-toggle-btn" id="toggle-sidebar-btn" title="Toggle Folder Sidebar">&#9776;</button>
         <div class="brand-group">
-          <span class="live-pill">LIVE STUDIO</span>
-          <span class="brand-title">NCoET Broadcast Suite</span>
+          <span class="live-pill">LIVE</span>
+          <span class="brand-title">StageCast Pro</span>
         </div>
 
         <nav class="nav-tabs">
@@ -1546,12 +1593,12 @@
                 <div class="program-monitor-frame" id="program-screen">
                   <div class="pgm-frozen-overlay">FRAME FROZEN</div>
                   <div class="overlay-lower-third" id="pgm-lt-box">
-                    <span class="lt-name" id="pgm-lt-name">Speaker Name</span>
-                    <span class="lt-role" id="pgm-lt-role">Designation / Topic</span>
+                    <span class="lt-name" id="pgm-lt-name"></span>
+                    <span class="lt-role" id="pgm-lt-role"></span>
                   </div>
                   <div class="overlay-ticker" id="pgm-ticker-box">
                     <span class="ticker-badge">LIVE</span>
-                    <div class="ticker-track" id="pgm-ticker-text">Welcome to NCoET Kuliyapitiya Live Broadcast Console</div>
+                    <div class="ticker-track" id="pgm-ticker-text"></div>
                   </div>
                 </div>
               </div>
@@ -1649,35 +1696,49 @@
           </div>
         </div>
 
-        <!-- TAB 3: GRAPHICS & OVERLAYS -->
+        <!-- TAB 3: GRAPHICS & OVERLAYS (CUSTOM PRESET CREATOR - NO DEFAULTS) -->
         <div class="tab-view" id="tab-graphics">
           <div class="page-container">
             <div class="studio-card">
               <div class="card-title">
-                <span>Live Lower Third (Speaker Name &amp; Title Overlay)</span>
-                <button class="ctrl-btn" id="tab-lt-toggle">Lower Third: OFF</button>
+                <span>Create &amp; Control Lower Third (Blank by Default)</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="ctrl-btn" id="clear-lt-btn">Clear</button>
+                  <button class="ctrl-btn" id="tab-lt-toggle">Lower Third: OFF</button>
+                </div>
               </div>
               <div class="form-grid-2">
                 <div class="form-field">
                   <label>Speaker / Presenter Name</label>
-                  <input type="text" id="lt-name-input" value="Kawralalage Punsara Bimal" placeholder="Enter speaker name">
+                  <input type="text" id="lt-name-input" value="" placeholder="Type speaker name here...">
                 </div>
                 <div class="form-field">
-                  <label>Designation / Subtitle</label>
-                  <input type="text" id="lt-role-input" value="B.Ed (Hons) IT • NCoET Kuliyapitiya" placeholder="Enter designation or topic">
+                  <label>Designation / Subtitle (Optional)</label>
+                  <input type="text" id="lt-role-input" value="" placeholder="Type designation or topic here...">
                 </div>
               </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="hdr-btn hdr-btn-blue" id="save-lt-preset-btn">+ Save Lower Third Preset</button>
+              </div>
+              <div class="preset-list-box" id="lt-presets-list"></div>
             </div>
 
             <div class="studio-card">
               <div class="card-title">
-                <span>Live Scrolling News Ticker</span>
-                <button class="ctrl-btn" id="tab-ticker-toggle">News Ticker: OFF</button>
+                <span>Create &amp; Control Scrolling News Ticker (Blank by Default)</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="ctrl-btn" id="clear-ticker-btn">Clear</button>
+                  <button class="ctrl-btn" id="tab-ticker-toggle">News Ticker: OFF</button>
+                </div>
               </div>
               <div class="form-field">
                 <label>Ticker Announcement Text</label>
-                <input type="text" id="ticker-text-input" value="Welcome to NCoET Kuliyapitiya • Live Broadcast Studio Console Active" placeholder="Enter scrolling message">
+                <input type="text" id="ticker-text-input" value="" placeholder="Type scrolling announcement message here...">
               </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="hdr-btn hdr-btn-blue" id="save-ticker-preset-btn">+ Save Ticker Preset</button>
+              </div>
+              <div class="preset-list-box" id="ticker-presets-list"></div>
             </div>
           </div>
         </div>
@@ -1793,7 +1854,6 @@
   <div id="full-stage-overlay"></div>
 
   <script>
-    // Strict playable media format allowlists (ignores .pptx, .pdf, .doc, etc.)
     const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.avif', '.ico'];
     const VIDEO_EXTS = ['.mp4', '.webm', '.mov', '.mkv', '.avi', '.m4v', '.ogv', '.3gp'];
     const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus', '.wma'];
@@ -1809,7 +1869,7 @@
         if (mime.startsWith('video/')) return 'video';
         if (mime.startsWith('audio/')) return 'audio';
       }
-      return null; // Reject non-playable files like .pptx, .pdf, .txt
+      return null;
     }
 
     function formatSeconds(sec) {
@@ -1831,7 +1891,6 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Navigation Tabs Logic
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1842,7 +1901,6 @@
       });
     });
 
-    // Responsive Sidebar Drawer & Collapse Logic
     const leftSidebar = document.getElementById('left-sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 
@@ -1879,10 +1937,9 @@
       syncSidebarState();
     });
 
-    // Folder Tree & Category State
     const folderPaths = new Set(['All Media']);
     let selectedFolderPath = 'All Media';
-    let selectedCategoryFilter = 'all'; // 'all' | 'video' | 'image' | 'audio'
+    let selectedCategoryFilter = 'all';
     const mediaRegistry = [];
     const showCues = [];
 
@@ -1907,13 +1964,27 @@
 
     let isLowerThirdOn = false;
     let isTickerOn = false;
+    let ltPresets = [];
+    let tickerPresets = [];
 
-    // Screen Aspect Ratio & Scaling State (Default 16:9)
+    try {
+      const savedLt = localStorage.getItem('stagecast_lt_presets');
+      if (savedLt) ltPresets = JSON.parse(savedLt);
+      const savedTk = localStorage.getItem('stagecast_ticker_presets');
+      if (savedTk) tickerPresets = JSON.parse(savedTk);
+    } catch (e) {}
+
+    function savePresetsToStorage() {
+      try {
+        localStorage.setItem('stagecast_lt_presets', JSON.stringify(ltPresets));
+        localStorage.setItem('stagecast_ticker_presets', JSON.stringify(tickerPresets));
+      } catch (e) {}
+    }
+
     let activeAspectRatio = '16/9';
     let activeAspectLabel = '16:9';
     let activeObjectFit = 'contain';
 
-    // Web Audio Multi-Bus Router with Direct Master Clock Sync
     let audioCtx = null;
     let masterBusGain = null;
     let directDefaultGain = null;
@@ -2020,7 +2091,6 @@
       if (badge) badge.textContent = activeCount + ' Bus Active';
     }
 
-    // Register folder hierarchy paths (e.g., "Event/Subfolder")
     function registerFolderHierarchy(fullPath) {
       if (!fullPath || fullPath === 'All Media') return;
       const parts = fullPath.split('/').filter(Boolean);
@@ -2033,7 +2103,7 @@
 
     function registerMediaFile(file, customFolder) {
       const category = detectPlayableCategory(file.name, file.type);
-      if (!category) return -1; // Ignore non-playable files like .pptx
+      if (!category) return -1;
 
       const existing = mediaRegistry.find(m => m.name === file.name && m.size === file.size);
       if (existing) return existing.id;
@@ -2042,7 +2112,7 @@
       if (!customFolder && file.webkitRelativePath) {
         const parts = file.webkitRelativePath.split('/').filter(Boolean);
         if (parts.length > 1) {
-          parts.pop(); // remove filename
+          parts.pop();
           folderPath = parts.join('/');
         }
       }
@@ -2061,7 +2131,6 @@
       return id;
     }
 
-    // Category filter buttons in sidebar
     document.querySelectorAll('.cat-pill').forEach(pill => {
       pill.addEventListener('click', () => {
         document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
@@ -2078,7 +2147,6 @@
 
       treeEl.innerHTML = '';
 
-      // Sort folder paths hierarchically
       const sortedPaths = ['All Media', ...Array.from(folderPaths).filter(p => p !== 'All Media').sort()];
 
       sortedPaths.forEach(path => {
@@ -2111,7 +2179,6 @@
         treeEl.appendChild(node);
       });
 
-      // Filter media by selected folder (including subfolders) + selected category tab
       const filtered = mediaRegistry.filter(item => {
         const folderMatch = selectedFolderPath === 'All Media' ||
           item.folderPath === selectedFolderPath ||
@@ -3049,14 +3116,22 @@
       applyAspectRatioAndFit();
     });
 
-    // Live Graphics
+    // Live Graphics (Strict Safety Lock when empty + Custom Preset Manager)
     function syncGraphicsOverlays() {
-      const ltName = document.getElementById('lt-name-input').value || 'Speaker Name';
-      const ltRole = document.getElementById('lt-role-input').value || '';
-      const tickerText = document.getElementById('ticker-text-input').value || '';
+      const ltName = document.getElementById('lt-name-input').value.trim();
+      const ltRole = document.getElementById('lt-role-input').value.trim();
+      const tickerText = document.getElementById('ticker-text-input').value.trim();
+
+      if (!ltName && !ltRole) {
+        isLowerThirdOn = false;
+      }
+      if (!tickerText) {
+        isTickerOn = false;
+      }
 
       document.getElementById('pgm-lt-name').textContent = ltName;
       document.getElementById('pgm-lt-role').textContent = ltRole;
+      document.getElementById('pgm-lt-role').style.display = ltRole ? 'block' : 'none';
       document.getElementById('pgm-lt-box').classList.toggle('visible', isLowerThirdOn);
 
       document.getElementById('pgm-ticker-text').textContent = tickerText;
@@ -3082,7 +3157,9 @@
         const extTk = doc.getElementById('ext-ticker-box');
         if (extLt) {
           doc.getElementById('ext-lt-name').textContent = ltName;
-          doc.getElementById('ext-lt-role').textContent = ltRole;
+          const extRoleEl = doc.getElementById('ext-lt-role');
+          extRoleEl.textContent = ltRole;
+          extRoleEl.style.display = ltRole ? 'block' : 'none';
           extLt.style.display = isLowerThirdOn ? 'flex' : 'none';
         }
         if (extTk) {
@@ -3090,17 +3167,159 @@
           extTk.style.display = isTickerOn ? 'flex' : 'none';
         }
       }
+
+      renderGraphicsPresets();
     }
 
     function toggleLowerThird() {
+      const ltName = document.getElementById('lt-name-input').value.trim();
+      const ltRole = document.getElementById('lt-role-input').value.trim();
+      if (!isLowerThirdOn && !ltName && !ltRole) {
+        document.querySelector('[data-tab="tab-graphics"]').click();
+        document.getElementById('lt-name-input').focus();
+        return;
+      }
       isLowerThirdOn = !isLowerThirdOn;
       syncGraphicsOverlays();
     }
 
     function toggleTicker() {
+      const tickerText = document.getElementById('ticker-text-input').value.trim();
+      if (!isTickerOn && !tickerText) {
+        document.querySelector('[data-tab="tab-graphics"]').click();
+        document.getElementById('ticker-text-input').focus();
+        return;
+      }
       isTickerOn = !isTickerOn;
       syncGraphicsOverlays();
     }
+
+    function renderGraphicsPresets() {
+      const ltBox = document.getElementById('lt-presets-list');
+      const tkBox = document.getElementById('ticker-presets-list');
+      const currentName = document.getElementById('lt-name-input').value.trim();
+      const currentRole = document.getElementById('lt-role-input').value.trim();
+      const currentTk = document.getElementById('ticker-text-input').value.trim();
+
+      ltBox.innerHTML = '';
+      ltPresets.forEach((p, idx) => {
+        const isActiveLive = isLowerThirdOn && p.name === currentName && p.role === currentRole;
+        const row = document.createElement('div');
+        row.className = 'preset-row' + (isActiveLive ? ' is-live-preset' : '');
+
+        const info = document.createElement('div');
+        info.className = 'preset-info';
+        info.innerHTML =
+          '<span class="preset-title">' + p.name + '</span>' +
+          (p.role ? '<span class="preset-sub">' + p.role + '</span>' : '');
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+
+        const fireBtn = document.createElement('button');
+        fireBtn.className = isActiveLive ? 'hdr-btn hdr-btn-red' : 'hdr-btn hdr-btn-blue';
+        fireBtn.textContent = isActiveLive ? 'ON AIR (OFF)' : 'GO LIVE';
+        fireBtn.addEventListener('click', () => {
+          if (isActiveLive) {
+            isLowerThirdOn = false;
+          } else {
+            document.getElementById('lt-name-input').value = p.name;
+            document.getElementById('lt-role-input').value = p.role;
+            isLowerThirdOn = true;
+          }
+          syncGraphicsOverlays();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'ctrl-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          ltPresets.splice(idx, 1);
+          savePresetsToStorage();
+          renderGraphicsPresets();
+        });
+
+        btns.appendChild(fireBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(btns);
+        ltBox.appendChild(row);
+      });
+
+      tkBox.innerHTML = '';
+      tickerPresets.forEach((text, idx) => {
+        const isActiveLive = isTickerOn && text === currentTk;
+        const row = document.createElement('div');
+        row.className = 'preset-row' + (isActiveLive ? ' is-live-preset' : '');
+
+        const info = document.createElement('div');
+        info.className = 'preset-info';
+        info.innerHTML = '<span class="preset-title">' + text + '</span>';
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+
+        const fireBtn = document.createElement('button');
+        fireBtn.className = isActiveLive ? 'hdr-btn hdr-btn-red' : 'hdr-btn hdr-btn-blue';
+        fireBtn.textContent = isActiveLive ? 'ON AIR (OFF)' : 'GO LIVE';
+        fireBtn.addEventListener('click', () => {
+          if (isActiveLive) {
+            isTickerOn = false;
+          } else {
+            document.getElementById('ticker-text-input').value = text;
+            isTickerOn = true;
+          }
+          syncGraphicsOverlays();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'ctrl-btn';
+        delBtn.textContent = 'Delete';
+        delBtn.addEventListener('click', () => {
+          tickerPresets.splice(idx, 1);
+          savePresetsToStorage();
+          renderGraphicsPresets();
+        });
+
+        btns.appendChild(fireBtn);
+        btns.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(btns);
+        tkBox.appendChild(row);
+      });
+    }
+
+    document.getElementById('save-lt-preset-btn').addEventListener('click', () => {
+      const name = document.getElementById('lt-name-input').value.trim();
+      const role = document.getElementById('lt-role-input').value.trim();
+      if (!name && !role) return;
+      ltPresets.push({ name: name || role, role: name ? role : '' });
+      savePresetsToStorage();
+      renderGraphicsPresets();
+    });
+
+    document.getElementById('save-ticker-preset-btn').addEventListener('click', () => {
+      const text = document.getElementById('ticker-text-input').value.trim();
+      if (!text) return;
+      tickerPresets.push(text);
+      savePresetsToStorage();
+      renderGraphicsPresets();
+    });
+
+    document.getElementById('clear-lt-btn').addEventListener('click', () => {
+      document.getElementById('lt-name-input').value = '';
+      document.getElementById('lt-role-input').value = '';
+      isLowerThirdOn = false;
+      syncGraphicsOverlays();
+    });
+
+    document.getElementById('clear-ticker-btn').addEventListener('click', () => {
+      document.getElementById('ticker-text-input').value = '';
+      isTickerOn = false;
+      syncGraphicsOverlays();
+    });
 
     document.getElementById('quick-lt-btn').addEventListener('click', toggleLowerThird);
     document.getElementById('tab-lt-toggle').addEventListener('click', toggleLowerThird);
@@ -3170,7 +3389,7 @@
         return;
       }
 
-      hdmiWindow = window.open('', 'NCoET_HDMI_Output', 'width=1280,height=720');
+      hdmiWindow = window.open('', 'StageCast_HDMI_Output', 'width=1280,height=720');
       if (!hdmiWindow) {
         alert('Please allow pop-ups in your browser to open the HDMI Output window.');
         return;
@@ -3181,7 +3400,7 @@
       doc.write(`<!DOCTYPE html>
 <html>
 <head>
-<title>HDMI Clean Output</title>
+<title>StageCast Pro • Clean HDMI Output</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html {
@@ -3224,12 +3443,12 @@
     <video id="ext-vid-3" playsinline></video>
     <img id="ext-img-3" alt="">
     <div id="ext-lt-box">
-      <span id="ext-lt-name">Speaker Name</span>
-      <span id="ext-lt-role">Designation</span>
+      <span id="ext-lt-name"></span>
+      <span id="ext-lt-role"></span>
     </div>
     <div id="ext-ticker-box">
       <span class="t-badge">LIVE</span>
-      <div id="ext-ticker-text">Live Broadcast</div>
+      <div id="ext-ticker-text"></div>
     </div>
   </div>
   <script>
@@ -3316,7 +3535,6 @@
       });
     }
 
-    // Bulk File & Folder Loaders (Strictly filters out non-playable files like .pptx)
     function handleIncomingFiles(fileList) {
       const files = Array.from(fileList);
       let visSlot = 0;
@@ -3325,7 +3543,7 @@
       files.forEach(file => {
         if (file.name.startsWith('.')) return;
         const id = registerMediaFile(file);
-        if (id < 0) return; // Skip non-playable files
+        if (id < 0) return;
 
         const item = mediaRegistry.find(m => m.id === id);
         if (!item) return;
@@ -3357,7 +3575,6 @@
     document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
     document.getElementById('folder-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
 
-    // Audio Output Routing Setup
     busOutputs.forEach(bus => {
       const chk = document.getElementById('sink-enable-' + bus.id);
       const sel = document.getElementById('sink-select-' + bus.id);
@@ -3496,6 +3713,7 @@
     buildVideoUI();
     buildAudioUI();
     refreshAllDropdowns();
+    syncGraphicsOverlays();
     applyAspectRatioAndFit();
     updateLiveVisualState();
     updateLiveAudioState();
