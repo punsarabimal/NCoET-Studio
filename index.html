@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>StageCast Pro • Live Broadcast Studio Suite</title>
+  <title>StageCast Pro - Live Broadcast Studio Suite</title>
   <style>
     :root {
       --bg-root: #07090d;
@@ -184,6 +184,7 @@
       border-radius: 4px;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.12s ease;
     }
 
     .hdr-btn:hover {
@@ -196,10 +197,75 @@
       color: #ffffff;
     }
 
+    .hdr-btn-amber {
+      background: #b45309;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
     .hdr-btn-red {
       background: var(--tally-red);
       border-color: #f87171;
       color: #ffffff;
+    }
+
+    /* Keyboard Lock Button States */
+    .key-lock-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: #10b981;
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .key-lock-btn.is-locked {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+    }
+
+    .key-lock-btn.warn-shake {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      transform: scale(1.04);
+    }
+
+    /* Quick Link Modal */
+    .link-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .link-modal-backdrop.active {
+      display: flex;
+    }
+
+    .link-modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 440px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+
+    .link-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
     }
 
     /* Body Layout: Left Sidebar + Main Workspace */
@@ -411,6 +477,7 @@
     }
 
     .type-vid { background: #1d4ed8; color: #dbeafe; }
+    .type-yt  { background: #dc2626; color: #fee2e2; }
     .type-img { background: #0f766e; color: #ccfbf1; }
     .type-aud { background: #b45309; color: #fef3c7; }
 
@@ -575,18 +642,22 @@
     }
 
     .mv-box video,
-    .mv-box img {
+    .mv-box img,
+    .mv-box iframe {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       background: #000000;
+      border: none;
       display: none;
+      pointer-events: none;
     }
 
     .mv-box video.visible,
-    .mv-box img.visible {
+    .mv-box img.visible,
+    .mv-box iframe.visible {
       display: block;
     }
 
@@ -715,21 +786,28 @@
     }
 
     .program-monitor-frame video,
-    .program-monitor-frame img {
+    .program-monitor-frame img,
+    .program-monitor-frame iframe {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       background: #000000;
+      border: none;
       opacity: 0;
       pointer-events: none;
     }
 
     .program-monitor-frame video.active,
-    .program-monitor-frame img.active {
+    .program-monitor-frame img.active,
+    .program-monitor-frame iframe.active {
       opacity: 1;
       z-index: 5;
+    }
+
+    .program-monitor-frame iframe.active {
+      pointer-events: auto;
     }
 
     .pgm-frozen-overlay {
@@ -912,7 +990,7 @@
       min-width: 0;
     }
 
-    select, input[type="text"] {
+    select, input[type="text"], input[type="url"] {
       background: var(--bg-input);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
@@ -1369,17 +1447,20 @@
     }
 
     #full-stage-overlay video,
-    #full-stage-overlay img {
+    #full-stage-overlay img,
+    #full-stage-overlay iframe {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
+      border: none;
       opacity: 0;
     }
 
     #full-stage-overlay video.active,
-    #full-stage-overlay img.active {
+    #full-stage-overlay img.active,
+    #full-stage-overlay iframe.active {
       opacity: 1;
     }
 
@@ -1528,6 +1609,8 @@
 
       <div class="nav-right">
         <div class="studio-clock" id="studio-clock">00:00:00</div>
+        <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Click to Lock Keys | Double-Click to Unlock Keys">Keys: UNLOCKED</button>
+        <button class="hdr-btn hdr-btn-amber" id="open-link-modal-btn">+ Link</button>
         <label class="hdr-btn" for="folder-loader">+ Folder</label>
         <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
         <label class="hdr-btn hdr-btn-blue" for="media-loader">+ Files</label>
@@ -1536,6 +1619,38 @@
         <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
       </div>
     </header>
+
+    <!-- Instant YouTube / Web Video Link Modal -->
+    <div class="link-modal-backdrop" id="link-modal">
+      <div class="link-modal-box">
+        <div class="link-modal-head">
+          <span>Stream YouTube / Web Video URL</span>
+          <button class="sb-mini-btn" id="close-link-modal-btn">&times;</button>
+        </div>
+        <div class="form-field">
+          <label>Paste YouTube Link or Direct Video URL</label>
+          <input type="url" id="web-url-input" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/...">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label>Custom Label (Optional)</label>
+            <input type="text" id="web-url-title" placeholder="e.g., Keynote Live Stream">
+          </div>
+          <div class="form-field">
+            <label>Load Into Screen</label>
+            <select id="web-url-target">
+              <option value="1">Screen 1 (SCR 1)</option>
+              <option value="2">Screen 2 (SCR 2)</option>
+              <option value="3">Screen 3 (SCR 3)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="add-link-only-btn">Add to Bin Only</button>
+          <button class="hdr-btn hdr-btn-red" id="load-link-now-btn">Load &amp; Play Now</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Main Workspace Body -->
     <div class="workspace-body">
@@ -1585,7 +1700,7 @@
               <div class="pane-label">
                 <div class="pgm-live-tag">
                   <span class="pgm-live-dot"></span>
-                  <span id="live-status-text">PROGRAM OUT • SCREEN 1</span>
+                  <span id="live-status-text">PROGRAM OUT - SCREEN 1</span>
                 </div>
                 <span id="hdmi-win-status" style="color:#64748b;">HDMI: Closed</span>
               </div>
@@ -1619,7 +1734,7 @@
 
             <div class="deck-panel">
               <div class="pane-label">
-                <span id="live-audio-status" style="color:#10b981;">Audio Mixer • CH 1 On Air</span>
+                <span id="live-audio-status" style="color:#10b981;">Audio Mixer - CH 1 On Air</span>
                 <div style="display:flex; gap:5px; align-items:center;">
                   <span id="active-bus-badge" style="color:#38bdf8;">1 Bus Active</span>
                   <button class="ctrl-btn" id="mute-audio-btn">Mute [Space]</button>
@@ -1653,7 +1768,7 @@
                   <input type="text" id="cue-title-input" placeholder="e.g., 01. Welcome Video / National Anthem">
                 </div>
                 <div class="form-field">
-                  <label>Select Media File</label>
+                  <label>Select Media File or Web Link</label>
                   <select id="cue-media-select"></select>
                 </div>
               </div>
@@ -1684,7 +1799,7 @@
                     <tr>
                       <th>#</th>
                       <th>Program Item</th>
-                      <th>Media File</th>
+                      <th>Media Source</th>
                       <th>Target</th>
                       <th>Action</th>
                     </tr>
@@ -1696,7 +1811,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: GRAPHICS & OVERLAYS (CUSTOM PRESET CREATOR - NO DEFAULTS) -->
+        <!-- TAB 3: GRAPHICS & OVERLAYS (BLANK BY DEFAULT) -->
         <div class="tab-view" id="tab-graphics">
           <div class="page-container">
             <div class="studio-card">
@@ -1845,7 +1960,7 @@
     </div>
 
     <!-- Bottom Status Strip -->
-    <footer class="studio-footer">
+    <footer class="studio-footer" id="studio-footer">
       <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span>
       <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>
     </footer>
@@ -1872,6 +1987,38 @@
       return null;
     }
 
+    function extractYouTubeId(rawUrl) {
+      if (!rawUrl) return null;
+      const trimmed = rawUrl.trim();
+      const patterns = [
+        /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/
+      ];
+      for (const rx of patterns) {
+        const match = trimmed.match(rx);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function buildYouTubeEmbedUrl(ytId, muted, loop) {
+      const muteFlag = muted ? '1' : '0';
+      const loopParams = loop ? ('&loop=1&playlist=' + ytId) : '';
+      return 'https://www.youtube.com/embed/' + ytId +
+        '?autoplay=1&mute=' + muteFlag +
+        '&controls=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' + loopParams;
+    }
+
+    function postYouTubeCommand(iframeEl, funcName, args) {
+      if (!iframeEl || !iframeEl.contentWindow || !iframeEl.src) return;
+      try {
+        iframeEl.contentWindow.postMessage(JSON.stringify({
+          event: 'command',
+          func: funcName,
+          args: args || []
+        }), '*');
+      } catch (e) {}
+    }
+
     function formatSeconds(sec) {
       if (!isFinite(sec) || sec < 0) return '00:00';
       const total = Math.floor(sec);
@@ -1890,6 +2037,41 @@
     }
     setInterval(updateClock, 1000);
     updateClock();
+
+    // Master Keyboard Lock State (Single-Click to Lock | Double-Click to Unlock)
+    let isKeyboardLocked = false;
+    const keyLockBtn = document.getElementById('key-lock-btn');
+    const studioFooter = document.getElementById('studio-footer');
+
+    function updateKeyLockUI() {
+      if (isKeyboardLocked) {
+        keyLockBtn.classList.add('is-locked');
+        keyLockBtn.innerHTML = '&#128274; Keys: LOCKED (Dbl-Click)';
+        if (studioFooter) {
+          studioFooter.innerHTML = '<span style="color:#fbbf24; font-weight:700;">&#128274; KEYBOARD SHORTCUTS LOCKED &bull; Double-click "Keys: LOCKED" button at top right to unlock</span><span>Mouse controls remain active</span>';
+        }
+      } else {
+        keyLockBtn.classList.remove('is-locked');
+        keyLockBtn.innerHTML = '&#128275; Keys: UNLOCKED';
+        if (studioFooter) {
+          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>';
+        }
+      }
+    }
+
+    keyLockBtn.addEventListener('click', () => {
+      if (!isKeyboardLocked) {
+        isKeyboardLocked = true;
+        updateKeyLockUI();
+      }
+    });
+
+    keyLockBtn.addEventListener('dblclick', () => {
+      if (isKeyboardLocked) {
+        isKeyboardLocked = false;
+        updateKeyLockUI();
+      }
+    });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2126,10 +2308,98 @@
         file,
         url: URL.createObjectURL(file),
         category,
-        folderPath
+        folderPath,
+        isRemote: false
       });
       return id;
     }
+
+    function registerWebLink(rawUrl, customTitle) {
+      const cleanUrl = (rawUrl || '').trim();
+      if (!cleanUrl) return -1;
+
+      const ytId = extractYouTubeId(cleanUrl);
+      const folderPath = 'Web Links';
+      registerFolderHierarchy(folderPath);
+
+      const id = mediaRegistry.length;
+      if (ytId) {
+        const label = (customTitle && customTitle.trim()) ? customTitle.trim() : ('YouTube (' + ytId + ')');
+        mediaRegistry.push({
+          id,
+          name: label,
+          size: 0,
+          file: null,
+          url: cleanUrl,
+          ytId: ytId,
+          category: 'youtube',
+          folderPath,
+          isRemote: true
+        });
+      } else {
+        let inferredName = 'Web Stream';
+        try {
+          const u = new URL(cleanUrl);
+          const seg = u.pathname.split('/').filter(Boolean).pop();
+          if (seg) inferredName = decodeURIComponent(seg);
+        } catch (e) {}
+
+        const label = (customTitle && customTitle.trim()) ? customTitle.trim() : inferredName;
+        mediaRegistry.push({
+          id,
+          name: label,
+          size: 0,
+          file: null,
+          url: cleanUrl,
+          category: 'video',
+          folderPath,
+          isRemote: true
+        });
+      }
+      return id;
+    }
+
+    // Link Modal Handlers
+    const linkModal = document.getElementById('link-modal');
+    const webUrlInput = document.getElementById('web-url-input');
+    const webUrlTitle = document.getElementById('web-url-title');
+    const webUrlTarget = document.getElementById('web-url-target');
+
+    document.getElementById('open-link-modal-btn').addEventListener('click', () => {
+      linkModal.classList.add('active');
+      webUrlInput.focus();
+    });
+
+    document.getElementById('close-link-modal-btn').addEventListener('click', () => {
+      linkModal.classList.remove('active');
+    });
+
+    linkModal.addEventListener('click', (e) => {
+      if (e.target === linkModal) linkModal.classList.remove('active');
+    });
+
+    function submitWebLink(loadImmediately) {
+      const urlVal = webUrlInput.value.trim();
+      if (!urlVal) return;
+
+      const id = registerWebLink(urlVal, webUrlTitle.value);
+      if (id < 0) return;
+
+      const targetScr = parseInt(webUrlTarget.value, 10) || 1;
+      webUrlInput.value = '';
+      webUrlTitle.value = '';
+      linkModal.classList.remove('active');
+
+      renderSidebar();
+      refreshAllDropdowns();
+
+      if (loadImmediately) {
+        assignVisualToDeck(targetScr, id);
+      }
+    }
+
+    document.getElementById('load-link-now-btn').addEventListener('click', () => submitWebLink(true));
+    document.getElementById('add-link-only-btn').addEventListener('click', () => submitWebLink(false));
 
     document.querySelectorAll('.cat-pill').forEach(pill => {
       pill.addEventListener('click', () => {
@@ -2183,7 +2453,12 @@
         const folderMatch = selectedFolderPath === 'All Media' ||
           item.folderPath === selectedFolderPath ||
           item.folderPath.startsWith(selectedFolderPath + '/');
-        const catMatch = selectedCategoryFilter === 'all' || item.category === selectedCategoryFilter;
+        let catMatch = true;
+        if (selectedCategoryFilter === 'video') {
+          catMatch = item.category === 'video' || item.category === 'youtube';
+        } else if (selectedCategoryFilter !== 'all') {
+          catMatch = item.category === selectedCategoryFilter;
+        }
         return folderMatch && catMatch;
       });
 
@@ -2198,8 +2473,18 @@
         const card = document.createElement('div');
         card.className = 'bin-card';
 
-        const pillClass = item.category === 'audio' ? 'type-aud' : (item.category === 'image' ? 'type-img' : 'type-vid');
-        const pillText = item.category === 'audio' ? 'AUD' : (item.category === 'image' ? 'IMG' : 'VID');
+        let pillClass = 'type-vid';
+        let pillText = 'VID';
+        if (item.category === 'audio') {
+          pillClass = 'type-aud';
+          pillText = 'AUD';
+        } else if (item.category === 'image') {
+          pillClass = 'type-img';
+          pillText = 'IMG';
+        } else if (item.category === 'youtube') {
+          pillClass = 'type-yt';
+          pillText = 'YT';
+        }
 
         const top = document.createElement('div');
         top.className = 'bin-card-top';
@@ -2225,11 +2510,11 @@
 
             if (isLiveNow) {
               b.classList.add('assigned-live-audio');
-              b.textContent = 'CH ' + ch + ' • LIVE';
+              b.textContent = 'CH ' + ch + ' - LIVE';
               anyAssigned = true;
             } else if (isAssigned) {
               b.classList.add('assigned-deck');
-              b.textContent = 'CH ' + ch + ' • SET';
+              b.textContent = 'CH ' + ch + ' - SET';
               anyAssigned = true;
             } else {
               b.textContent = 'CH ' + ch;
@@ -2254,11 +2539,11 @@
 
             if (isLiveNow) {
               b.classList.add('assigned-live-video');
-              b.textContent = 'SCR ' + scr + ' • LIVE';
+              b.textContent = 'SCR ' + scr + ' - LIVE';
               anyAssigned = true;
             } else if (isAssigned) {
               b.classList.add('assigned-deck');
-              b.textContent = 'SCR ' + scr + ' • SET';
+              b.textContent = 'SCR ' + scr + ' - SET';
               anyAssigned = true;
             } else {
               b.textContent = 'SCR ' + scr;
@@ -2315,6 +2600,14 @@
       audio: {}
     };
 
+    function createYouTubeIframe() {
+      const ifr = document.createElement('iframe');
+      ifr.allow = 'autoplay; encrypted-media; fullscreen';
+      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      ifr.setAttribute('allowfullscreen', '');
+      return ifr;
+    }
+
     function buildVideoUI() {
       monitorsGrid.innerHTML = '';
       videoStripsGrid.innerHTML = '';
@@ -2362,9 +2655,12 @@
         const prevImg = document.createElement('img');
         prevImg.alt = '';
 
+        const prevYt = createYouTubeIframe();
+
         mvBox.appendChild(emptyHint);
         mvBox.appendChild(prevVid);
         mvBox.appendChild(prevImg);
+        mvBox.appendChild(prevYt);
         mvBox.appendChild(topBar);
         mvBox.appendChild(tallyStrip);
         monitorsGrid.appendChild(mvBox);
@@ -2374,18 +2670,22 @@
         progVid.loop = deck.loop;
         const progImg = document.createElement('img');
         progImg.alt = '';
+        const progYt = createYouTubeIframe();
         programScreen.appendChild(progVid);
         programScreen.appendChild(progImg);
-        domRefs.program[deck.id] = { vid: progVid, img: progImg };
+        programScreen.appendChild(progYt);
+        domRefs.program[deck.id] = { vid: progVid, img: progImg, yt: progYt };
 
         const fullVid = document.createElement('video');
         fullVid.playsInline = true;
         fullVid.loop = deck.loop;
         const fullImg = document.createElement('img');
         fullImg.alt = '';
+        const fullYt = createYouTubeIframe();
         fullStageOverlay.appendChild(fullVid);
         fullStageOverlay.appendChild(fullImg);
-        domRefs.full[deck.id] = { vid: fullVid, img: fullImg };
+        fullStageOverlay.appendChild(fullYt);
+        domRefs.full[deck.id] = { vid: fullVid, img: fullImg, yt: fullYt };
 
         const strip = document.createElement('div');
         strip.className = 'v-strip' + (deck.id === liveDeckId ? ' is-live' : '');
@@ -2534,6 +2834,7 @@
           strip,
           vid: prevVid,
           img: prevImg,
+          yt: prevYt,
           tallyText,
           freezeBtn,
           takeBtn,
@@ -2700,7 +3001,7 @@
         const select = document.getElementById('deck-select-' + deck.id);
         if (!select) return;
         const currentId = deck.mediaId;
-        select.innerHTML = '<option value="-1">-- Select Video / Image --</option>';
+        select.innerHTML = '<option value="-1">-- Select Media / Link --</option>';
 
         const visualItems = mediaRegistry.filter(m =>
           m.category !== 'audio' &&
@@ -2709,7 +3010,8 @@
         visualItems.forEach(item => {
           const opt = document.createElement('option');
           opt.value = String(item.id);
-          opt.textContent = (item.category === 'image' ? '[IMG] ' : '[VID] ') + item.name;
+          const prefix = item.category === 'image' ? '[IMG] ' : (item.category === 'youtube' ? '[YT] ' : '[VID] ');
+          opt.textContent = prefix + item.name;
           if (item.id === currentId) opt.selected = true;
           select.appendChild(opt);
         });
@@ -2763,9 +3065,17 @@
       prev.vid.pause();
       prog.vid.pause();
       full.vid.pause();
+      prev.vid.removeAttribute('src');
+      prog.vid.removeAttribute('src');
+      full.vid.removeAttribute('src');
+
+      prev.yt.src = '';
+      prog.yt.src = '';
+      full.yt.src = '';
 
       prev.vid.classList.remove('visible');
       prev.img.classList.remove('visible');
+      prev.yt.classList.remove('visible');
       prev.seekSlider.value = '0';
       prev.timeLabel.textContent = '00:00/00:00';
 
@@ -2777,7 +3087,13 @@
         return;
       }
 
-      if (media.category === 'image') {
+      if (media.category === 'youtube') {
+        prev.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
+        prog.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
+        full.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
+        prev.yt.classList.add('visible');
+        prev.timeLabel.textContent = 'YT STREAM';
+      } else if (media.category === 'image') {
         prev.img.src = media.url;
         prog.img.src = media.url;
         full.img.src = media.url;
@@ -2829,6 +3145,15 @@
       decks.forEach(deck => {
         const prev = domRefs.preview[deck.id];
         if (!prev) return;
+        const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
+
+        if (media && media.category === 'youtube') {
+          const isStopped = deck.paused || deck.frozen;
+          prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
+          prev.playPauseBtn.classList.toggle('paused-state', isStopped);
+          return;
+        }
+
         const vid = prev.vid;
         const isStopped = deck.paused || deck.frozen || vid.paused;
         prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
@@ -2865,6 +3190,25 @@
       const media = mediaRegistry.find(m => m.id === deck.mediaId);
       if (!media || media.category === 'image') return;
 
+      if (media.category === 'youtube') {
+        const isCurrentlyStopped = deck.paused || deck.frozen;
+        if (isCurrentlyStopped) {
+          deck.frozen = false;
+          deck.paused = false;
+          postYouTubeCommand(domRefs.preview[deckId].yt, 'playVideo');
+          postYouTubeCommand(domRefs.program[deckId].yt, 'playVideo');
+          postYouTubeCommand(domRefs.full[deckId].yt, 'playVideo');
+        } else {
+          deck.paused = true;
+          postYouTubeCommand(domRefs.preview[deckId].yt, 'pauseVideo');
+          postYouTubeCommand(domRefs.program[deckId].yt, 'pauseVideo');
+          postYouTubeCommand(domRefs.full[deckId].yt, 'pauseVideo');
+        }
+        updateLiveVisualState();
+        syncExternalHdmiWindow();
+        return;
+      }
+
       const isCurrentlyStopped = deck.paused || deck.frozen || domRefs.preview[deckId].vid.paused;
       if (isCurrentlyStopped) {
         deck.frozen = false;
@@ -2893,6 +3237,19 @@
 
       deck.frozen = false;
       deck.paused = false;
+
+      if (media.category === 'youtube') {
+        postYouTubeCommand(domRefs.preview[deckId].yt, 'seekTo', [0, true]);
+        postYouTubeCommand(domRefs.program[deckId].yt, 'seekTo', [0, true]);
+        postYouTubeCommand(domRefs.full[deckId].yt, 'seekTo', [0, true]);
+        postYouTubeCommand(domRefs.preview[deckId].yt, 'playVideo');
+        postYouTubeCommand(domRefs.program[deckId].yt, 'playVideo');
+        postYouTubeCommand(domRefs.full[deckId].yt, 'playVideo');
+        updateLiveVisualState();
+        syncExternalHdmiWindow();
+        return;
+      }
+
       domRefs.preview[deckId].vid.currentTime = 0;
       domRefs.program[deckId].vid.currentTime = 0;
       domRefs.full[deckId].vid.currentTime = 0;
@@ -2910,7 +3267,12 @@
       if (!media) return;
 
       deck.frozen = !deck.frozen;
-      if (media.category !== 'image') {
+      if (media.category === 'youtube') {
+        const cmd = deck.frozen ? 'pauseVideo' : 'playVideo';
+        postYouTubeCommand(domRefs.preview[deckId].yt, cmd);
+        postYouTubeCommand(domRefs.program[deckId].yt, cmd);
+        postYouTubeCommand(domRefs.full[deckId].yt, cmd);
+      } else if (media.category !== 'image') {
         if (deck.frozen) {
           domRefs.preview[deckId].vid.pause();
           domRefs.program[deckId].vid.pause();
@@ -2967,6 +3329,7 @@
 
     function updateLiveVisualState() {
       const isFullHere = fullStageOverlay.classList.contains('active');
+      const hasExtHdmi = Boolean(hdmiWindow && !hdmiWindow.closed);
 
       decks.forEach(deck => {
         const prev = domRefs.preview[deck.id];
@@ -2981,7 +3344,7 @@
         if (isBlackout) {
           prev.tallyText.textContent = 'BLACKOUT';
         } else if (isThisLive) {
-          prev.tallyText.textContent = 'ON AIR • HDMI';
+          prev.tallyText.textContent = 'ON AIR - HDMI';
         } else {
           prev.tallyText.textContent = 'STANDBY';
         }
@@ -2998,14 +3361,25 @@
         const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
         const showVid = isThisLive && media && media.category === 'video';
         const showImg = isThisLive && media && media.category === 'image';
+        const showYt  = isThisLive && media && media.category === 'youtube';
 
         prog.vid.classList.toggle('active', Boolean(showVid));
         prog.img.classList.toggle('active', Boolean(showImg));
+        prog.yt.classList.toggle('active', Boolean(showYt));
+
         full.vid.classList.toggle('active', Boolean(showVid));
         full.img.classList.toggle('active', Boolean(showImg));
+        full.yt.classList.toggle('active', Boolean(showYt));
 
-        prog.vid.muted = !isThisLive || isFullHere || Boolean(hdmiWindow && !hdmiWindow.closed);
+        prog.vid.muted = !isThisLive || isFullHere || hasExtHdmi;
         full.vid.muted = !isThisLive || !isFullHere;
+
+        if (media && media.category === 'youtube') {
+          const shouldHearProg = isThisLive && !isFullHere && !hasExtHdmi && !isAudioMuted;
+          const shouldHearFull = isThisLive && isFullHere && !isAudioMuted;
+          postYouTubeCommand(prog.yt, shouldHearProg ? 'unMute' : 'mute');
+          postYouTubeCommand(full.yt, shouldHearFull ? 'unMute' : 'mute');
+        }
       });
 
       const activeDeck = decks.find(d => d.id === liveDeckId);
@@ -3017,9 +3391,9 @@
       blackoutBtn.classList.toggle('hdr-btn-red', isBlackout);
 
       if (isBlackout) {
-        liveStatusText.textContent = 'PROGRAM OUT • BLACKOUT';
+        liveStatusText.textContent = 'PROGRAM OUT - BLACKOUT';
       } else {
-        liveStatusText.textContent = 'PROGRAM OUT • SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
+        liveStatusText.textContent = 'PROGRAM OUT - SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
       }
 
       renderSidebar();
@@ -3045,13 +3419,14 @@
       });
 
       updateBusStates();
+      updateLiveVisualState();
 
       muteAudioBtn.classList.toggle('hdr-btn-red', isAudioMuted);
       if (isAudioMuted) {
-        liveAudioStatus.textContent = 'Audio Mixer • MASTER MUTED';
+        liveAudioStatus.textContent = 'Audio Mixer - MASTER MUTED';
         liveAudioStatus.style.color = '#ef4444';
       } else {
-        liveAudioStatus.textContent = 'Audio Mixer • CH ' + liveAudioId + ' On Air';
+        liveAudioStatus.textContent = 'Audio Mixer - CH ' + liveAudioId + ' On Air';
         liveAudioStatus.style.color = '#10b981';
       }
 
@@ -3400,7 +3775,7 @@
       doc.write(`<!DOCTYPE html>
 <html>
 <head>
-<title>StageCast Pro • Clean HDMI Output</title>
+<title>StageCast Pro - Clean HDMI Output</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html {
@@ -3411,11 +3786,12 @@
     position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
     aspect-ratio: ${activeAspectRatio}; background: #000000; overflow: hidden;
   }
-  video, img {
+  video, img, iframe {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: ${activeObjectFit}; background: #000000; opacity: 0; pointer-events: none;
+    object-fit: ${activeObjectFit}; background: #000000; border: none; opacity: 0; pointer-events: none;
   }
-  video.active, img.active { opacity: 1; z-index: 10; }
+  video.active, img.active, iframe.active { opacity: 1; z-index: 10; }
+  iframe.active { pointer-events: auto; }
   #ext-lt-box {
     position: absolute; left: 5%; bottom: 10%; z-index: 30;
     background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.94));
@@ -3438,10 +3814,13 @@
   <div id="ext-stage-box">
     <video id="ext-vid-1" playsinline></video>
     <img id="ext-img-1" alt="">
+    <iframe id="ext-yt-1" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <video id="ext-vid-2" playsinline></video>
     <img id="ext-img-2" alt="">
+    <iframe id="ext-yt-2" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <video id="ext-vid-3" playsinline></video>
     <img id="ext-img-3" alt="">
+    <iframe id="ext-yt-3" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div id="ext-lt-box">
       <span id="ext-lt-name"></span>
       <span id="ext-lt-role"></span>
@@ -3489,7 +3868,8 @@
       decks.forEach(deck => {
         const extVid = doc.getElementById('ext-vid-' + deck.id);
         const extImg = doc.getElementById('ext-img-' + deck.id);
-        if (!extVid || !extImg) return;
+        const extYt  = doc.getElementById('ext-yt-' + deck.id);
+        if (!extVid || !extImg || !extYt) return;
 
         const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
         const isThisLive = !isBlackout && deck.id === liveDeckId;
@@ -3497,26 +3877,42 @@
         if (!media) {
           extVid.classList.remove('active');
           extImg.classList.remove('active');
+          extYt.classList.remove('active');
           extVid.pause();
+          extYt.src = '';
           return;
         }
 
         if (forceMediaReload) {
-          const extUrl = hdmiWindow.URL.createObjectURL(media.file);
-          if (media.category === 'image') {
-            extImg.src = extUrl;
+          if (media.category === 'youtube') {
+            extVid.pause();
+            extVid.removeAttribute('src');
+            extImg.removeAttribute('src');
+            extYt.src = buildYouTubeEmbedUrl(media.ytId, !isThisLive, deck.loop);
+          } else if (media.category === 'image') {
+            extYt.src = '';
+            extImg.src = media.file ? hdmiWindow.URL.createObjectURL(media.file) : media.url;
           } else {
-            extVid.src = extUrl;
+            extYt.src = '';
+            extVid.src = media.file ? hdmiWindow.URL.createObjectURL(media.file) : media.url;
             extVid.load();
           }
         }
 
-        if (media.category === 'image') {
+        if (media.category === 'youtube') {
           extVid.classList.remove('active');
+          extImg.classList.remove('active');
+          extYt.classList.toggle('active', isThisLive);
+          postYouTubeCommand(extYt, isThisLive && !isAudioMuted ? 'unMute' : 'mute');
+          postYouTubeCommand(extYt, (deck.frozen || deck.paused) ? 'pauseVideo' : 'playVideo');
+        } else if (media.category === 'image') {
+          extVid.classList.remove('active');
+          extYt.classList.remove('active');
           extVid.pause();
           extImg.classList.toggle('active', isThisLive);
         } else {
           extImg.classList.remove('active');
+          extYt.classList.remove('active');
           extVid.classList.toggle('active', isThisLive);
           extVid.loop = deck.loop;
           extVid.muted = !isThisLive;
@@ -3662,12 +4058,16 @@
 
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
-      if (tag === 'INPUT' && document.activeElement.type === 'text') return;
+      if (tag === 'INPUT' && (document.activeElement.type === 'text' || document.activeElement.type === 'url')) return;
       if (tag === 'SELECT') document.activeElement.blur();
 
       const key = e.key.toUpperCase();
 
       if (key === 'ESCAPE') {
+        if (linkModal.classList.contains('active')) {
+          linkModal.classList.remove('active');
+          return;
+        }
         if (fullStageOverlay.classList.contains('active')) {
           fullStageOverlay.classList.remove('active');
           updateLiveVisualState();
@@ -3675,6 +4075,12 @@
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
         }
+        return;
+      }
+
+      if (isKeyboardLocked) {
+        keyLockBtn.classList.add('warn-shake');
+        setTimeout(() => keyLockBtn.classList.remove('warn-shake'), 220);
         return;
       }
 
@@ -3709,6 +4115,7 @@
       }
     });
 
+    updateKeyLockUI();
     renderSidebar();
     buildVideoUI();
     buildAudioUI();
