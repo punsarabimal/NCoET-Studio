@@ -1615,7 +1615,6 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Navigation Tabs Logic
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1626,7 +1625,6 @@
       });
     });
 
-    // Responsive Sidebar Drawer & Collapse Logic
     const leftSidebar = document.getElementById('left-sidebar');
     const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 
@@ -1663,7 +1661,6 @@
       syncSidebarState();
     });
 
-    // Media & Folder State
     const folders = ['All Media', 'Videos', 'Audio & SFX'];
     let selectedFolder = 'All Media';
     const mediaRegistry = [];
@@ -1691,7 +1688,6 @@
     let isLowerThirdOn = false;
     let isTickerOn = false;
 
-    // Audio Router
     let audioCtx = null;
     let mixDestination = null;
     const busOutputs = [
@@ -1721,6 +1717,8 @@
 
     function connectElementToRouter(mediaEl, gainValue) {
       ensureAudioRouter();
+      mediaEl.muted = false;
+      mediaEl.volume = 1.0;
       if (!mediaEl._routedNode) {
         const source = audioCtx.createMediaElementSource(mediaEl);
         const gainNode = audioCtx.createGain();
@@ -1729,6 +1727,8 @@
         gainNode.connect(mixDestination);
         mediaEl._routedNode = source;
         mediaEl._gainNode = gainNode;
+      } else {
+        mediaEl._gainNode.gain.value = gainValue;
       }
       return mediaEl._gainNode;
     }
@@ -1764,7 +1764,6 @@
       if (badge) badge.textContent = activeCount + ' Bus Active';
     }
 
-    // Folder & Media Sidebar Rendering
     function ensureFolder(folderName) {
       if (folderName && !folders.includes(folderName)) {
         folders.push(folderName);
@@ -2291,6 +2290,7 @@
           if (item.id === currentId) opt.selected = true;
           select.appendChild(opt);
         });
+        select.value = String(currentId);
       });
 
       audioDecks.forEach(aDeck => {
@@ -2307,6 +2307,7 @@
           if (item.id === currentId) opt.selected = true;
           select.appendChild(opt);
         });
+        select.value = String(currentId);
       });
 
       const cueSel = document.getElementById('cue-media-select');
@@ -2386,6 +2387,7 @@
 
       const media = mediaRegistry.find(m => m.id === mediaId);
       if (!media) {
+        refreshAllDropdowns();
         updateLiveAudioState();
         return;
       }
@@ -2511,7 +2513,9 @@
       const ref = domRefs.audio[audioId];
       if (!aDeck || !ref || !ref.audioEl.src) return;
 
-      connectElementToRouter(ref.audioEl, aDeck.id === liveAudioId && !isAudioMuted ? aDeck.volume : 0);
+      const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+      connectElementToRouter(ref.audioEl, isLive ? aDeck.volume : 0);
+
       if (ref.audioEl.paused) {
         ref.audioEl.play().catch(() => {});
       } else {
@@ -2600,6 +2604,8 @@
         ref.strip.classList.toggle('is-live', isLive);
 
         if (ref.audioEl._gainNode) {
+          ref.audioEl.muted = false;
+          ref.audioEl.volume = 1.0;
           ref.audioEl._gainNode.gain.value = isLive ? aDeck.volume : 0;
         } else {
           ref.audioEl.muted = !isLive;
@@ -2621,7 +2627,6 @@
       }
     }
 
-    // Live Graphics
     function syncGraphicsOverlays() {
       const ltName = document.getElementById('lt-name-input').value || 'Speaker Name';
       const ltRole = document.getElementById('lt-role-input').value || '';
@@ -2682,7 +2687,6 @@
     document.getElementById('lt-role-input').addEventListener('input', syncGraphicsOverlays);
     document.getElementById('ticker-text-input').addEventListener('input', syncGraphicsOverlays);
 
-    // Show Cue List Logic
     function renderCueTable() {
       const tbody = document.getElementById('cue-table-body');
       tbody.innerHTML = '';
@@ -2735,7 +2739,6 @@
       renderCueTable();
     });
 
-    // External HDMI Window
     function openExternalHdmiWindow() {
       if (hdmiWindow && !hdmiWindow.closed) {
         hdmiWindow.focus();
@@ -2878,7 +2881,6 @@
       });
     }
 
-    // Bulk File & Folder Loaders
     function handleIncomingFiles(fileList) {
       const files = Array.from(fileList);
       let visSlot = 0;
@@ -2917,7 +2919,6 @@
     document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
     document.getElementById('folder-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
 
-    // Audio Output Routing Setup
     busOutputs.forEach(bus => {
       const chk = document.getElementById('sink-enable-' + bus.id);
       const sel = document.getElementById('sink-select-' + bus.id);
@@ -3003,7 +3004,6 @@
       syncExternalHdmiWindow();
     });
 
-    // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' && document.activeElement.type === 'text') return;
