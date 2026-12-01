@@ -230,11 +230,11 @@
       transform: scale(1.04);
     }
 
-    /* Quick Link Modal */
-    .link-modal-backdrop {
+    /* Modals (Quick Link & Delete Confirmation) */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       z-index: 150;
       display: none;
       align-items: center;
@@ -242,11 +242,11 @@
       padding: 16px;
     }
 
-    .link-modal-backdrop.active {
+    .modal-backdrop.active {
       display: flex;
     }
 
-    .link-modal-box {
+    .modal-box {
       background: var(--bg-panel);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
@@ -256,10 +256,10 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
     }
 
-    .link-modal-head {
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -474,10 +474,43 @@
     .bin-card-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 5px;
       font-size: 11px;
       color: var(--text-primary);
       overflow: hidden;
+    }
+
+    .bin-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bin-del-btn {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 3px;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+
+    .bin-del-btn:hover {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
     }
 
     .type-pill {
@@ -1070,6 +1103,25 @@
       background: #2b3548;
     }
 
+    .eject-btn {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .eject-btn:hover {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
     .ctrl-btn.paused-state {
       background: #d97706;
       border-color: #fbbf24;
@@ -1633,9 +1685,9 @@
     </header>
 
     <!-- Instant YouTube / Web Video & Audio Link Modal -->
-    <div class="link-modal-backdrop" id="link-modal">
-      <div class="link-modal-box">
-        <div class="link-modal-head">
+    <div class="modal-backdrop" id="link-modal">
+      <div class="modal-box">
+        <div class="modal-head">
           <span>Stream YouTube / Web Video &amp; Audio URL</span>
           <button class="sb-mini-btn" id="close-link-modal-btn">&times;</button>
         </div>
@@ -1667,6 +1719,23 @@
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button class="ctrl-btn" id="add-link-only-btn">Add to Bin Only</button>
           <button class="hdr-btn hdr-btn-red" id="load-link-now-btn">Load &amp; Play Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Remove Confirmation Modal -->
+    <div class="modal-backdrop" id="confirm-delete-modal">
+      <div class="modal-box" style="max-width:390px;">
+        <div class="modal-head" style="color:#f87171;">
+          <span>Remove Media from Sidebar</span>
+          <button class="sb-mini-btn" id="close-delete-modal-btn">&times;</button>
+        </div>
+        <p id="confirm-delete-msg" style="font-size:12px; color:#e2e8f0; line-height:1.5;">
+          Are you sure you want to remove this item?
+        </p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="cancel-delete-btn" style="padding:6px 12px;">Cancel</button>
+          <button class="hdr-btn hdr-btn-red" id="confirm-delete-btn" style="padding:6px 14px;">Remove</button>
         </div>
       </div>
     </div>
@@ -2145,6 +2214,7 @@
     let selectedFolderPath = 'All Media';
     let selectedCategoryFilter = 'all';
     const mediaRegistry = [];
+    let nextMediaIdCounter = 0;
     const showCues = [];
 
     const decks = [
@@ -2322,7 +2392,7 @@
       }
       registerFolderHierarchy(folderPath);
 
-      const id = mediaRegistry.length;
+      const id = nextMediaIdCounter++;
       mediaRegistry.push({
         id,
         name: file.name,
@@ -2344,7 +2414,7 @@
       const folderPath = 'Web Links';
       registerFolderHierarchy(folderPath);
 
-      const id = mediaRegistry.length;
+      const id = nextMediaIdCounter++;
       if (ytId) {
         const label = (customTitle && customTitle.trim()) ? customTitle.trim() : ('YouTube (' + ytId + ')');
         mediaRegistry.push({
@@ -2382,6 +2452,79 @@
       }
       return id;
     }
+
+    // Sidebar Delete Confirmation Modal & Removal Logic
+    const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+    const confirmDeleteMsg = document.getElementById('confirm-delete-msg');
+    let pendingDeleteMediaId = null;
+
+    function promptRemoveMediaFromBin(mediaId) {
+      const item = mediaRegistry.find(m => m.id === mediaId);
+      if (!item) return;
+      pendingDeleteMediaId = mediaId;
+      confirmDeleteMsg.textContent = 'Are you sure you want to remove "' + item.name + '" from the Media Bin?';
+      confirmDeleteModal.classList.add('active');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteMediaId = null;
+      confirmDeleteModal.classList.remove('active');
+    }
+
+    function executeRemoveMediaFromBin(mediaId) {
+      const idx = mediaRegistry.findIndex(m => m.id === mediaId);
+      if (idx === -1) return;
+      const item = mediaRegistry[idx];
+
+      // Unload from any Video Screens currently using it
+      decks.forEach(d => {
+        if (d.mediaId === mediaId) {
+          assignVisualToDeck(d.id, -1);
+        }
+      });
+
+      // Unload from any Audio Channels currently using it
+      audioDecks.forEach(a => {
+        if (a.mediaId === mediaId) {
+          assignAudioToDeck(a.id, -1);
+        }
+      });
+
+      // Remove any cues referencing this media
+      for (let i = showCues.length - 1; i >= 0; i--) {
+        if (showCues[i].mediaId === mediaId) {
+          showCues.splice(i, 1);
+        }
+      }
+      renderCueTable();
+
+      // Revoke local blob URL to free RAM
+      if (!item.isRemote && item.url && item.url.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(item.url);
+        } catch (e) {}
+      }
+
+      mediaRegistry.splice(idx, 1);
+      renderSidebar();
+      refreshAllDropdowns();
+      updateLiveVisualState();
+      updateLiveAudioState();
+      syncExternalHdmiWindow(true);
+    }
+
+    document.getElementById('close-delete-modal-btn').addEventListener('click', closeDeleteModal);
+    document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
+    confirmDeleteModal.addEventListener('click', (e) => {
+      if (e.target === confirmDeleteModal) closeDeleteModal();
+    });
+    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+      if (pendingDeleteMediaId !== null) {
+        const idToRemove = pendingDeleteMediaId;
+        closeDeleteModal();
+        executeRemoveMediaFromBin(idToRemove);
+      }
+    });
 
     // Link Modal Handlers
     const linkModal = document.getElementById('link-modal');
@@ -2522,7 +2665,23 @@
 
         const top = document.createElement('div');
         top.className = 'bin-card-top';
-        top.innerHTML = '<span class="type-pill ' + pillClass + '">' + pillText + '</span><span class="bin-name" title="' + item.name + '">' + item.name + '</span>';
+
+        const titleGroup = document.createElement('div');
+        titleGroup.className = 'bin-card-title-group';
+        titleGroup.innerHTML = '<span class="type-pill ' + pillClass + '">' + pillText + '</span><span class="bin-name" title="' + item.name + '">' + item.name + '</span>';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'bin-del-btn';
+        delBtn.title = 'Remove from Media Bin';
+        delBtn.innerHTML = '&times;';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          promptRemoveMediaFromBin(item.id);
+        });
+
+        top.appendChild(titleGroup);
+        top.appendChild(delBtn);
 
         const folderInfo = document.createElement('div');
         folderInfo.className = 'bin-folder-tag';
@@ -2764,11 +2923,22 @@
         const browseBtn = document.createElement('button');
         browseBtn.type = 'button';
         browseBtn.className = 'ctrl-btn';
+        browseBtn.title = 'Load file';
         browseBtn.textContent = '...';
         browseBtn.addEventListener('click', () => fileInput.click());
 
+        const ejectBtn = document.createElement('button');
+        ejectBtn.type = 'button';
+        ejectBtn.className = 'eject-btn';
+        ejectBtn.title = 'Clear / Unload Screen ' + deck.id;
+        ejectBtn.innerHTML = '&times;';
+        ejectBtn.addEventListener('click', () => {
+          assignVisualToDeck(deck.id, -1);
+        });
+
         fileRow.appendChild(select);
         fileRow.appendChild(browseBtn);
+        fileRow.appendChild(ejectBtn);
         fileRow.appendChild(fileInput);
 
         const timelineRow = document.createElement('div');
@@ -2935,8 +3105,18 @@
         const browseBtn = document.createElement('button');
         browseBtn.type = 'button';
         browseBtn.className = 'ctrl-btn';
+        browseBtn.title = 'Load audio file';
         browseBtn.textContent = '...';
         browseBtn.addEventListener('click', () => fileInput.click());
+
+        const ejectBtn = document.createElement('button');
+        ejectBtn.type = 'button';
+        ejectBtn.className = 'eject-btn';
+        ejectBtn.title = 'Clear / Unload CH ' + aDeck.id;
+        ejectBtn.innerHTML = '&times;';
+        ejectBtn.addEventListener('click', () => {
+          assignAudioToDeck(aDeck.id, -1);
+        });
 
         const onAirBtn = document.createElement('button');
         onAirBtn.type = 'button';
@@ -2947,6 +3127,7 @@
         lineTop.appendChild(chTag);
         lineTop.appendChild(select);
         lineTop.appendChild(browseBtn);
+        lineTop.appendChild(ejectBtn);
         lineTop.appendChild(fileInput);
         lineTop.appendChild(onAirBtn);
 
@@ -3056,7 +3237,7 @@
         const select = document.getElementById('deck-select-' + deck.id);
         if (!select) return;
         const currentId = deck.mediaId;
-        select.innerHTML = '<option value="-1">-- Select Media / Link --</option>';
+        select.innerHTML = '<option value="-1">-- Empty / Select Media --</option>';
 
         const visualItems = mediaRegistry.filter(m =>
           m.category !== 'audio' &&
@@ -3077,7 +3258,7 @@
         const select = document.getElementById('audio-select-' + aDeck.id);
         if (!select) return;
         const currentId = aDeck.mediaId;
-        select.innerHTML = '<option value="-1">-- Select Music / YT Audio --</option>';
+        select.innerHTML = '<option value="-1">-- Empty / Select Audio --</option>';
 
         const audioItems = mediaRegistry.filter(m =>
           (m.category === 'audio' || m.category === 'youtube') &&
@@ -3124,6 +3305,13 @@
       prev.vid.removeAttribute('src');
       prog.vid.removeAttribute('src');
       full.vid.removeAttribute('src');
+      prev.vid.load();
+      prog.vid.load();
+      full.vid.load();
+
+      prev.img.removeAttribute('src');
+      prog.img.removeAttribute('src');
+      full.img.removeAttribute('src');
 
       prev.yt.src = '';
       prog.yt.src = '';
@@ -3137,7 +3325,7 @@
 
       const media = mediaRegistry.find(m => m.id === mediaId);
       if (!media) {
-        renderSidebar();
+        refreshAllDropdowns();
         updateLiveVisualState();
         syncExternalHdmiWindow(true);
         return;
@@ -3183,6 +3371,7 @@
       aDeck.paused = false;
       ref.audioEl.pause();
       ref.audioEl.removeAttribute('src');
+      ref.audioEl.load();
       ref.yt.src = '';
       ref.seekSlider.value = '0';
       ref.timeLabel.textContent = '00:00/00:00';
@@ -3974,6 +4163,8 @@
           extImg.classList.remove('active');
           extYt.classList.remove('active');
           extVid.pause();
+          extVid.removeAttribute('src');
+          extImg.removeAttribute('src');
           extYt.src = '';
           return;
         }
@@ -4159,6 +4350,10 @@
       const key = e.key.toUpperCase();
 
       if (key === 'ESCAPE') {
+        if (confirmDeleteModal.classList.contains('active')) {
+          closeDeleteModal();
+          return;
+        }
         if (linkModal.classList.contains('active')) {
           linkModal.classList.remove('active');
           return;
