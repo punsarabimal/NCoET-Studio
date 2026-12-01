@@ -1,0 +1,11 @@
+cat << 'EOF' > manifest.json
+{
+  "name": "StageCast Pro - Live Broadcast Studio",
+  "short_name": "StageCast Pro",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07090d",
+  "theme_color": "#0f131b"
+}
+EOF
+
