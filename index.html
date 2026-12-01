@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NCoET Broadcast Studio Console</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>NCoET Broadcast Studio Suite</title>
   <style>
     :root {
-      --bg-root: #080a0e;
-      --bg-panel: #10141c;
-      --bg-card: #161b26;
-      --bg-input: #0b0e14;
-      --border-subtle: #222938;
-      --border-strong: #323c52;
+      --bg-root: #07090d;
+      --bg-panel: #0f131b;
+      --bg-card: #151b26;
+      --bg-elevated: #1c2433;
+      --bg-input: #0a0d13;
+      --border-subtle: #202737;
+      --border-strong: #323d54;
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
@@ -20,6 +21,7 @@
       --tally-green: #10b981;
       --tally-cyan: #06b6d4;
       --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
     }
 
     * {
@@ -38,60 +40,135 @@
       user-select: none;
     }
 
-    .studio-container {
+    .app-shell {
       display: flex;
       flex-direction: column;
-      height: 100vh;
       width: 100vw;
+      height: 100vh;
     }
 
-    .studio-header {
-      height: 40px;
+    /* Top Header & Navigation Tabs */
+    .top-navbar {
+      min-height: 44px;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
+      padding: 4px 12px;
+      gap: 8px;
       flex-shrink: 0;
+      z-index: 60;
     }
 
-    .studio-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-tag {
-      background: var(--tally-red);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 2px 7px;
-      border-radius: 3px;
-    }
-
-    .studio-brand h1 {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .header-right {
+    .nav-left {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sidebar-toggle-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-toggle-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      background: var(--tally-red);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* Scrollable Top Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      border: none;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(59, 130, 246, 0.4);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .studio-clock {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: #38bdf8;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      padding: 3px 9px;
+      padding: 4px 8px;
       border-radius: 4px;
     }
 
@@ -99,36 +176,241 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 4px 10px;
+      padding: 5px 9px;
       font-size: 11px;
       font-weight: 600;
       border-radius: 4px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .hdr-btn:hover {
-      background: #232b3b;
+      background: var(--bg-elevated);
     }
 
-    .hdr-btn-primary {
+    .hdr-btn-blue {
       background: var(--accent-blue);
       border-color: #60a5fa;
       color: #ffffff;
     }
 
-    .hdr-btn-live {
+    .hdr-btn-red {
       background: var(--tally-red);
       border-color: #f87171;
       color: #ffffff;
     }
 
+    /* Body Layout: Left Sidebar + Main Workspace */
+    .workspace-body {
+      position: relative;
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 90;
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Collapsible Left Sidebar */
+    .left-sidebar {
+      width: 245px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.16s ease, transform 0.18s ease;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    .left-sidebar.collapsed {
+      width: 0;
+      border-right: none;
+    }
+
+    .sb-section-head {
+      padding: 8px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+    }
+
+    .sb-mini-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      font-size: 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .sb-mini-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .folder-list {
+      max-height: 155px;
+      overflow-y: auto;
+      padding: 5px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .folder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .folder-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .folder-item.active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      font-weight: 700;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .folder-count {
+      font-size: 9px;
+      background: var(--bg-input);
+      padding: 1px 5px;
+      border-radius: 8px;
+      color: var(--text-muted);
+    }
+
+    .media-bin-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bin-card-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    .type-pill {
+      font-size: 8px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .type-vid { background: #1d4ed8; color: #dbeafe; }
+    .type-img { background: #0f766e; color: #ccfbf1; }
+    .type-aud { background: #b45309; color: #fef3c7; }
+
+    .bin-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 10px;
+    }
+
+    .bin-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .assign-pill {
+      flex: 1;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      padding: 3px 0;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .assign-pill:hover {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+
+    /* Main Tab Views Container */
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-root);
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* TAB 1: LIVE CONSOLE */
     .multiview-section {
       flex: 1;
       display: grid;
       grid-template-columns: 1.5fr 1fr;
       gap: 8px;
-      padding: 7px 12px;
-      background: var(--bg-root);
+      padding: 7px 10px;
       border-bottom: 1px solid var(--border-subtle);
       min-height: 0;
     }
@@ -149,19 +431,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-secondary);
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .three-monitors-grid {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
       min-height: 0;
     }
 
@@ -175,6 +459,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      min-height: 95px;
     }
 
     .mv-box.is-live {
@@ -200,7 +485,7 @@
     .mv-empty-hint {
       font-size: 10px;
       color: #334155;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .mv-top-bar {
@@ -252,14 +537,13 @@
       left: 0;
       right: 0;
       z-index: 10;
-      height: 19px;
+      height: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       font-size: 9px;
       font-weight: 800;
-      letter-spacing: 0.05em;
       background: rgba(15, 23, 42, 0.9);
       border-top: 1px solid var(--border-subtle);
       color: var(--text-secondary);
@@ -304,7 +588,7 @@
       border: 2px solid var(--tally-red-dark);
       border-radius: 4px;
       overflow: hidden;
-      min-height: 0;
+      min-height: 140px;
     }
 
     .program-monitor-frame video,
@@ -329,12 +613,12 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      z-index: 20;
+      z-index: 25;
       background: var(--tally-cyan);
       color: #042f2e;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 3px;
       display: none;
     }
@@ -343,14 +627,90 @@
       display: block;
     }
 
+    /* Live Lower Third & News Ticker Overlay */
+    .overlay-lower-third {
+      position: absolute;
+      left: 4%;
+      bottom: 14%;
+      z-index: 20;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.92));
+      border-left: 4px solid #38bdf8;
+      padding: 5px 12px;
+      border-radius: 0 4px 4px 0;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      max-width: 90%;
+    }
+
+    .overlay-lower-third.visible {
+      display: flex;
+    }
+
+    .lt-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .lt-role {
+      font-size: 9px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    .overlay-ticker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22px;
+      z-index: 22;
+      background: #b91c1c;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      overflow: hidden;
+      border-top: 1px solid #fca5a5;
+    }
+
+    .overlay-ticker.visible {
+      display: flex;
+    }
+
+    .ticker-badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0 8px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 800;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .ticker-track {
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: tickerScroll 18s linear infinite;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
     /* Lower Control Console */
     .control-deck-section {
-      flex: 1.08;
+      flex: 1.06;
       display: grid;
       grid-template-columns: 1.32fr 1.18fr;
       gap: 8px;
-      padding: 7px 12px;
-      background: var(--bg-root);
+      padding: 7px 10px;
       min-height: 0;
     }
 
@@ -378,11 +738,11 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 5px;
-      padding: 5px 7px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 3px;
+      gap: 4px;
       min-height: 0;
     }
 
@@ -414,16 +774,21 @@
       gap: 4px;
     }
 
-    select {
-      flex: 1;
+    select, input[type="text"] {
       background: var(--bg-input);
       color: var(--text-primary);
       border: 1px solid var(--border-subtle);
-      padding: 3px 5px;
+      padding: 5px 6px;
       border-radius: 4px;
-      font-size: 10px;
+      font-size: 11px;
       outline: none;
+    }
+
+    select {
+      flex: 1;
       min-width: 0;
+      padding: 4px 5px;
+      font-size: 10px;
     }
 
     option {
@@ -431,7 +796,6 @@
       color: var(--text-primary);
     }
 
-    /* Timeline Bar Styling */
     .timeline-row {
       display: flex;
       align-items: center;
@@ -440,17 +804,10 @@
 
     .seek-slider {
       flex: 1;
-      height: 4px;
+      height: 5px;
       accent-color: #38bdf8;
       cursor: pointer;
       min-width: 0;
-    }
-
-    .a-seek-slider {
-      width: 72px;
-      height: 4px;
-      accent-color: var(--tally-green);
-      cursor: pointer;
     }
 
     .time-readout {
@@ -464,7 +821,7 @@
       background: #1e2533;
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 3px 6px;
+      padding: 4px 7px;
       border-radius: 4px;
       font-size: 10px;
       font-weight: 600;
@@ -482,16 +839,22 @@
       color: #ffffff;
     }
 
+    .ctrl-btn.active-toggle {
+      background: var(--accent-blue);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
     .transport-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
+      gap: 4px;
     }
 
     .transport-btns {
       display: flex;
-      gap: 3px;
+      gap: 4px;
     }
 
     .chk-label {
@@ -515,7 +878,7 @@
       background: #1e2533;
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 5px 3px;
+      padding: 6px 3px;
       border-radius: 4px;
       font-size: 10px;
       font-weight: 800;
@@ -535,62 +898,7 @@
       color: #ffffff;
     }
 
-    /* Compact Audio Mixer & Routing */
-    .audio-matrix {
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 4px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .matrix-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-    }
-
-    .matrix-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-    }
-
-    .bus-box {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      padding: 2px 4px;
-      border-radius: 4px;
-      min-width: 0;
-    }
-
-    .bus-box.active {
-      border-color: var(--tally-green);
-    }
-
-    .bus-box label {
-      font-size: 9px;
-      font-weight: 800;
-      color: var(--text-primary);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .bus-box select {
-      padding: 2px 3px;
-      font-size: 9px;
-    }
-
+    /* Audio Channels inside Console */
     .audio-channels {
       flex: 1;
       display: grid;
@@ -603,11 +911,11 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 4px;
-      padding: 2px 6px;
+      padding: 4px 6px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       min-height: 0;
     }
 
@@ -621,12 +929,13 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      flex-wrap: wrap;
     }
 
     .a-ch-tag {
       font-size: 9px;
       font-weight: 800;
-      padding: 1px 5px;
+      padding: 2px 5px;
       border-radius: 3px;
       background: var(--bg-input);
       border: 1px solid var(--border-strong);
@@ -640,15 +949,8 @@
       color: #022c22;
     }
 
-    .a-track-select {
-      flex: 1;
-      min-width: 65px;
-      padding: 2px 4px;
-      font-size: 10px;
-    }
-
     .fader-range {
-      width: 44px;
+      width: 48px;
       accent-color: var(--tally-green);
       cursor: pointer;
     }
@@ -657,7 +959,7 @@
       background: #1e2533;
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 4px;
       font-size: 9px;
       font-weight: 800;
@@ -671,19 +973,141 @@
       color: #022c22;
     }
 
-    .studio-footer {
-      height: 22px;
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border-subtle);
-      padding: 0 14px;
+    .quick-overlay-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* TAB 2, 3, 4: DEDICATED STUDIO PAGES */
+    .page-container {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .studio-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cue-add-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .table-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .cue-table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .cue-table th {
+      text-align: left;
+      padding: 7px 8px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .cue-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .bus-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .bus-detail-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bus-detail-card.active {
+      border-color: var(--tally-green);
+    }
+
+    /* Footer */
+    .studio-footer {
+      min-height: 24px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 3px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 10px;
       color: var(--text-muted);
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
+    /* Primary Screen Fullscreen Overlay */
     #full-stage-overlay {
       position: fixed;
       inset: 0;
@@ -711,100 +1135,396 @@
     #full-stage-overlay img.active {
       opacity: 1;
     }
+
+    /* ============================================================
+       RESPONSIVE BREAKPOINTS (TABLET, SMALL LAPTOP, MOBILE PHONE)
+       ============================================================ */
+    @media (max-width: 1024px) {
+      body, html {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .top-navbar {
+        flex-wrap: wrap;
+        padding: 6px 10px;
+      }
+
+      .nav-left {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .nav-right {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .workspace-body {
+        overflow: visible;
+      }
+
+      /* Slide-over drawer sidebar on tablet & mobile */
+      .left-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        max-width: 82vw;
+        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.75);
+        transform: translateX(0);
+      }
+
+      .left-sidebar.collapsed {
+        width: 260px;
+        transform: translateX(-105%);
+      }
+
+      .tab-view {
+        overflow: visible;
+      }
+
+      .multiview-section,
+      .control-deck-section {
+        grid-template-columns: 1fr;
+        flex: none;
+      }
+
+      .mv-box {
+        aspect-ratio: 16 / 9;
+        height: auto;
+      }
+
+      .program-monitor-frame {
+        aspect-ratio: 16 / 9;
+        height: auto;
+        min-height: 180px;
+      }
+
+      .deck-panel {
+        overflow: visible;
+      }
+
+      .audio-channels {
+        grid-template-rows: none;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .brand-title {
+        font-size: 12px;
+      }
+
+      .three-monitors-grid,
+      .video-strips-grid,
+      .form-grid-2,
+      .bus-card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cue-add-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .nav-right {
+        justify-content: space-between;
+      }
+
+      .hdr-btn {
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+
+      .push-freeze,
+      .push-take,
+      .ctrl-btn {
+        padding: 7px 6px;
+        font-size: 11px;
+      }
+
+      .studio-footer {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <div class="studio-container">
-    <header class="studio-header">
-      <div class="studio-brand">
-        <span class="brand-tag">LIVE STUDIO</span>
-        <h1>NCoET Broadcast Switcher &amp; Multi-Bus Audio Console</h1>
+  <div class="app-shell">
+    <!-- Top Header & Navigation Tabs -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="sidebar-toggle-btn" id="toggle-sidebar-btn" title="Toggle Folder Sidebar">&#9776;</button>
+        <div class="brand-group">
+          <span class="live-pill">LIVE STUDIO</span>
+          <span class="brand-title">NCoET Broadcast Suite</span>
+        </div>
+
+        <nav class="nav-tabs">
+          <button class="tab-btn active" data-tab="tab-console">Live Console</button>
+          <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
+          <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
+          <button class="tab-btn" data-tab="tab-routing">Audio Routing</button>
+        </nav>
       </div>
-      <div class="header-right">
+
+      <div class="nav-right">
         <div class="studio-clock" id="studio-clock">00:00:00</div>
-        <label class="hdr-btn hdr-btn-primary" for="media-loader">+ Load Media</label>
+        <label class="hdr-btn" for="folder-loader">+ Folder</label>
+        <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
+        <label class="hdr-btn hdr-btn-blue" for="media-loader">+ Files</label>
         <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
-        <button class="hdr-btn" id="open-hdmi-btn">Open HDMI Window</button>
-        <button class="hdr-btn hdr-btn-live" id="fullscreen-here-btn">Fullscreen Output</button>
+        <button class="hdr-btn" id="open-hdmi-btn">HDMI Win</button>
+        <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
       </div>
     </header>
 
-    <section class="multiview-section">
-      <div class="sources-multiview">
-        <div class="pane-label">
-          <span>Input Multiviewer (Click any monitor to take live)</span>
-          <span style="color:#64748b;">16:9 Studio Monitors</span>
-        </div>
-        <div class="three-monitors-grid" id="monitors-grid"></div>
-      </div>
+    <!-- Main Workspace Body -->
+    <div class="workspace-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <div class="program-multiview">
-        <div class="pane-label">
-          <div class="pgm-live-tag">
-            <span class="pgm-live-dot"></span>
-            <span id="live-status-text">PROGRAM OUT • SCREEN 1</span>
-          </div>
-          <span id="hdmi-win-status" style="color:#64748b;">HDMI Window: Closed</span>
-        </div>
-        <div class="program-monitor-frame" id="program-screen">
-          <div class="pgm-frozen-overlay">FRAME FROZEN</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="control-deck-section">
-      <div class="deck-panel">
-        <div class="pane-label">
-          <span>Video Switcher Bus (Stop/Resume at Spot: [A] [S] [D])</span>
-          <div style="display:flex; gap:5px;">
-            <button class="ctrl-btn" id="freeze-live-btn">Freeze Live [F]</button>
-            <button class="ctrl-btn" id="blackout-btn">Blackout [B]</button>
+      <!-- Collapsible Left Folder & Media Sidebar -->
+      <aside class="left-sidebar" id="left-sidebar">
+        <div class="sb-section-head">
+          <span>Show Folders</span>
+          <div style="display:flex; gap:4px;">
+            <button class="sb-mini-btn" id="new-folder-btn">+ New</button>
+            <button class="sb-mini-btn" id="close-sidebar-btn" title="Close Sidebar">&times;</button>
           </div>
         </div>
-        <div class="video-strips-grid" id="video-strips-grid"></div>
-      </div>
+        <div class="folder-list" id="folder-list"></div>
 
-      <div class="deck-panel">
-        <div class="pane-label">
-          <span id="live-audio-status" style="color:#10b981;">Audio Mixer • CH 1 On Air (Stop/Play: [Z] [X] [C])</span>
-          <div style="display:flex; gap:5px;">
-            <button class="ctrl-btn" id="scan-audio-btn">Detect Outputs</button>
-            <button class="ctrl-btn" id="mute-audio-btn">Mute [Space]</button>
-          </div>
+        <div class="sb-section-head">
+          <span id="current-folder-label">All Media (0)</span>
+          <span style="font-size:9px; color:#64748b;">Quick Assign</span>
         </div>
+        <div class="media-bin-list" id="media-bin-list"></div>
+      </aside>
 
-        <div class="audio-matrix">
-          <div class="matrix-head">
-            <span>Simultaneous Output Routing</span>
-            <span id="active-bus-count" style="color:#10b981;">1 Active</span>
-          </div>
-          <div class="matrix-grid">
-            <div class="bus-box active" id="sink-slot-1">
-              <input type="checkbox" id="sink-enable-1" checked>
-              <label for="sink-enable-1">OUT 1</label>
-              <select id="sink-select-1"><option value="default">PC / Default</option></select>
+      <!-- Tab Content Views -->
+      <main class="main-stage">
+
+        <!-- TAB 1: LIVE CONSOLE (HOME) -->
+        <div class="tab-view active" id="tab-console">
+          <section class="multiview-section">
+            <div class="sources-multiview">
+              <div class="pane-label">
+                <span>Input Multiviewer (Tap monitor to take live)</span>
+                <span style="color:#64748b;">16:9 Monitors</span>
+              </div>
+              <div class="three-monitors-grid" id="monitors-grid"></div>
             </div>
-            <div class="bus-box" id="sink-slot-2">
-              <input type="checkbox" id="sink-enable-2">
-              <label for="sink-enable-2">OUT 2</label>
-              <select id="sink-select-2"><option value="default">AUX / Line</option></select>
+
+            <div class="program-multiview">
+              <div class="pane-label">
+                <div class="pgm-live-tag">
+                  <span class="pgm-live-dot"></span>
+                  <span id="live-status-text">PROGRAM OUT • SCREEN 1</span>
+                </div>
+                <span id="hdmi-win-status" style="color:#64748b;">HDMI: Closed</span>
+              </div>
+              <div class="program-monitor-frame" id="program-screen">
+                <div class="pgm-frozen-overlay">FRAME FROZEN</div>
+                <div class="overlay-lower-third" id="pgm-lt-box">
+                  <span class="lt-name" id="pgm-lt-name">Speaker Name</span>
+                  <span class="lt-role" id="pgm-lt-role">Designation / Topic</span>
+                </div>
+                <div class="overlay-ticker" id="pgm-ticker-box">
+                  <span class="ticker-badge">LIVE</span>
+                  <div class="ticker-track" id="pgm-ticker-text">Welcome to NCoET Kuliyapitiya Live Broadcast Console</div>
+                </div>
+              </div>
             </div>
-            <div class="bus-box" id="sink-slot-3">
-              <input type="checkbox" id="sink-enable-3">
-              <label for="sink-enable-3">OUT 3</label>
-              <select id="sink-select-3"><option value="default">HDMI Audio</option></select>
+          </section>
+
+          <section class="control-deck-section">
+            <div class="deck-panel">
+              <div class="pane-label">
+                <span>Video Switcher Bus ([A][S][D])</span>
+                <div style="display:flex; gap:5px;">
+                  <button class="ctrl-btn" id="freeze-live-btn">Freeze [F]</button>
+                  <button class="ctrl-btn" id="blackout-btn">Blackout [B]</button>
+                </div>
+              </div>
+              <div class="video-strips-grid" id="video-strips-grid"></div>
+            </div>
+
+            <div class="deck-panel">
+              <div class="pane-label">
+                <span id="live-audio-status" style="color:#10b981;">Audio Mixer • CH 1 On Air</span>
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <span id="active-bus-badge" style="color:#38bdf8;">1 Bus Active</span>
+                  <button class="ctrl-btn" id="mute-audio-btn">Mute [Space]</button>
+                </div>
+              </div>
+
+              <div class="audio-channels" id="audio-channels"></div>
+
+              <div class="quick-overlay-strip">
+                <span style="font-weight:700; color:#94a3b8;">LIVE GRAPHICS:</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="ctrl-btn" id="quick-lt-btn">Lower Third: OFF</button>
+                  <button class="ctrl-btn" id="quick-ticker-btn">News Ticker: OFF</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: SHOW CUE LIST -->
+        <div class="tab-view" id="tab-showlist">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Add Event Cue to Master Show List</span>
+                <span style="font-size:10px; color:#94a3b8;">One-click live firing</span>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>Cue Title / Program Item</label>
+                  <input type="text" id="cue-title-input" placeholder="e.g., 01. Welcome Video / National Anthem">
+                </div>
+                <div class="form-field">
+                  <label>Select Media File</label>
+                  <select id="cue-media-select"></select>
+                </div>
+              </div>
+              <div class="cue-add-row">
+                <div class="form-field" style="flex:1;">
+                  <label>Target Deck / Channel</label>
+                  <select id="cue-target-select">
+                    <option value="V1">Video Screen 1 (ON AIR)</option>
+                    <option value="V2">Video Screen 2 (ON AIR)</option>
+                    <option value="V3">Video Screen 3 (ON AIR)</option>
+                    <option value="A1">Audio Channel 1 (ON AIR)</option>
+                    <option value="A2">Audio Channel 2 (ON AIR)</option>
+                    <option value="A3">Audio Channel 3 (ON AIR)</option>
+                  </select>
+                </div>
+                <button class="hdr-btn hdr-btn-blue" id="add-cue-btn" style="padding:7px 14px;">+ Add Cue</button>
+              </div>
+            </div>
+
+            <div class="studio-card" style="flex:1;">
+              <div class="card-title">
+                <span>Master Show Running Order</span>
+                <button class="ctrl-btn" id="clear-cues-btn">Clear All</button>
+              </div>
+              <div class="table-scroll-wrap">
+                <table class="cue-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Program Item</th>
+                      <th>Media File</th>
+                      <th>Target</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cue-table-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="audio-channels" id="audio-channels"></div>
-      </div>
-    </section>
+        <!-- TAB 3: GRAPHICS & OVERLAYS -->
+        <div class="tab-view" id="tab-graphics">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Live Lower Third (Speaker Name &amp; Title Overlay)</span>
+                <button class="ctrl-btn" id="tab-lt-toggle">Lower Third: OFF</button>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label>Speaker / Presenter Name</label>
+                  <input type="text" id="lt-name-input" value="Kawralalage Punsara Bimal" placeholder="Enter speaker name">
+                </div>
+                <div class="form-field">
+                  <label>Designation / Subtitle</label>
+                  <input type="text" id="lt-role-input" value="B.Ed (Hons) IT • NCoET Kuliyapitiya" placeholder="Enter designation or topic">
+                </div>
+              </div>
+            </div>
 
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Live Scrolling News Ticker</span>
+                <button class="ctrl-btn" id="tab-ticker-toggle">News Ticker: OFF</button>
+              </div>
+              <div class="form-field">
+                <label>Ticker Announcement Text</label>
+                <input type="text" id="ticker-text-input" value="Welcome to NCoET Kuliyapitiya • Live Broadcast Studio Console Active" placeholder="Enter scrolling message">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MULTI-BUS AUDIO ROUTING -->
+        <div class="tab-view" id="tab-routing">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Simultaneous Multi-Bus Audio Output Routing</span>
+                <button class="hdr-btn hdr-btn-blue" id="scan-audio-btn">Detect Audio Devices</button>
+              </div>
+              <p style="font-size:11px; color:#94a3b8;">
+                Route live audio simultaneously to up to 3 hardware outputs (PC Speakers, AUX/Headphones, and HDMI Projector Audio).
+              </p>
+
+              <div class="bus-card-grid">
+                <div class="bus-detail-card active" id="sink-slot-1">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">BUS OUT 1 (Primary)</strong>
+                    <input type="checkbox" id="sink-enable-1" checked>
+                  </div>
+                  <select id="sink-select-1"><option value="default">Default System Output</option></select>
+                </div>
+
+                <div class="bus-detail-card" id="sink-slot-2">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">BUS OUT 2 (AUX / Monitor)</strong>
+                    <input type="checkbox" id="sink-enable-2">
+                  </div>
+                  <select id="sink-select-2"><option value="default">Default System Output</option></select>
+                </div>
+
+                <div class="bus-detail-card" id="sink-slot-3">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:12px;">BUS OUT 3 (HDMI Audio)</strong>
+                    <input type="checkbox" id="sink-enable-3">
+                  </div>
+                  <select id="sink-select-3"><option value="default">Default System Output</option></select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Bottom Status Strip -->
     <footer class="studio-footer">
-      <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play at Spot &bull; [Q][W][E] Freeze &bull; [B] Blackout</span>
-      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play at Spot &bull; [Space] Mute &bull; [Esc] Exit</span>
+      <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span>
+      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>
     </footer>
   </div>
 
@@ -845,19 +1565,71 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    const visualLibrary = [];
-    const audioLibrary = [];
+    // Navigation Tabs Logic
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // Responsive Sidebar Drawer & Collapse Logic
+    const leftSidebar = document.getElementById('left-sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    function isMobileViewport() {
+      return window.innerWidth <= 1024;
+    }
+
+    function syncSidebarState(forceCollapsed) {
+      if (typeof forceCollapsed === 'boolean') {
+        leftSidebar.classList.toggle('collapsed', forceCollapsed);
+      }
+      const isOpen = !leftSidebar.classList.contains('collapsed');
+      sidebarBackdrop.classList.toggle('active', isMobileViewport() && isOpen);
+    }
+
+    // Default collapsed on mobile/tablet so main console has full screen space
+    if (isMobileViewport()) {
+      leftSidebar.classList.add('collapsed');
+    }
+
+    document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
+      leftSidebar.classList.toggle('collapsed');
+      syncSidebarState();
+    });
+
+    document.getElementById('close-sidebar-btn').addEventListener('click', () => {
+      syncSidebarState(true);
+    });
+
+    sidebarBackdrop.addEventListener('click', () => {
+      syncSidebarState(true);
+    });
+
+    window.addEventListener('resize', () => {
+      syncSidebarState();
+    });
+
+    // Media & Folder State
+    const folders = ['All Media', 'Videos', 'Audio & SFX'];
+    let selectedFolder = 'All Media';
+    const mediaRegistry = [];
+    const showCues = [];
 
     const decks = [
-      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', fileIndex: -1, loop: true, frozen: false, paused: false, isSeeking: false },
-      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', fileIndex: -1, loop: true, frozen: false, paused: false, isSeeking: false },
-      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', fileIndex: -1, loop: true, frozen: false, paused: false, isSeeking: false }
+      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false }
     ];
 
     const audioDecks = [
-      { id: 1, keySend: '4', keyToggle: 'Z', fileIndex: -1, loop: false, volume: 1.0, isSeeking: false },
-      { id: 2, keySend: '5', keyToggle: 'X', fileIndex: -1, loop: false, volume: 1.0, isSeeking: false },
-      { id: 3, keySend: '6', keyToggle: 'C', fileIndex: -1, loop: false, volume: 1.0, isSeeking: false }
+      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, loop: false, volume: 1.0, isSeeking: false }
     ];
 
     let liveDeckId = 1;
@@ -867,6 +1639,10 @@
     let liveAudioId = 1;
     let isAudioMuted = false;
 
+    let isLowerThirdOn = false;
+    let isTickerOn = false;
+
+    // Audio Router
     let audioCtx = null;
     let mixDestination = null;
     const busOutputs = [
@@ -935,9 +1711,127 @@
         }
       });
 
-      const countEl = document.getElementById('active-bus-count');
-      if (countEl) countEl.textContent = activeCount + ' Active';
+      const badge = document.getElementById('active-bus-badge');
+      if (badge) badge.textContent = activeCount + ' Bus Active';
     }
+
+    // Folder & Media Sidebar Rendering
+    function ensureFolder(folderName) {
+      if (folderName && !folders.includes(folderName)) {
+        folders.push(folderName);
+      }
+    }
+
+    function registerMediaFile(file, customFolder) {
+      const existing = mediaRegistry.find(m => m.name === file.name && m.size === file.size);
+      if (existing) return existing.id;
+
+      const category = detectMediaCategory(file.name, file.type);
+      let folder = customFolder || (category === 'audio' ? 'Audio & SFX' : 'Videos');
+
+      if (!customFolder && file.webkitRelativePath) {
+        const parts = file.webkitRelativePath.split('/');
+        if (parts.length > 1) {
+          folder = parts[parts.length - 2];
+        }
+      }
+      ensureFolder(folder);
+
+      const id = mediaRegistry.length;
+      mediaRegistry.push({
+        id,
+        name: file.name,
+        size: file.size,
+        file,
+        url: URL.createObjectURL(file),
+        category,
+        folder
+      });
+      return id;
+    }
+
+    function renderSidebar() {
+      const folderListEl = document.getElementById('folder-list');
+      const binListEl = document.getElementById('media-bin-list');
+      const folderLabelEl = document.getElementById('current-folder-label');
+
+      folderListEl.innerHTML = '';
+      folders.forEach(fName => {
+        const count = fName === 'All Media'
+          ? mediaRegistry.length
+          : mediaRegistry.filter(m => m.folder === fName).length;
+
+        const row = document.createElement('div');
+        row.className = 'folder-item' + (selectedFolder === fName ? ' active' : '');
+        row.innerHTML = '<span>' + fName + '</span><span class="folder-count">' + count + '</span>';
+        row.addEventListener('click', () => {
+          selectedFolder = fName;
+          renderSidebar();
+          refreshAllDropdowns();
+        });
+        folderListEl.appendChild(row);
+      });
+
+      const filtered = selectedFolder === 'All Media'
+        ? mediaRegistry
+        : mediaRegistry.filter(m => m.folder === selectedFolder);
+
+      folderLabelEl.textContent = selectedFolder + ' (' + filtered.length + ')';
+      binListEl.innerHTML = '';
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bin-card';
+
+        const pillClass = item.category === 'audio' ? 'type-aud' : (item.category === 'image' ? 'type-img' : 'type-vid');
+        const pillText = item.category === 'audio' ? 'AUD' : (item.category === 'image' ? 'IMG' : 'VID');
+
+        const top = document.createElement('div');
+        top.className = 'bin-card-top';
+        top.innerHTML = '<span class="type-pill ' + pillClass + '">' + pillText + '</span><span class="bin-name" title="' + item.name + '">' + item.name + '</span>';
+
+        const actions = document.createElement('div');
+        actions.className = 'bin-actions';
+
+        if (item.category === 'audio') {
+          [1, 2, 3].forEach(ch => {
+            const b = document.createElement('button');
+            b.className = 'assign-pill';
+            b.textContent = 'CH ' + ch;
+            b.addEventListener('click', () => {
+              assignAudioToDeck(ch, item.id);
+              if (isMobileViewport()) syncSidebarState(true);
+            });
+            actions.appendChild(b);
+          });
+        } else {
+          [1, 2, 3].forEach(scr => {
+            const b = document.createElement('button');
+            b.className = 'assign-pill';
+            b.textContent = 'SCR ' + scr;
+            b.addEventListener('click', () => {
+              assignVisualToDeck(scr, item.id);
+              if (isMobileViewport()) syncSidebarState(true);
+            });
+            actions.appendChild(b);
+          });
+        }
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        binListEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('new-folder-btn').addEventListener('click', () => {
+      const name = prompt('Enter new folder name:');
+      if (name && name.trim()) {
+        const clean = name.trim();
+        ensureFolder(clean);
+        selectedFolder = clean;
+        renderSidebar();
+      }
+    });
 
     const monitorsGrid = document.getElementById('monitors-grid');
     const videoStripsGrid = document.getElementById('video-strips-grid');
@@ -1035,7 +1929,7 @@
 
         const stripHead = document.createElement('div');
         stripHead.className = 'strip-head';
-        stripHead.innerHTML = '<span>SCREEN ' + deck.id + '</span><span class="key-cap">TAKE ' + deck.keySend + '</span>';
+        stripHead.innerHTML = '<span>SCREEN ' + deck.id + '</span><span class="key-cap">KEY ' + deck.keySend + '</span>';
 
         const fileRow = document.createElement('div');
         fileRow.className = 'file-select-row';
@@ -1053,10 +1947,10 @@
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (file) {
-            const idx = addVisualToLibrary(file);
-            refreshVisualDropdowns();
-            select.value = String(idx);
-            assignVisualToDeck(deck.id, idx);
+            const id = registerMediaFile(file, selectedFolder === 'All Media' ? 'Videos' : selectedFolder);
+            renderSidebar();
+            refreshAllDropdowns();
+            assignVisualToDeck(deck.id, id);
           }
         });
 
@@ -1064,14 +1958,12 @@
         browseBtn.type = 'button';
         browseBtn.className = 'ctrl-btn';
         browseBtn.textContent = '...';
-        browseBtn.title = 'Browse File';
         browseBtn.addEventListener('click', () => fileInput.click());
 
         fileRow.appendChild(select);
         fileRow.appendChild(browseBtn);
         fileRow.appendChild(fileInput);
 
-        // Timeline Scrubber Row
         const timelineRow = document.createElement('div');
         timelineRow.className = 'timeline-row';
 
@@ -1087,7 +1979,7 @@
         timeLabel.textContent = '00:00/00:00';
 
         seekSlider.addEventListener('mousedown', () => { deck.isSeeking = true; });
-        seekSlider.addEventListener('touchstart', () => { deck.isSeeking = true; });
+        seekSlider.addEventListener('touchstart', () => { deck.isSeeking = true; }, { passive: true });
         seekSlider.addEventListener('input', () => {
           if (isFinite(prevVid.duration) && prevVid.duration > 0) {
             const targetTime = (parseFloat(seekSlider.value) / 1000) * prevVid.duration;
@@ -1108,7 +2000,6 @@
         timelineRow.appendChild(seekSlider);
         timelineRow.appendChild(timeLabel);
 
-        // Transport Controls Row
         const transportBar = document.createElement('div');
         transportBar.className = 'transport-bar';
 
@@ -1125,7 +2016,6 @@
         resetBtn.type = 'button';
         resetBtn.className = 'ctrl-btn';
         resetBtn.textContent = '0:00';
-        resetBtn.title = 'Restart from 0:00';
         resetBtn.addEventListener('click', () => restartDeck(deck.id));
 
         transportBtns.appendChild(playPauseBtn);
@@ -1209,7 +2099,6 @@
         chTag.textContent = 'CH ' + aDeck.id;
 
         const select = document.createElement('select');
-        select.className = 'a-track-select';
         select.id = 'audio-select-' + aDeck.id;
         select.addEventListener('change', (e) => {
           assignAudioToDeck(aDeck.id, parseInt(e.target.value, 10));
@@ -1222,10 +2111,10 @@
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (file) {
-            const idx = addAudioToLibrary(file);
-            refreshAudioDropdowns();
-            select.value = String(idx);
-            assignAudioToDeck(aDeck.id, idx);
+            const id = registerMediaFile(file, selectedFolder === 'All Media' ? 'Audio & SFX' : selectedFolder);
+            renderSidebar();
+            refreshAllDropdowns();
+            assignAudioToDeck(aDeck.id, id);
           }
         });
 
@@ -1233,7 +2122,6 @@
         browseBtn.type = 'button';
         browseBtn.className = 'ctrl-btn';
         browseBtn.textContent = '...';
-        browseBtn.title = 'Browse Audio';
         browseBtn.addEventListener('click', () => fileInput.click());
 
         const onAirBtn = document.createElement('button');
@@ -1261,7 +2149,6 @@
         resetBtn.type = 'button';
         resetBtn.className = 'ctrl-btn';
         resetBtn.textContent = '0:00';
-        resetBtn.title = 'Restart Audio from 0:00';
         resetBtn.addEventListener('click', () => {
           connectElementToRouter(audioEl, aDeck.id === liveAudioId && !isAudioMuted ? aDeck.volume : 0);
           audioEl.currentTime = 0;
@@ -1281,7 +2168,7 @@
         timeLabel.textContent = '00:00/00:00';
 
         seekSlider.addEventListener('mousedown', () => { aDeck.isSeeking = true; });
-        seekSlider.addEventListener('touchstart', () => { aDeck.isSeeking = true; });
+        seekSlider.addEventListener('touchstart', () => { aDeck.isSeeking = true; }, { passive: true });
         seekSlider.addEventListener('input', () => {
           if (isFinite(audioEl.duration) && audioEl.duration > 0) {
             const targetTime = (parseFloat(seekSlider.value) / 1000) * audioEl.duration;
@@ -1313,7 +2200,6 @@
         fader.max = '1';
         fader.step = '0.02';
         fader.value = String(aDeck.volume);
-        fader.title = 'Channel Volume';
         fader.addEventListener('input', (e) => {
           aDeck.volume = parseFloat(e.target.value);
           updateLiveAudioState();
@@ -1341,94 +2227,56 @@
       });
     }
 
-    function updateTimelinesLoop() {
-      decks.forEach(deck => {
-        const prev = domRefs.preview[deck.id];
-        if (!prev) return;
-        const vid = prev.vid;
-        const isStopped = deck.paused || deck.frozen || vid.paused;
-        prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
-        prev.playPauseBtn.classList.toggle('paused-state', isStopped && deck.fileIndex >= 0);
-
-        if (!deck.isSeeking && isFinite(vid.duration) && vid.duration > 0) {
-          const pct = Math.round((vid.currentTime / vid.duration) * 1000);
-          prev.seekSlider.value = String(pct);
-          prev.timeLabel.textContent = formatSeconds(vid.currentTime) + '/' + formatSeconds(vid.duration);
-        }
-      });
-
-      audioDecks.forEach(aDeck => {
-        const ref = domRefs.audio[aDeck.id];
-        if (!ref) return;
-        const aud = ref.audioEl;
-        const isStopped = aud.paused;
-        ref.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + aDeck.keyToggle + ']';
-        ref.playPauseBtn.classList.toggle('paused-state', isStopped && aDeck.fileIndex >= 0);
-
-        if (!aDeck.isSeeking && isFinite(aud.duration) && aud.duration > 0) {
-          const pct = Math.round((aud.currentTime / aud.duration) * 1000);
-          ref.seekSlider.value = String(pct);
-          ref.timeLabel.textContent = formatSeconds(aud.currentTime) + '/' + formatSeconds(aud.duration);
-        }
-      });
-
-      requestAnimationFrame(updateTimelinesLoop);
-    }
-
-    function addVisualToLibrary(file) {
-      const existingIdx = visualLibrary.findIndex(item => item.name === file.name && item.size === file.size);
-      if (existingIdx !== -1) return existingIdx;
-      const url = URL.createObjectURL(file);
-      const isImg = detectMediaCategory(file.name, file.type) === 'image';
-      visualLibrary.push({ name: file.name, size: file.size, file, url, isImage: isImg });
-      return visualLibrary.length - 1;
-    }
-
-    function addAudioToLibrary(file) {
-      const existingIdx = audioLibrary.findIndex(item => item.name === file.name && item.size === file.size);
-      if (existingIdx !== -1) return existingIdx;
-      const url = URL.createObjectURL(file);
-      audioLibrary.push({ name: file.name, size: file.size, file, url });
-      return audioLibrary.length - 1;
-    }
-
-    function refreshVisualDropdowns() {
+    function refreshAllDropdowns() {
       decks.forEach(deck => {
         const select = document.getElementById('deck-select-' + deck.id);
         if (!select) return;
-        const currentVal = deck.fileIndex;
+        const currentId = deck.mediaId;
         select.innerHTML = '<option value="-1">-- Select Video / Photo --</option>';
-        visualLibrary.forEach((item, idx) => {
+
+        const visualItems = mediaRegistry.filter(m => m.category !== 'audio' && (selectedFolder === 'All Media' || m.folder === selectedFolder || m.id === currentId));
+        visualItems.forEach(item => {
           const opt = document.createElement('option');
-          opt.value = String(idx);
-          opt.textContent = (item.isImage ? '[IMG] ' : '[VID] ') + item.name;
-          if (idx === currentVal) opt.selected = true;
+          opt.value = String(item.id);
+          opt.textContent = (item.category === 'image' ? '[IMG] ' : '[VID] ') + item.name;
+          if (item.id === currentId) opt.selected = true;
           select.appendChild(opt);
         });
       });
-    }
 
-    function refreshAudioDropdowns() {
       audioDecks.forEach(aDeck => {
         const select = document.getElementById('audio-select-' + aDeck.id);
         if (!select) return;
-        const currentVal = aDeck.fileIndex;
+        const currentId = aDeck.mediaId;
         select.innerHTML = '<option value="-1">-- Select Track --</option>';
-        audioLibrary.forEach((item, idx) => {
+
+        const audioItems = mediaRegistry.filter(m => m.category === 'audio' && (selectedFolder === 'All Media' || m.folder === selectedFolder || m.id === currentId));
+        audioItems.forEach(item => {
           const opt = document.createElement('option');
-          opt.value = String(idx);
+          opt.value = String(item.id);
           opt.textContent = item.name;
-          if (idx === currentVal) opt.selected = true;
+          if (item.id === currentId) opt.selected = true;
           select.appendChild(opt);
         });
       });
+
+      const cueSel = document.getElementById('cue-media-select');
+      if (cueSel) {
+        cueSel.innerHTML = '<option value="-1">-- Choose Media --</option>';
+        mediaRegistry.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = String(item.id);
+          opt.textContent = '[' + item.folder + '] ' + item.name;
+          cueSel.appendChild(opt);
+        });
+      }
     }
 
-    function assignVisualToDeck(deckId, fileIdx) {
+    function assignVisualToDeck(deckId, mediaId) {
       const deck = decks.find(d => d.id === deckId);
       if (!deck) return;
 
-      deck.fileIndex = fileIdx;
+      deck.mediaId = mediaId;
       deck.frozen = false;
       deck.paused = false;
 
@@ -1445,14 +2293,14 @@
       prev.seekSlider.value = '0';
       prev.timeLabel.textContent = '00:00/00:00';
 
-      if (fileIdx < 0 || !visualLibrary[fileIdx]) {
+      const media = mediaRegistry.find(m => m.id === mediaId);
+      if (!media) {
         updateLiveVisualState();
         syncExternalHdmiWindow(true);
         return;
       }
 
-      const media = visualLibrary[fileIdx];
-      if (media.isImage) {
+      if (media.category === 'image') {
         prev.img.src = media.url;
         prog.img.src = media.url;
         full.img.src = media.url;
@@ -1472,28 +2320,141 @@
         full.vid.play().catch(() => {});
       }
 
+      refreshAllDropdowns();
       updateLiveVisualState();
       syncExternalHdmiWindow(true);
     }
 
-    function assignAudioToDeck(audioId, fileIdx) {
+    function assignAudioToDeck(audioId, mediaId) {
       const aDeck = audioDecks.find(a => a.id === audioId);
       const ref = domRefs.audio[audioId];
       if (!aDeck || !ref) return;
 
-      aDeck.fileIndex = fileIdx;
+      aDeck.mediaId = mediaId;
       ref.audioEl.pause();
       ref.seekSlider.value = '0';
       ref.timeLabel.textContent = '00:00/00:00';
 
-      if (fileIdx < 0 || !audioLibrary[fileIdx]) {
+      const media = mediaRegistry.find(m => m.id === mediaId);
+      if (!media) {
         updateLiveAudioState();
         return;
       }
 
-      ref.audioEl.src = audioLibrary[fileIdx].url;
+      ref.audioEl.src = media.url;
       ref.audioEl.currentTime = 0;
+      refreshAllDropdowns();
       updateLiveAudioState();
+    }
+
+    function updateTimelinesLoop() {
+      decks.forEach(deck => {
+        const prev = domRefs.preview[deck.id];
+        if (!prev) return;
+        const vid = prev.vid;
+        const isStopped = deck.paused || deck.frozen || vid.paused;
+        prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
+        prev.playPauseBtn.classList.toggle('paused-state', isStopped && deck.mediaId >= 0);
+
+        if (!deck.isSeeking && isFinite(vid.duration) && vid.duration > 0) {
+          const pct = Math.round((vid.currentTime / vid.duration) * 1000);
+          prev.seekSlider.value = String(pct);
+          prev.timeLabel.textContent = formatSeconds(vid.currentTime) + '/' + formatSeconds(vid.duration);
+        }
+      });
+
+      audioDecks.forEach(aDeck => {
+        const ref = domRefs.audio[aDeck.id];
+        if (!ref) return;
+        const aud = ref.audioEl;
+        const isStopped = aud.paused;
+        ref.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + aDeck.keyToggle + ']';
+        ref.playPauseBtn.classList.toggle('paused-state', isStopped && aDeck.mediaId >= 0);
+
+        if (!aDeck.isSeeking && isFinite(aud.duration) && aud.duration > 0) {
+          const pct = Math.round((aud.currentTime / aud.duration) * 1000);
+          ref.seekSlider.value = String(pct);
+          ref.timeLabel.textContent = formatSeconds(aud.currentTime) + '/' + formatSeconds(aud.duration);
+        }
+      });
+
+      requestAnimationFrame(updateTimelinesLoop);
+    }
+
+    function togglePlayPauseDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.mediaId < 0) return;
+      const media = mediaRegistry.find(m => m.id === deck.mediaId);
+      if (!media || media.category === 'image') return;
+
+      const isCurrentlyStopped = deck.paused || deck.frozen || domRefs.preview[deckId].vid.paused;
+      if (isCurrentlyStopped) {
+        deck.frozen = false;
+        deck.paused = false;
+        const t = domRefs.preview[deckId].vid.currentTime;
+        domRefs.program[deckId].vid.currentTime = t;
+        domRefs.full[deckId].vid.currentTime = t;
+        domRefs.preview[deckId].vid.play().catch(() => {});
+        domRefs.program[deckId].vid.play().catch(() => {});
+        domRefs.full[deckId].vid.play().catch(() => {});
+      } else {
+        deck.paused = true;
+        domRefs.preview[deckId].vid.pause();
+        domRefs.program[deckId].vid.pause();
+        domRefs.full[deckId].vid.pause();
+      }
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function restartDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.mediaId < 0) return;
+      const media = mediaRegistry.find(m => m.id === deck.mediaId);
+      if (!media || media.category === 'image') return;
+
+      deck.frozen = false;
+      deck.paused = false;
+      domRefs.preview[deckId].vid.currentTime = 0;
+      domRefs.program[deckId].vid.currentTime = 0;
+      domRefs.full[deckId].vid.currentTime = 0;
+      domRefs.preview[deckId].vid.play().catch(() => {});
+      domRefs.program[deckId].vid.play().catch(() => {});
+      domRefs.full[deckId].vid.play().catch(() => {});
+      updateLiveVisualState();
+      syncExternalHdmiWindow(true);
+    }
+
+    function toggleFreezeDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.mediaId < 0) return;
+      const media = mediaRegistry.find(m => m.id === deck.mediaId);
+      if (!media) return;
+
+      deck.frozen = !deck.frozen;
+      if (media.category !== 'image') {
+        if (deck.frozen) {
+          domRefs.preview[deckId].vid.pause();
+          domRefs.program[deckId].vid.pause();
+          domRefs.full[deckId].vid.pause();
+        } else if (!deck.paused) {
+          const t = domRefs.preview[deckId].vid.currentTime;
+          domRefs.program[deckId].vid.currentTime = t;
+          domRefs.full[deckId].vid.currentTime = t;
+          domRefs.preview[deckId].vid.play().catch(() => {});
+          domRefs.program[deckId].vid.play().catch(() => {});
+          domRefs.full[deckId].vid.play().catch(() => {});
+        }
+      }
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function setLiveDeck(deckId) {
+      liveDeckId = deckId;
+      isBlackout = false;
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
     }
 
     function togglePlayPauseAudio(audioId) {
@@ -1502,7 +2463,6 @@
       if (!aDeck || !ref || !ref.audioEl.src) return;
 
       connectElementToRouter(ref.audioEl, aDeck.id === liveAudioId && !isAudioMuted ? aDeck.volume : 0);
-
       if (ref.audioEl.paused) {
         ref.audioEl.play().catch(() => {});
       } else {
@@ -1525,6 +2485,64 @@
       updateLiveAudioState();
     }
 
+    function updateLiveVisualState() {
+      const isFullHere = fullStageOverlay.classList.contains('active');
+
+      decks.forEach(deck => {
+        const prev = domRefs.preview[deck.id];
+        const prog = domRefs.program[deck.id];
+        const full = domRefs.full[deck.id];
+
+        const isThisLive = !isBlackout && deck.id === liveDeckId;
+        prev.mvBox.classList.toggle('is-live', isThisLive);
+        prev.mvBox.classList.toggle('is-frozen', deck.frozen || deck.paused);
+        prev.strip.classList.toggle('is-live', isThisLive);
+
+        if (isBlackout) {
+          prev.tallyText.textContent = 'BLACKOUT';
+        } else if (isThisLive) {
+          prev.tallyText.textContent = 'ON AIR • HDMI';
+        } else {
+          prev.tallyText.textContent = 'STANDBY';
+        }
+
+        prev.takeBtn.textContent = isThisLive
+          ? 'ON AIR [' + deck.keySend + ']'
+          : 'TAKE [' + deck.keySend + ']';
+
+        prev.freezeBtn.classList.toggle('active', deck.frozen);
+        prev.freezeBtn.textContent = deck.frozen
+          ? 'UNFREEZE [' + deck.keyFreeze + ']'
+          : 'FREEZE [' + deck.keyFreeze + ']';
+
+        const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
+        const showVid = isThisLive && media && media.category === 'video';
+        const showImg = isThisLive && media && media.category === 'image';
+
+        prog.vid.classList.toggle('active', Boolean(showVid));
+        prog.img.classList.toggle('active', Boolean(showImg));
+        full.vid.classList.toggle('active', Boolean(showVid));
+        full.img.classList.toggle('active', Boolean(showImg));
+
+        prog.vid.muted = !isThisLive || isFullHere || Boolean(hdmiWindow && !hdmiWindow.closed);
+        full.vid.muted = !isThisLive || !isFullHere;
+      });
+
+      const activeDeck = decks.find(d => d.id === liveDeckId);
+      const isLiveFrozen = Boolean(!isBlackout && activeDeck && (activeDeck.frozen || activeDeck.paused));
+
+      programScreen.classList.toggle('is-frozen', isLiveFrozen);
+      freezeLiveBtn.style.background = isLiveFrozen ? '#06b6d4' : '';
+      freezeLiveBtn.style.color = isLiveFrozen ? '#042f2e' : '';
+      blackoutBtn.classList.toggle('hdr-btn-red', isBlackout);
+
+      if (isBlackout) {
+        liveStatusText.textContent = 'PROGRAM OUT • BLACKOUT';
+      } else {
+        liveStatusText.textContent = 'PROGRAM OUT • SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
+      }
+    }
+
     function updateLiveAudioState() {
       audioDecks.forEach(aDeck => {
         const ref = domRefs.audio[aDeck.id];
@@ -1544,7 +2562,7 @@
 
       updateBusStates();
 
-      muteAudioBtn.classList.toggle('hdr-btn-live', isAudioMuted);
+      muteAudioBtn.classList.toggle('hdr-btn-red', isAudioMuted);
       if (isAudioMuted) {
         liveAudioStatus.textContent = 'Audio Mixer • MASTER MUTED';
         liveAudioStatus.style.color = '#ef4444';
@@ -1554,6 +2572,303 @@
       }
     }
 
+    // Live Graphics
+    function syncGraphicsOverlays() {
+      const ltName = document.getElementById('lt-name-input').value || 'Speaker Name';
+      const ltRole = document.getElementById('lt-role-input').value || '';
+      const tickerText = document.getElementById('ticker-text-input').value || '';
+
+      document.getElementById('pgm-lt-name').textContent = ltName;
+      document.getElementById('pgm-lt-role').textContent = ltRole;
+      document.getElementById('pgm-lt-box').classList.toggle('visible', isLowerThirdOn);
+
+      document.getElementById('pgm-ticker-text').textContent = tickerText;
+      document.getElementById('pgm-ticker-box').classList.toggle('visible', isTickerOn);
+
+      const qLtBtn = document.getElementById('quick-lt-btn');
+      const tLtBtn = document.getElementById('tab-lt-toggle');
+      qLtBtn.textContent = isLowerThirdOn ? 'Lower Third: ON' : 'Lower Third: OFF';
+      tLtBtn.textContent = isLowerThirdOn ? 'Lower Third: ON' : 'Lower Third: OFF';
+      qLtBtn.classList.toggle('active-toggle', isLowerThirdOn);
+      tLtBtn.classList.toggle('active-toggle', isLowerThirdOn);
+
+      const qTkBtn = document.getElementById('quick-ticker-btn');
+      const tTkBtn = document.getElementById('tab-ticker-toggle');
+      qTkBtn.textContent = isTickerOn ? 'News Ticker: ON' : 'News Ticker: OFF';
+      tTkBtn.textContent = isTickerOn ? 'News Ticker: ON' : 'News Ticker: OFF';
+      qTkBtn.classList.toggle('active-toggle', isTickerOn);
+      tTkBtn.classList.toggle('active-toggle', isTickerOn);
+
+      if (hdmiWindow && !hdmiWindow.closed) {
+        const doc = hdmiWindow.document;
+        const extLt = doc.getElementById('ext-lt-box');
+        const extTk = doc.getElementById('ext-ticker-box');
+        if (extLt) {
+          doc.getElementById('ext-lt-name').textContent = ltName;
+          doc.getElementById('ext-lt-role').textContent = ltRole;
+          extLt.style.display = isLowerThirdOn ? 'flex' : 'none';
+        }
+        if (extTk) {
+          doc.getElementById('ext-ticker-text').textContent = tickerText;
+          extTk.style.display = isTickerOn ? 'flex' : 'none';
+        }
+      }
+    }
+
+    function toggleLowerThird() {
+      isLowerThirdOn = !isLowerThirdOn;
+      syncGraphicsOverlays();
+    }
+
+    function toggleTicker() {
+      isTickerOn = !isTickerOn;
+      syncGraphicsOverlays();
+    }
+
+    document.getElementById('quick-lt-btn').addEventListener('click', toggleLowerThird);
+    document.getElementById('tab-lt-toggle').addEventListener('click', toggleLowerThird);
+    document.getElementById('quick-ticker-btn').addEventListener('click', toggleTicker);
+    document.getElementById('tab-ticker-toggle').addEventListener('click', toggleTicker);
+    document.getElementById('lt-name-input').addEventListener('input', syncGraphicsOverlays);
+    document.getElementById('lt-role-input').addEventListener('input', syncGraphicsOverlays);
+    document.getElementById('ticker-text-input').addEventListener('input', syncGraphicsOverlays);
+
+    // Show Cue List Logic
+    function renderCueTable() {
+      const tbody = document.getElementById('cue-table-body');
+      tbody.innerHTML = '';
+      showCues.forEach((cue, idx) => {
+        const media = mediaRegistry.find(m => m.id === cue.mediaId);
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><strong>' + cue.title + '</strong></td>' +
+          '<td>' + (media ? media.name : 'Unknown') + '</td>' +
+          '<td><span class="key-cap">' + cue.target + '</span></td>' +
+          '<td></td>';
+
+        const fireBtn = document.createElement('button');
+        fireBtn.className = 'hdr-btn hdr-btn-red';
+        fireBtn.textContent = 'FIRE LIVE';
+        fireBtn.addEventListener('click', () => {
+          if (cue.target.startsWith('V')) {
+            const scrId = parseInt(cue.target.slice(1), 10);
+            assignVisualToDeck(scrId, cue.mediaId);
+            setLiveDeck(scrId);
+          } else if (cue.target.startsWith('A')) {
+            const chId = parseInt(cue.target.slice(1), 10);
+            assignAudioToDeck(chId, cue.mediaId);
+            setLiveAudioDeck(chId);
+          }
+          document.querySelector('[data-tab="tab-console"]').click();
+        });
+
+        tr.lastChild.appendChild(fireBtn);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('add-cue-btn').addEventListener('click', () => {
+      const titleInput = document.getElementById('cue-title-input');
+      const mediaId = parseInt(document.getElementById('cue-media-select').value, 10);
+      const target = document.getElementById('cue-target-select').value;
+      if (mediaId < 0) return;
+
+      const media = mediaRegistry.find(m => m.id === mediaId);
+      const title = titleInput.value.trim() || (media ? media.name : 'Program Cue');
+      showCues.push({ title, mediaId, target });
+      titleInput.value = '';
+      renderCueTable();
+    });
+
+    document.getElementById('clear-cues-btn').addEventListener('click', () => {
+      showCues.length = 0;
+      renderCueTable();
+    });
+
+    // External HDMI Window
+    function openExternalHdmiWindow() {
+      if (hdmiWindow && !hdmiWindow.closed) {
+        hdmiWindow.focus();
+        return;
+      }
+
+      hdmiWindow = window.open('', 'NCoET_HDMI_Output', 'width=1280,height=720');
+      if (!hdmiWindow) {
+        alert('Please allow pop-ups in your browser to open the HDMI Output window.');
+        return;
+      }
+
+      const doc = hdmiWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html>
+<html>
+<head>
+<title>HDMI Clean Output</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html { width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none; font-family: sans-serif; }
+  video, img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #000000; opacity: 0; pointer-events: none;
+  }
+  video.active, img.active { opacity: 1; z-index: 10; }
+  #ext-lt-box {
+    position: absolute; left: 5%; bottom: 10%; z-index: 30;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.94));
+    border-left: 8px solid #38bdf8; padding: 14px 28px; border-radius: 0 8px 8px 0;
+    display: none; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  }
+  #ext-lt-name { font-size: 32px; font-weight: 800; color: #ffffff; }
+  #ext-lt-role { font-size: 20px; font-weight: 600; color: #93c5fd; margin-top: 4px; }
+  #ext-ticker-box {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 35;
+    background: #b91c1c; color: #ffffff; font-size: 22px; font-weight: 700;
+    display: none; align-items: center; overflow: hidden; border-top: 2px solid #fca5a5;
+  }
+  .t-badge { background: #0f172a; padding: 0 20px; height: 100%; display: flex; align-items: center; font-weight: 800; z-index: 2; }
+  #ext-ticker-text { white-space: nowrap; padding-left: 100%; animation: sc 20s linear infinite; }
+  @keyframes sc { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+</style>
+</head>
+<body>
+  <video id="ext-vid-1" playsinline></video>
+  <img id="ext-img-1" alt="">
+  <video id="ext-vid-2" playsinline></video>
+  <img id="ext-img-2" alt="">
+  <video id="ext-vid-3" playsinline></video>
+  <img id="ext-img-3" alt="">
+  <div id="ext-lt-box">
+    <span id="ext-lt-name">Speaker Name</span>
+    <span id="ext-lt-role">Designation</span>
+  </div>
+  <div id="ext-ticker-box">
+    <span class="t-badge">LIVE</span>
+    <div id="ext-ticker-text">Live Broadcast</div>
+  </div>
+  <script>
+    document.addEventListener('dblclick', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  <\/script>
+</body>
+</html>`);
+      doc.close();
+
+      hdmiWinStatus.textContent = 'HDMI: Open (Dbl-Click Fullscreen)';
+      hdmiWinStatus.style.color = '#10b981';
+
+      hdmiWindow.addEventListener('beforeunload', () => {
+        hdmiWinStatus.textContent = 'HDMI: Closed';
+        hdmiWinStatus.style.color = '#64748b';
+        hdmiWindow = null;
+        updateLiveVisualState();
+      });
+
+      setTimeout(() => {
+        syncExternalHdmiWindow(true);
+        syncGraphicsOverlays();
+        updateLiveVisualState();
+      }, 150);
+    }
+
+    function syncExternalHdmiWindow(forceMediaReload) {
+      if (!hdmiWindow || hdmiWindow.closed) return;
+      const doc = hdmiWindow.document;
+
+      decks.forEach(deck => {
+        const extVid = doc.getElementById('ext-vid-' + deck.id);
+        const extImg = doc.getElementById('ext-img-' + deck.id);
+        if (!extVid || !extImg) return;
+
+        const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
+        const isThisLive = !isBlackout && deck.id === liveDeckId;
+
+        if (!media) {
+          extVid.classList.remove('active');
+          extImg.classList.remove('active');
+          extVid.pause();
+          return;
+        }
+
+        if (forceMediaReload) {
+          const extUrl = hdmiWindow.URL.createObjectURL(media.file);
+          if (media.category === 'image') {
+            extImg.src = extUrl;
+          } else {
+            extVid.src = extUrl;
+            extVid.load();
+          }
+        }
+
+        if (media.category === 'image') {
+          extVid.classList.remove('active');
+          extVid.pause();
+          extImg.classList.toggle('active', isThisLive);
+        } else {
+          extImg.classList.remove('active');
+          extVid.classList.toggle('active', isThisLive);
+          extVid.loop = deck.loop;
+          extVid.muted = !isThisLive;
+
+          const masterTime = domRefs.preview[deck.id].vid.currentTime;
+          if (Math.abs(extVid.currentTime - masterTime) > 0.15) {
+            extVid.currentTime = masterTime;
+          }
+
+          if (deck.frozen || deck.paused) {
+            extVid.pause();
+          } else if (extVid.paused) {
+            extVid.play().catch(() => {});
+          }
+        }
+      });
+    }
+
+    // Bulk File & Folder Loaders
+    function handleIncomingFiles(fileList) {
+      const files = Array.from(fileList);
+      let visSlot = 0;
+      let audSlot = 0;
+
+      files.forEach(file => {
+        if (file.name.startsWith('.')) return;
+        const id = registerMediaFile(file);
+        const item = mediaRegistry.find(m => m.id === id);
+        if (!item) return;
+
+        if (item.category === 'audio') {
+          if (audSlot < 3 && audioDecks[audSlot].mediaId === -1) {
+            audioDecks[audSlot].mediaId = id;
+          }
+          audSlot++;
+        } else {
+          if (visSlot < 3 && decks[visSlot].mediaId === -1) {
+            decks[visSlot].mediaId = id;
+          }
+          visSlot++;
+        }
+      });
+
+      renderSidebar();
+      refreshAllDropdowns();
+
+      decks.forEach(d => {
+        if (d.mediaId >= 0) assignVisualToDeck(d.id, d.mediaId);
+      });
+      audioDecks.forEach(a => {
+        if (a.mediaId >= 0) assignAudioToDeck(a.id, a.mediaId);
+      });
+    }
+
+    document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+    document.getElementById('folder-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+
+    // Audio Output Routing Setup
     busOutputs.forEach(bus => {
       const chk = document.getElementById('sink-enable-' + bus.id);
       const sel = document.getElementById('sink-select-' + bus.id);
@@ -1619,322 +2934,6 @@
       updateLiveAudioState();
     });
 
-    function togglePlayPauseDeck(deckId) {
-      const deck = decks.find(d => d.id === deckId);
-      if (!deck || deck.fileIndex < 0) return;
-      const media = visualLibrary[deck.fileIndex];
-      if (!media || media.isImage) return;
-
-      const isCurrentlyStopped = deck.paused || deck.frozen || domRefs.preview[deckId].vid.paused;
-      if (isCurrentlyStopped) {
-        playDeck(deckId);
-      } else {
-        pauseDeck(deckId);
-      }
-    }
-
-    function playDeck(deckId) {
-      const deck = decks.find(d => d.id === deckId);
-      if (!deck || deck.fileIndex < 0) return;
-      const media = visualLibrary[deck.fileIndex];
-      if (!media || media.isImage) return;
-
-      deck.frozen = false;
-      deck.paused = false;
-
-      const t = domRefs.preview[deckId].vid.currentTime;
-      domRefs.program[deckId].vid.currentTime = t;
-      domRefs.full[deckId].vid.currentTime = t;
-
-      domRefs.preview[deckId].vid.play().catch(() => {});
-      domRefs.program[deckId].vid.play().catch(() => {});
-      domRefs.full[deckId].vid.play().catch(() => {});
-
-      updateLiveVisualState();
-      syncExternalHdmiWindow();
-    }
-
-    function pauseDeck(deckId) {
-      const deck = decks.find(d => d.id === deckId);
-      if (!deck || deck.fileIndex < 0) return;
-      const media = visualLibrary[deck.fileIndex];
-      if (!media || media.isImage) return;
-
-      deck.paused = true;
-      domRefs.preview[deckId].vid.pause();
-      domRefs.program[deckId].vid.pause();
-      domRefs.full[deckId].vid.pause();
-
-      updateLiveVisualState();
-      syncExternalHdmiWindow();
-    }
-
-    function restartDeck(deckId) {
-      const deck = decks.find(d => d.id === deckId);
-      if (!deck || deck.fileIndex < 0) return;
-      const media = visualLibrary[deck.fileIndex];
-      if (!media || media.isImage) return;
-
-      deck.frozen = false;
-      deck.paused = false;
-
-      domRefs.preview[deckId].vid.currentTime = 0;
-      domRefs.program[deckId].vid.currentTime = 0;
-      domRefs.full[deckId].vid.currentTime = 0;
-
-      domRefs.preview[deckId].vid.play().catch(() => {});
-      domRefs.program[deckId].vid.play().catch(() => {});
-      domRefs.full[deckId].vid.play().catch(() => {});
-
-      updateLiveVisualState();
-      syncExternalHdmiWindow(true);
-    }
-
-    function toggleFreezeDeck(deckId) {
-      const deck = decks.find(d => d.id === deckId);
-      if (!deck || deck.fileIndex < 0) return;
-      const media = visualLibrary[deck.fileIndex];
-      if (!media) return;
-
-      if (media.isImage) {
-        deck.frozen = !deck.frozen;
-        updateLiveVisualState();
-        return;
-      }
-
-      deck.frozen = !deck.frozen;
-      if (deck.frozen) {
-        domRefs.preview[deckId].vid.pause();
-        domRefs.program[deckId].vid.pause();
-        domRefs.full[deckId].vid.pause();
-      } else if (!deck.paused) {
-        const t = domRefs.preview[deckId].vid.currentTime;
-        domRefs.program[deckId].vid.currentTime = t;
-        domRefs.full[deckId].vid.currentTime = t;
-        domRefs.preview[deckId].vid.play().catch(() => {});
-        domRefs.program[deckId].vid.play().catch(() => {});
-        domRefs.full[deckId].vid.play().catch(() => {});
-      }
-
-      updateLiveVisualState();
-      syncExternalHdmiWindow();
-    }
-
-    function setLiveDeck(deckId) {
-      liveDeckId = deckId;
-      isBlackout = false;
-      updateLiveVisualState();
-      syncExternalHdmiWindow();
-    }
-
-    function updateLiveVisualState() {
-      const isFullHere = fullStageOverlay.classList.contains('active');
-
-      decks.forEach(deck => {
-        const prev = domRefs.preview[deck.id];
-        const prog = domRefs.program[deck.id];
-        const full = domRefs.full[deck.id];
-
-        const isThisLive = !isBlackout && deck.id === liveDeckId;
-        prev.mvBox.classList.toggle('is-live', isThisLive);
-        prev.mvBox.classList.toggle('is-frozen', deck.frozen || deck.paused);
-        prev.strip.classList.toggle('is-live', isThisLive);
-
-        if (isBlackout) {
-          prev.tallyText.textContent = 'BLACKOUT';
-        } else if (isThisLive) {
-          prev.tallyText.textContent = 'ON AIR • HDMI';
-        } else {
-          prev.tallyText.textContent = 'STANDBY';
-        }
-
-        prev.takeBtn.textContent = isThisLive
-          ? 'ON AIR [' + deck.keySend + ']'
-          : 'TAKE [' + deck.keySend + ']';
-
-        prev.freezeBtn.classList.toggle('active', deck.frozen);
-        prev.freezeBtn.textContent = deck.frozen
-          ? 'UNFREEZE [' + deck.keyFreeze + ']'
-          : 'FREEZE [' + deck.keyFreeze + ']';
-
-        const media = deck.fileIndex >= 0 ? visualLibrary[deck.fileIndex] : null;
-        const showVid = isThisLive && media && !media.isImage;
-        const showImg = isThisLive && media && media.isImage;
-
-        prog.vid.classList.toggle('active', Boolean(showVid));
-        prog.img.classList.toggle('active', Boolean(showImg));
-        full.vid.classList.toggle('active', Boolean(showVid));
-        full.img.classList.toggle('active', Boolean(showImg));
-
-        prog.vid.muted = !isThisLive || isFullHere || Boolean(hdmiWindow && !hdmiWindow.closed);
-        full.vid.muted = !isThisLive || !isFullHere;
-      });
-
-      const activeDeck = decks.find(d => d.id === liveDeckId);
-      const isLiveFrozen = Boolean(!isBlackout && activeDeck && (activeDeck.frozen || activeDeck.paused));
-
-      programScreen.classList.toggle('is-frozen', isLiveFrozen);
-      freezeLiveBtn.style.background = isLiveFrozen ? '#06b6d4' : '';
-      freezeLiveBtn.style.color = isLiveFrozen ? '#042f2e' : '';
-      blackoutBtn.classList.toggle('hdr-btn-live', isBlackout);
-
-      if (isBlackout) {
-        liveStatusText.textContent = 'PROGRAM OUT • BLACKOUT';
-      } else {
-        liveStatusText.textContent = 'PROGRAM OUT • SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
-      }
-    }
-
-    function openExternalHdmiWindow() {
-      if (hdmiWindow && !hdmiWindow.closed) {
-        hdmiWindow.focus();
-        return;
-      }
-
-      hdmiWindow = window.open('', 'NCoET_HDMI_Output', 'width=1280,height=720');
-      if (!hdmiWindow) {
-        alert('Please allow pop-ups in your browser to open the HDMI Output window.');
-        return;
-      }
-
-      const doc = hdmiWindow.document;
-      doc.open();
-      doc.write(`<!DOCTYPE html>
-<html>
-<head>
-<title>HDMI Clean Output</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body, html { width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none; }
-  video, img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: contain; background: #000000; opacity: 0; pointer-events: none;
-  }
-  video.active, img.active { opacity: 1; z-index: 10; }
-</style>
-</head>
-<body>
-  <video id="ext-vid-1" playsinline></video>
-  <img id="ext-img-1" alt="">
-  <video id="ext-vid-2" playsinline></video>
-  <img id="ext-img-2" alt="">
-  <video id="ext-vid-3" playsinline></video>
-  <img id="ext-img-3" alt="">
-  <script>
-    document.addEventListener('dblclick', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    });
-  <\/script>
-</body>
-</html>`);
-      doc.close();
-
-      hdmiWinStatus.textContent = 'HDMI Window: Open (Double-click for Fullscreen)';
-      hdmiWinStatus.style.color = '#10b981';
-
-      hdmiWindow.addEventListener('beforeunload', () => {
-        hdmiWinStatus.textContent = 'HDMI Window: Closed';
-        hdmiWinStatus.style.color = '#64748b';
-        hdmiWindow = null;
-        updateLiveVisualState();
-      });
-
-      setTimeout(() => {
-        syncExternalHdmiWindow(true);
-        updateLiveVisualState();
-      }, 150);
-    }
-
-    function syncExternalHdmiWindow(forceMediaReload) {
-      if (!hdmiWindow || hdmiWindow.closed) return;
-      const doc = hdmiWindow.document;
-
-      decks.forEach(deck => {
-        const extVid = doc.getElementById('ext-vid-' + deck.id);
-        const extImg = doc.getElementById('ext-img-' + deck.id);
-        if (!extVid || !extImg) return;
-
-        const media = deck.fileIndex >= 0 ? visualLibrary[deck.fileIndex] : null;
-        const isThisLive = !isBlackout && deck.id === liveDeckId;
-
-        if (!media) {
-          extVid.classList.remove('active');
-          extImg.classList.remove('active');
-          extVid.pause();
-          return;
-        }
-
-        if (forceMediaReload) {
-          const extUrl = hdmiWindow.URL.createObjectURL(media.file);
-          if (media.isImage) {
-            extImg.src = extUrl;
-          } else {
-            extVid.src = extUrl;
-            extVid.load();
-          }
-        }
-
-        if (media.isImage) {
-          extVid.classList.remove('active');
-          extVid.pause();
-          extImg.classList.toggle('active', isThisLive);
-        } else {
-          extImg.classList.remove('active');
-          extVid.classList.toggle('active', isThisLive);
-          extVid.loop = deck.loop;
-          extVid.muted = !isThisLive;
-
-          const masterTime = domRefs.preview[deck.id].vid.currentTime;
-          if (Math.abs(extVid.currentTime - masterTime) > 0.15) {
-            extVid.currentTime = masterTime;
-          }
-
-          if (deck.frozen || deck.paused) {
-            extVid.pause();
-          } else if (extVid.paused) {
-            extVid.play().catch(() => {});
-          }
-        }
-      });
-    }
-
-    document.getElementById('media-loader').addEventListener('change', (e) => {
-      const files = Array.from(e.target.files);
-      let visCount = 0;
-      let audCount = 0;
-
-      files.forEach(file => {
-        const cat = detectMediaCategory(file.name, file.type);
-        if (cat === 'audio') {
-          const idx = addAudioToLibrary(file);
-          if (audCount < 3 && audioDecks[audCount].fileIndex === -1) {
-            audioDecks[audCount].fileIndex = idx;
-          }
-          audCount++;
-        } else {
-          const idx = addVisualToLibrary(file);
-          if (visCount < 3 && decks[visCount].fileIndex === -1) {
-            decks[visCount].fileIndex = idx;
-          }
-          visCount++;
-        }
-      });
-
-      refreshVisualDropdowns();
-      refreshAudioDropdowns();
-
-      decks.forEach(d => {
-        if (d.fileIndex >= 0) assignVisualToDeck(d.id, d.fileIndex);
-      });
-      audioDecks.forEach(a => {
-        if (a.fileIndex >= 0) assignAudioToDeck(a.id, a.fileIndex);
-      });
-    });
-
     document.getElementById('open-hdmi-btn').addEventListener('click', openExternalHdmiWindow);
 
     document.getElementById('fullscreen-here-btn').addEventListener('click', () => {
@@ -1955,14 +2954,15 @@
       syncExternalHdmiWindow();
     });
 
+    // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
-      if (document.activeElement && document.activeElement.tagName === 'SELECT') {
-        document.activeElement.blur();
-      }
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' && document.activeElement.type === 'text') return;
+      if (tag === 'SELECT') document.activeElement.blur();
 
       const key = e.key.toUpperCase();
 
-      if (key === 'ESCAPE' || (e.shiftKey && key === 'S')) {
+      if (key === 'ESCAPE') {
         if (fullStageOverlay.classList.contains('active')) {
           fullStageOverlay.classList.remove('active');
           updateLiveVisualState();
@@ -1980,55 +2980,23 @@
         return;
       }
 
-      if (key === '1') {
-        e.preventDefault();
-        setLiveDeck(1);
-      } else if (key === '2') {
-        e.preventDefault();
-        setLiveDeck(2);
-      } else if (key === '3') {
-        e.preventDefault();
-        setLiveDeck(3);
-      } else if (key === '4') {
-        e.preventDefault();
-        setLiveAudioDeck(1);
-      } else if (key === '5') {
-        e.preventDefault();
-        setLiveAudioDeck(2);
-      } else if (key === '6') {
-        e.preventDefault();
-        setLiveAudioDeck(3);
-      } else if (key === 'A') {
-        e.preventDefault();
-        togglePlayPauseDeck(1);
-      } else if (key === 'S') {
-        e.preventDefault();
-        togglePlayPauseDeck(2);
-      } else if (key === 'D') {
-        e.preventDefault();
-        togglePlayPauseDeck(3);
-      } else if (key === 'Z') {
-        e.preventDefault();
-        togglePlayPauseAudio(1);
-      } else if (key === 'X') {
-        e.preventDefault();
-        togglePlayPauseAudio(2);
-      } else if (key === 'C') {
-        e.preventDefault();
-        togglePlayPauseAudio(3);
-      } else if (key === 'Q') {
-        e.preventDefault();
-        toggleFreezeDeck(1);
-      } else if (key === 'W') {
-        e.preventDefault();
-        toggleFreezeDeck(2);
-      } else if (key === 'E') {
-        e.preventDefault();
-        toggleFreezeDeck(3);
-      } else if (key === 'F') {
-        e.preventDefault();
-        if (!isBlackout) toggleFreezeDeck(liveDeckId);
-      } else if (key === 'B') {
+      if (key === '1') { e.preventDefault(); setLiveDeck(1); }
+      else if (key === '2') { e.preventDefault(); setLiveDeck(2); }
+      else if (key === '3') { e.preventDefault(); setLiveDeck(3); }
+      else if (key === '4') { e.preventDefault(); setLiveAudioDeck(1); }
+      else if (key === '5') { e.preventDefault(); setLiveAudioDeck(2); }
+      else if (key === '6') { e.preventDefault(); setLiveAudioDeck(3); }
+      else if (key === 'A') { e.preventDefault(); togglePlayPauseDeck(1); }
+      else if (key === 'S') { e.preventDefault(); togglePlayPauseDeck(2); }
+      else if (key === 'D') { e.preventDefault(); togglePlayPauseDeck(3); }
+      else if (key === 'Z') { e.preventDefault(); togglePlayPauseAudio(1); }
+      else if (key === 'X') { e.preventDefault(); togglePlayPauseAudio(2); }
+      else if (key === 'C') { e.preventDefault(); togglePlayPauseAudio(3); }
+      else if (key === 'Q') { e.preventDefault(); toggleFreezeDeck(1); }
+      else if (key === 'W') { e.preventDefault(); toggleFreezeDeck(2); }
+      else if (key === 'E') { e.preventDefault(); toggleFreezeDeck(3); }
+      else if (key === 'F') { e.preventDefault(); if (!isBlackout) toggleFreezeDeck(liveDeckId); }
+      else if (key === 'B') {
         e.preventDefault();
         isBlackout = !isBlackout;
         updateLiveVisualState();
@@ -2036,8 +3004,10 @@
       }
     });
 
+    renderSidebar();
     buildVideoUI();
     buildAudioUI();
+    refreshAllDropdowns();
     updateLiveVisualState();
     updateLiveAudioState();
     enumerateAudioOutputs(false);
