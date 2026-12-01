@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCoET Broadcast Studio Console</title>
+  <style>
+    :root {
+      --bg-root: #080a0e;
+      --bg-panel: #10141c;
+      --bg-card: #161b26;
+      --bg-input: #0b0e14;
+      --border-subtle: #222938;
+      --border-strong: #323c52;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --tally-red: #ef4444;
+      --tally-red-dark: #991b1b;
+      --tally-green: #10b981;
+      --tally-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-root);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .studio-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .studio-header {
+      height: 40px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      flex-shrink: 0;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-tag {
+      background: var(--tally-red);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .studio-brand h1 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .hdr-btn {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .hdr-btn:hover {
+      background: #232b3b;
+    }
+
+    .hdr-btn-primary {
+      background: var(--accent-blue);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .hdr-btn-live {
+      background: var(--tally-red);
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .multiview-section {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-root);
+      border-bottom: 1px solid var(--border-subtle);
+      min-height: 0;
+    }
+
+    .sources-multiview,
+    .program-multiview {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+    }
+
+    .pane-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .three-monitors-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .mv-box {
+      position: relative;
+      background: #000000;
+      border: 2px solid var(--border-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mv-box.is-live {
+      border-color: var(--tally-red);
+    }
+
+    .mv-box video,
+    .mv-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      display: none;
+    }
+
+    .mv-box video.visible,
+    .mv-box img.visible {
+      display: block;
+    }
+
+    .mv-empty-hint {
+      font-size: 10px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .mv-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 6px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .mv-cam-id {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: #e2e8f0;
+    }
+
+    .mv-box.is-live .mv-cam-id {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .mv-freeze-badge {
+      background: var(--tally-cyan);
+      color: #042f2e;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .mv-box.is-frozen .mv-freeze-badge {
+      display: inline-block;
+    }
+
+    .mv-tally-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      height: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: rgba(15, 23, 42, 0.9);
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .mv-box.is-live .mv-tally-strip {
+      background: var(--tally-red);
+      border-top-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .tally-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .mv-box.is-live .tally-led {
+      background: #ffffff;
+    }
+
+    .pgm-live-tag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--tally-red);
+      font-weight: 800;
+    }
+
+    .pgm-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--tally-red);
+    }
+
+    .program-monitor-frame {
+      position: relative;
+      flex: 1;
+      background: #000000;
+      border: 2px solid var(--tally-red-dark);
+      border-radius: 4px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .program-monitor-frame video,
+    .program-monitor-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .program-monitor-frame video.active,
+    .program-monitor-frame img.active {
+      opacity: 1;
+      z-index: 5;
+    }
+
+    .pgm-frozen-overlay {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 20;
+      background: var(--tally-cyan);
+      color: #042f2e;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      display: none;
+    }
+
+    .program-monitor-frame.is-frozen .pgm-frozen-overlay {
+      display: block;
+    }
+
+    /* Lower Control Console */
+    .control-deck-section {
+      flex: 1.08;
+      display: grid;
+      grid-template-columns: 1.32fr 1.18fr;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-root);
+      min-height: 0;
+    }
+
+    .deck-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .video-strips-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .v-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      min-height: 0;
+    }
+
+    .v-strip.is-live {
+      border-color: var(--tally-red);
+      background: linear-gradient(to bottom, rgba(239, 68, 68, 0.08), var(--bg-card));
+    }
+
+    .strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .key-cap {
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .file-select-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    select {
+      flex: 1;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      outline: none;
+      min-width: 0;
+    }
+
+    option {
+      background: var(--bg-panel);
+      color: var(--text-primary);
+    }
+
+    /* Timeline Bar Styling */
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seek-slider {
+      flex: 1;
+      height: 4px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .a-seek-slider {
+      width: 72px;
+      height: 4px;
+      accent-color: var(--tally-green);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-family: ui-monospace, monospace;
+      font-size: 9px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .ctrl-btn {
+      background: #1e2533;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: #2b3548;
+    }
+
+    .ctrl-btn.paused-state {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .transport-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .strip-pushbuttons {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 5px;
+    }
+
+    .push-freeze,
+    .push-take {
+      background: #1e2533;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 5px 3px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .push-freeze.active {
+      background: var(--tally-cyan);
+      color: #042f2e;
+      border-color: #67e8f9;
+    }
+
+    .v-strip.is-live .push-take {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    /* Compact Audio Mixer & Routing */
+    .audio-matrix {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .matrix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .bus-box {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 4px;
+      border-radius: 4px;
+      min-width: 0;
+    }
+
+    .bus-box.active {
+      border-color: var(--tally-green);
+    }
+
+    .bus-box label {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bus-box select {
+      padding: 2px 3px;
+      font-size: 9px;
+    }
+
+    .audio-channels {
+      flex: 1;
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .a-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 2px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      min-height: 0;
+    }
+
+    .a-strip.is-live {
+      border-color: var(--tally-green);
+      background: linear-gradient(to right, rgba(16, 185, 129, 0.14), var(--bg-card));
+    }
+
+    .a-line-top,
+    .a-line-bot {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .a-ch-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .a-strip.is-live .a-ch-tag {
+      background: var(--tally-green);
+      border-color: #6ee7b7;
+      color: #022c22;
+    }
+
+    .a-track-select {
+      flex: 1;
+      min-width: 65px;
+      padding: 2px 4px;
+      font-size: 10px;
+    }
+
+    .fader-range {
+      width: 44px;
+      accent-color: var(--tally-green);
+      cursor: pointer;
+    }
+
+    .a-onair-btn {
+      background: #1e2533;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .a-strip.is-live .a-onair-btn {
+      background: var(--tally-green);
+      border-color: #6ee7b7;
+      color: #022c22;
+    }
+
+    .studio-footer {
+      height: 22px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    #full-stage-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 200;
+      display: none;
+      cursor: none;
+    }
+
+    #full-stage-overlay.active {
+      display: block;
+    }
+
+    #full-stage-overlay video,
+    #full-stage-overlay img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0;
+    }
+
+    #full-stage-overlay video.active,
+    #full-stage-overlay img.active {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="studio-container">
+    <header class="studio-header">
+      <div class="studio-brand">
+        <span class="brand-tag">LIVE STUDIO</span>
+        <h1>NCoET Broadcast Switcher &amp; Multi-Bus Audio Console</h1>
+      </div>
+      <div class="header-right">
+        <div class="studio-clock" id="studio-clock">00:00:00</div>
+        <label class="hdr-btn hdr-btn-primary" for="media-loader">+ Load Media</label>
+        <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
+        <button class="hdr-btn" id="open-hdmi-btn">Open HDMI Window</button>
+        <button class="hdr-btn hdr-btn-live" id="fullscreen-here-btn">Fullscreen Output</button>
+      </div>
+    </header>
+
+    <section class="multiview-section">
+      <div class="sources-multiview">
+        <div class="pane-label">
+          <span>Input Multiviewer (Click any monitor to take live)</span>
+          <span style="color:#64748b;">16:9 Studio Monitors</span>
+        </div>
+        <div class="three-monitors-grid" id="monitors-grid"></div>
+      </div>
+
+      <div class="program-multiview">
+        <div class="pane-label">
+          <div class="pgm-live-tag">
+            <span class="pgm-live-dot"></span>
+            <span id="live-status-text">PROGRAM OUT • SCREEN 1</span>
+          </div>
+          <span id="hdmi-win-status" style="color:#64748b;">HDMI Window: Closed</span>
+        </div>
+        <div class="program-monitor-frame" id="program-screen">
+          <div class="pgm-frozen-overlay">FRAME FROZEN</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-deck-section">
+      <div class="deck-panel">
+        <div class="pane-label">
+          <span>Video Switcher Bus (Stop/Resume at Spot: [A] [S] [D])</span>
+          <div style="display:flex; gap:5px;">
+            <button class="ctrl-btn" id="freeze-live-btn">Freeze Live [F]</button>
+            <button class="ctrl-btn" id="blackout-btn">Blackout [B]</button>
+          </div>
+        </div>
+        <div class="video-strips-grid" id="video-strips-grid"></div>
+      </div>
+
+      <div class="deck-panel">
+        <div class="pane-label">
+          <span id="live-audio-status" style="color:#10b981;">Audio Mixer • CH 1 On Air (Stop/Play: [Z] [X] [C])</span>
+          <div style="display:flex; gap:5px;">
+            <button class="ctrl-btn" id="scan-audio-btn">Detect Outputs</button>
+            <button class="ctrl-btn" id="mute-audio-btn">Mute [Space]</button>
+          </div>
+        </div>
+
+        <div class="audio-matrix">
+          <div class="matrix-head">
+            <span>Simultaneous Output Routing</span>
+            <span id="active-bus-count" style="color:#10b981;">1 Active</span>
+          </div>
+          <div class="matrix-grid">
+            <div class="bus-box active" id="sink-slot-1">
+              <input type="checkbox" id="sink-enable-1" checked>
+              <label for="sink-enable-1">OUT 1</label>
+              <select id="sink-select-1"><option value="default">PC / Default</option></select>
+            </div>
+            <div class="bus-box" id="sink-slot-2">
+              <input type="checkbox" id="sink-enable-2">
+              <label for="sink-enable-2">OUT 2</label>
+              <select id="sink-select-2"><option value="default">AUX / Line</option></select>
+            </div>
+            <div class="bus-box" id="sink-slot-3">
+              <input type="checkbox" id="sink-enable-3">
+              <label for="sink-enable-3">OUT 3</label>
+              <select id="sink-select-3"><option value="default">HDMI Audio</option></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="audio-channels" id="audio-channels"></div>
+      </div>
+    </section>
+
+    <footer class="studio-footer">
+      <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play at Spot &bull; [Q][W][E] Freeze &bull; [B] Blackout</span>
+      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play at Spot &bull; [Space] Mute &bull; [Esc] Exit</span>
+    </footer>
+  </div>
+
+  <div id="full-stage-overlay"></div>
+
+  <script>
+    const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg'];
+    const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac'];
+
+    function detectMediaCategory(name, mime) {
+      if (mime) {
+        if (mime.startsWith('image/')) return 'image';
+        if (mime.startsWith('audio/')) return 'audio';
+        if (mime.startsWith('video/')) return 'video';
+      }
+      const lower = (name || '').toLowerCase();
+      if (IMAGE_EXTS.some(ext => lower.endsWith(ext))) return 'image';
+      if (AUDIO_EXTS.some(ext => lower.endsWith(ext))) return 'audio';
+      return 'video';
+    }
+
+    function formatSeconds(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const el = document.getElementById('studio-clock');
+      if (el) el.textContent = hh + ':' + mm + ':' + ss;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    const visualLibrary = [];
+    const audioLibrary = [];
+
+    const decks = [
+      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', fileIndex: -1, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', fileIndex: -1, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', fileIndex: -1, loop: true, frozen: false, paused: false, isSeeking: false }
+    ];
+
+    const audioDecks = [
+      { id: 1, keySend: '4', keyToggle: 'Z', fileIndex: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', fileIndex: -1, loop: false, volume: 1.0, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', fileIndex: -1, loop: false, volume: 1.0, isSeeking: false }
+    ];
+
+    let liveDeckId = 1;
+    let isBlackout = false;
+    let hdmiWindow = null;
+
+    let liveAudioId = 1;
+    let isAudioMuted = false;
+
+    let audioCtx = null;
+    let mixDestination = null;
+    const busOutputs = [
+      { id: 1, enabled: true, sinkId: 'default', player: new Audio() },
+      { id: 2, enabled: false, sinkId: 'default', player: new Audio() },
+      { id: 3, enabled: false, sinkId: 'default', player: new Audio() }
+    ];
+
+    function ensureAudioRouter() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        mixDestination = audioCtx.createMediaStreamDestination();
+
+        busOutputs.forEach(bus => {
+          bus.player.srcObject = mixDestination.stream;
+          bus.player.autoplay = true;
+          bus.player.muted = !bus.enabled || isAudioMuted;
+          bus.player.play().catch(() => {});
+          applySinkToElement(bus.player, bus.sinkId);
+        });
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function connectElementToRouter(mediaEl, gainValue) {
+      ensureAudioRouter();
+      if (!mediaEl._routedNode) {
+        const source = audioCtx.createMediaElementSource(mediaEl);
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = gainValue;
+        source.connect(gainNode);
+        gainNode.connect(mixDestination);
+        mediaEl._routedNode = source;
+        mediaEl._gainNode = gainNode;
+      }
+      return mediaEl._gainNode;
+    }
+
+    async function applySinkToElement(el, sinkId) {
+      if (typeof el.setSinkId === 'function') {
+        try {
+          await el.setSinkId(sinkId);
+        } catch (err) {}
+      }
+    }
+
+    function updateBusStates() {
+      let activeCount = 0;
+      busOutputs.forEach(bus => {
+        const chk = document.getElementById('sink-enable-' + bus.id);
+        const sel = document.getElementById('sink-select-' + bus.id);
+        const slot = document.getElementById('sink-slot-' + bus.id);
+
+        bus.enabled = chk ? chk.checked : bus.enabled;
+        bus.sinkId = sel ? sel.value : bus.sinkId;
+
+        if (slot) slot.classList.toggle('active', bus.enabled);
+        if (bus.enabled) activeCount++;
+
+        bus.player.muted = !bus.enabled || isAudioMuted;
+        if (bus.enabled && audioCtx) {
+          bus.player.play().catch(() => {});
+        }
+      });
+
+      const countEl = document.getElementById('active-bus-count');
+      if (countEl) countEl.textContent = activeCount + ' Active';
+    }
+
+    const monitorsGrid = document.getElementById('monitors-grid');
+    const videoStripsGrid = document.getElementById('video-strips-grid');
+    const audioChannels = document.getElementById('audio-channels');
+    const programScreen = document.getElementById('program-screen');
+    const fullStageOverlay = document.getElementById('full-stage-overlay');
+    const liveStatusText = document.getElementById('live-status-text');
+    const liveAudioStatus = document.getElementById('live-audio-status');
+    const hdmiWinStatus = document.getElementById('hdmi-win-status');
+    const freezeLiveBtn = document.getElementById('freeze-live-btn');
+    const blackoutBtn = document.getElementById('blackout-btn');
+    const muteAudioBtn = document.getElementById('mute-audio-btn');
+
+    const domRefs = {
+      preview: {},
+      program: {},
+      full: {},
+      audio: {}
+    };
+
+    function buildVideoUI() {
+      monitorsGrid.innerHTML = '';
+      videoStripsGrid.innerHTML = '';
+
+      decks.forEach(deck => {
+        const mvBox = document.createElement('div');
+        mvBox.className = 'mv-box' + (deck.id === liveDeckId ? ' is-live' : '');
+        mvBox.addEventListener('click', () => setLiveDeck(deck.id));
+
+        const emptyHint = document.createElement('span');
+        emptyHint.className = 'mv-empty-hint';
+        emptyHint.textContent = 'NO SIGNAL';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'mv-top-bar';
+
+        const camId = document.createElement('span');
+        camId.className = 'mv-cam-id';
+        camId.textContent = 'SCR ' + deck.id;
+
+        const freezeBadge = document.createElement('span');
+        freezeBadge.className = 'mv-freeze-badge';
+        freezeBadge.textContent = 'FROZEN';
+
+        topBar.appendChild(camId);
+        topBar.appendChild(freezeBadge);
+
+        const tallyStrip = document.createElement('div');
+        tallyStrip.className = 'mv-tally-strip';
+
+        const led = document.createElement('span');
+        led.className = 'tally-led';
+
+        const tallyText = document.createElement('span');
+        tallyText.textContent = deck.id === liveDeckId ? 'ON AIR' : 'STANDBY';
+
+        tallyStrip.appendChild(led);
+        tallyStrip.appendChild(tallyText);
+
+        const prevVid = document.createElement('video');
+        prevVid.muted = true;
+        prevVid.playsInline = true;
+        prevVid.loop = deck.loop;
+
+        const prevImg = document.createElement('img');
+        prevImg.alt = '';
+
+        mvBox.appendChild(emptyHint);
+        mvBox.appendChild(prevVid);
+        mvBox.appendChild(prevImg);
+        mvBox.appendChild(topBar);
+        mvBox.appendChild(tallyStrip);
+        monitorsGrid.appendChild(mvBox);
+
+        const progVid = document.createElement('video');
+        progVid.playsInline = true;
+        progVid.loop = deck.loop;
+        const progImg = document.createElement('img');
+        progImg.alt = '';
+        programScreen.appendChild(progVid);
+        programScreen.appendChild(progImg);
+        domRefs.program[deck.id] = { vid: progVid, img: progImg };
+
+        const fullVid = document.createElement('video');
+        fullVid.playsInline = true;
+        fullVid.loop = deck.loop;
+        const fullImg = document.createElement('img');
+        fullImg.alt = '';
+        fullStageOverlay.appendChild(fullVid);
+        fullStageOverlay.appendChild(fullImg);
+        domRefs.full[deck.id] = { vid: fullVid, img: fullImg };
+
+        const strip = document.createElement('div');
+        strip.className = 'v-strip' + (deck.id === liveDeckId ? ' is-live' : '');
+
+        const stripHead = document.createElement('div');
+        stripHead.className = 'strip-head';
+        stripHead.innerHTML = '<span>SCREEN ' + deck.id + '</span><span class="key-cap">TAKE ' + deck.keySend + '</span>';
+
+        const fileRow = document.createElement('div');
+        fileRow.className = 'file-select-row';
+
+        const select = document.createElement('select');
+        select.id = 'deck-select-' + deck.id;
+        select.addEventListener('change', (e) => {
+          assignVisualToDeck(deck.id, parseInt(e.target.value, 10));
+        });
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'video/*,image/*';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const idx = addVisualToLibrary(file);
+            refreshVisualDropdowns();
+            select.value = String(idx);
+            assignVisualToDeck(deck.id, idx);
+          }
+        });
+
+        const browseBtn = document.createElement('button');
+        browseBtn.type = 'button';
+        browseBtn.className = 'ctrl-btn';
+        browseBtn.textContent = '...';
+        browseBtn.title = 'Browse File';
+        browseBtn.addEventListener('click', () => fileInput.click());
+
+        fileRow.appendChild(select);
+        fileRow.appendChild(browseBtn);
+        fileRow.appendChild(fileInput);
+
+        // Timeline Scrubber Row
+        const timelineRow = document.createElement('div');
+        timelineRow.className = 'timeline-row';
+
+        const seekSlider = document.createElement('input');
+        seekSlider.type = 'range';
+        seekSlider.className = 'seek-slider';
+        seekSlider.min = '0';
+        seekSlider.max = '1000';
+        seekSlider.value = '0';
+
+        const timeLabel = document.createElement('span');
+        timeLabel.className = 'time-readout';
+        timeLabel.textContent = '00:00/00:00';
+
+        seekSlider.addEventListener('mousedown', () => { deck.isSeeking = true; });
+        seekSlider.addEventListener('touchstart', () => { deck.isSeeking = true; });
+        seekSlider.addEventListener('input', () => {
+          if (isFinite(prevVid.duration) && prevVid.duration > 0) {
+            const targetTime = (parseFloat(seekSlider.value) / 1000) * prevVid.duration;
+            timeLabel.textContent = formatSeconds(targetTime) + '/' + formatSeconds(prevVid.duration);
+            prevVid.currentTime = targetTime;
+            progVid.currentTime = targetTime;
+            fullVid.currentTime = targetTime;
+          }
+        });
+        const finishSeek = () => {
+          deck.isSeeking = false;
+          syncExternalHdmiWindow();
+        };
+        seekSlider.addEventListener('mouseup', finishSeek);
+        seekSlider.addEventListener('touchend', finishSeek);
+        seekSlider.addEventListener('change', finishSeek);
+
+        timelineRow.appendChild(seekSlider);
+        timelineRow.appendChild(timeLabel);
+
+        // Transport Controls Row
+        const transportBar = document.createElement('div');
+        transportBar.className = 'transport-bar';
+
+        const transportBtns = document.createElement('div');
+        transportBtns.className = 'transport-btns';
+
+        const playPauseBtn = document.createElement('button');
+        playPauseBtn.type = 'button';
+        playPauseBtn.className = 'ctrl-btn';
+        playPauseBtn.textContent = 'Pause [' + deck.keyToggle + ']';
+        playPauseBtn.addEventListener('click', () => togglePlayPauseDeck(deck.id));
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'ctrl-btn';
+        resetBtn.textContent = '0:00';
+        resetBtn.title = 'Restart from 0:00';
+        resetBtn.addEventListener('click', () => restartDeck(deck.id));
+
+        transportBtns.appendChild(playPauseBtn);
+        transportBtns.appendChild(resetBtn);
+
+        const loopLabel = document.createElement('label');
+        loopLabel.className = 'chk-label';
+        const loopChk = document.createElement('input');
+        loopChk.type = 'checkbox';
+        loopChk.checked = deck.loop;
+        loopChk.addEventListener('change', (e) => {
+          deck.loop = e.target.checked;
+          prevVid.loop = deck.loop;
+          progVid.loop = deck.loop;
+          fullVid.loop = deck.loop;
+          syncExternalHdmiWindow();
+        });
+        loopLabel.appendChild(loopChk);
+        loopLabel.appendChild(document.createTextNode('Loop'));
+
+        transportBar.appendChild(transportBtns);
+        transportBar.appendChild(loopLabel);
+
+        const pushRow = document.createElement('div');
+        pushRow.className = 'strip-pushbuttons';
+
+        const freezeBtn = document.createElement('button');
+        freezeBtn.type = 'button';
+        freezeBtn.className = 'push-freeze';
+        freezeBtn.textContent = 'FREEZE [' + deck.keyFreeze + ']';
+        freezeBtn.addEventListener('click', () => toggleFreezeDeck(deck.id));
+
+        const takeBtn = document.createElement('button');
+        takeBtn.type = 'button';
+        takeBtn.className = 'push-take';
+        takeBtn.textContent = deck.id === liveDeckId ? 'ON AIR [' + deck.keySend + ']' : 'TAKE [' + deck.keySend + ']';
+        takeBtn.addEventListener('click', () => setLiveDeck(deck.id));
+
+        pushRow.appendChild(freezeBtn);
+        pushRow.appendChild(takeBtn);
+
+        strip.appendChild(stripHead);
+        strip.appendChild(fileRow);
+        strip.appendChild(timelineRow);
+        strip.appendChild(transportBar);
+        strip.appendChild(pushRow);
+        videoStripsGrid.appendChild(strip);
+
+        domRefs.preview[deck.id] = {
+          mvBox,
+          strip,
+          vid: prevVid,
+          img: prevImg,
+          tallyText,
+          freezeBtn,
+          takeBtn,
+          playPauseBtn,
+          seekSlider,
+          timeLabel
+        };
+      });
+    }
+
+    function buildAudioUI() {
+      audioChannels.innerHTML = '';
+
+      audioDecks.forEach(aDeck => {
+        const strip = document.createElement('div');
+        strip.className = 'a-strip' + (aDeck.id === liveAudioId ? ' is-live' : '');
+
+        const audioEl = new Audio();
+        audioEl.preload = 'auto';
+        audioEl.loop = aDeck.loop;
+        audioEl.volume = 1.0;
+
+        const lineTop = document.createElement('div');
+        lineTop.className = 'a-line-top';
+
+        const chTag = document.createElement('span');
+        chTag.className = 'a-ch-tag';
+        chTag.textContent = 'CH ' + aDeck.id;
+
+        const select = document.createElement('select');
+        select.className = 'a-track-select';
+        select.id = 'audio-select-' + aDeck.id;
+        select.addEventListener('change', (e) => {
+          assignAudioToDeck(aDeck.id, parseInt(e.target.value, 10));
+        });
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'audio/*,video/*';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const idx = addAudioToLibrary(file);
+            refreshAudioDropdowns();
+            select.value = String(idx);
+            assignAudioToDeck(aDeck.id, idx);
+          }
+        });
+
+        const browseBtn = document.createElement('button');
+        browseBtn.type = 'button';
+        browseBtn.className = 'ctrl-btn';
+        browseBtn.textContent = '...';
+        browseBtn.title = 'Browse Audio';
+        browseBtn.addEventListener('click', () => fileInput.click());
+
+        const onAirBtn = document.createElement('button');
+        onAirBtn.type = 'button';
+        onAirBtn.className = 'a-onair-btn';
+        onAirBtn.textContent = 'ON AIR [' + aDeck.keySend + ']';
+        onAirBtn.addEventListener('click', () => setLiveAudioDeck(aDeck.id));
+
+        lineTop.appendChild(chTag);
+        lineTop.appendChild(select);
+        lineTop.appendChild(browseBtn);
+        lineTop.appendChild(fileInput);
+        lineTop.appendChild(onAirBtn);
+
+        const lineBot = document.createElement('div');
+        lineBot.className = 'a-line-bot';
+
+        const playPauseBtn = document.createElement('button');
+        playPauseBtn.type = 'button';
+        playPauseBtn.className = 'ctrl-btn';
+        playPauseBtn.textContent = 'Play [' + aDeck.keyToggle + ']';
+        playPauseBtn.addEventListener('click', () => togglePlayPauseAudio(aDeck.id));
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'ctrl-btn';
+        resetBtn.textContent = '0:00';
+        resetBtn.title = 'Restart Audio from 0:00';
+        resetBtn.addEventListener('click', () => {
+          connectElementToRouter(audioEl, aDeck.id === liveAudioId && !isAudioMuted ? aDeck.volume : 0);
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+          updateLiveAudioState();
+        });
+
+        const seekSlider = document.createElement('input');
+        seekSlider.type = 'range';
+        seekSlider.className = 'seek-slider';
+        seekSlider.min = '0';
+        seekSlider.max = '1000';
+        seekSlider.value = '0';
+
+        const timeLabel = document.createElement('span');
+        timeLabel.className = 'time-readout';
+        timeLabel.textContent = '00:00/00:00';
+
+        seekSlider.addEventListener('mousedown', () => { aDeck.isSeeking = true; });
+        seekSlider.addEventListener('touchstart', () => { aDeck.isSeeking = true; });
+        seekSlider.addEventListener('input', () => {
+          if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+            const targetTime = (parseFloat(seekSlider.value) / 1000) * audioEl.duration;
+            timeLabel.textContent = formatSeconds(targetTime) + '/' + formatSeconds(audioEl.duration);
+            audioEl.currentTime = targetTime;
+          }
+        });
+        const finishAudioSeek = () => { aDeck.isSeeking = false; };
+        seekSlider.addEventListener('mouseup', finishAudioSeek);
+        seekSlider.addEventListener('touchend', finishAudioSeek);
+        seekSlider.addEventListener('change', finishAudioSeek);
+
+        const loopLabel = document.createElement('label');
+        loopLabel.className = 'chk-label';
+        const loopChk = document.createElement('input');
+        loopChk.type = 'checkbox';
+        loopChk.checked = aDeck.loop;
+        loopChk.addEventListener('change', (e) => {
+          aDeck.loop = e.target.checked;
+          audioEl.loop = aDeck.loop;
+        });
+        loopLabel.appendChild(loopChk);
+        loopLabel.appendChild(document.createTextNode('Loop'));
+
+        const fader = document.createElement('input');
+        fader.type = 'range';
+        fader.className = 'fader-range';
+        fader.min = '0';
+        fader.max = '1';
+        fader.step = '0.02';
+        fader.value = String(aDeck.volume);
+        fader.title = 'Channel Volume';
+        fader.addEventListener('input', (e) => {
+          aDeck.volume = parseFloat(e.target.value);
+          updateLiveAudioState();
+        });
+
+        lineBot.appendChild(playPauseBtn);
+        lineBot.appendChild(resetBtn);
+        lineBot.appendChild(seekSlider);
+        lineBot.appendChild(timeLabel);
+        lineBot.appendChild(loopLabel);
+        lineBot.appendChild(fader);
+
+        strip.appendChild(lineTop);
+        strip.appendChild(lineBot);
+        audioChannels.appendChild(strip);
+
+        domRefs.audio[aDeck.id] = {
+          strip,
+          audioEl,
+          onAirBtn,
+          playPauseBtn,
+          seekSlider,
+          timeLabel
+        };
+      });
+    }
+
+    function updateTimelinesLoop() {
+      decks.forEach(deck => {
+        const prev = domRefs.preview[deck.id];
+        if (!prev) return;
+        const vid = prev.vid;
+        const isStopped = deck.paused || deck.frozen || vid.paused;
+        prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
+        prev.playPauseBtn.classList.toggle('paused-state', isStopped && deck.fileIndex >= 0);
+
+        if (!deck.isSeeking && isFinite(vid.duration) && vid.duration > 0) {
+          const pct = Math.round((vid.currentTime / vid.duration) * 1000);
+          prev.seekSlider.value = String(pct);
+          prev.timeLabel.textContent = formatSeconds(vid.currentTime) + '/' + formatSeconds(vid.duration);
+        }
+      });
+
+      audioDecks.forEach(aDeck => {
+        const ref = domRefs.audio[aDeck.id];
+        if (!ref) return;
+        const aud = ref.audioEl;
+        const isStopped = aud.paused;
+        ref.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + aDeck.keyToggle + ']';
+        ref.playPauseBtn.classList.toggle('paused-state', isStopped && aDeck.fileIndex >= 0);
+
+        if (!aDeck.isSeeking && isFinite(aud.duration) && aud.duration > 0) {
+          const pct = Math.round((aud.currentTime / aud.duration) * 1000);
+          ref.seekSlider.value = String(pct);
+          ref.timeLabel.textContent = formatSeconds(aud.currentTime) + '/' + formatSeconds(aud.duration);
+        }
+      });
+
+      requestAnimationFrame(updateTimelinesLoop);
+    }
+
+    function addVisualToLibrary(file) {
+      const existingIdx = visualLibrary.findIndex(item => item.name === file.name && item.size === file.size);
+      if (existingIdx !== -1) return existingIdx;
+      const url = URL.createObjectURL(file);
+      const isImg = detectMediaCategory(file.name, file.type) === 'image';
+      visualLibrary.push({ name: file.name, size: file.size, file, url, isImage: isImg });
+      return visualLibrary.length - 1;
+    }
+
+    function addAudioToLibrary(file) {
+      const existingIdx = audioLibrary.findIndex(item => item.name === file.name && item.size === file.size);
+      if (existingIdx !== -1) return existingIdx;
+      const url = URL.createObjectURL(file);
+      audioLibrary.push({ name: file.name, size: file.size, file, url });
+      return audioLibrary.length - 1;
+    }
+
+    function refreshVisualDropdowns() {
+      decks.forEach(deck => {
+        const select = document.getElementById('deck-select-' + deck.id);
+        if (!select) return;
+        const currentVal = deck.fileIndex;
+        select.innerHTML = '<option value="-1">-- Select Video / Photo --</option>';
+        visualLibrary.forEach((item, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = (item.isImage ? '[IMG] ' : '[VID] ') + item.name;
+          if (idx === currentVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+      });
+    }
+
+    function refreshAudioDropdowns() {
+      audioDecks.forEach(aDeck => {
+        const select = document.getElementById('audio-select-' + aDeck.id);
+        if (!select) return;
+        const currentVal = aDeck.fileIndex;
+        select.innerHTML = '<option value="-1">-- Select Track --</option>';
+        audioLibrary.forEach((item, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = item.name;
+          if (idx === currentVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+      });
+    }
+
+    function assignVisualToDeck(deckId, fileIdx) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck) return;
+
+      deck.fileIndex = fileIdx;
+      deck.frozen = false;
+      deck.paused = false;
+
+      const prev = domRefs.preview[deckId];
+      const prog = domRefs.program[deckId];
+      const full = domRefs.full[deckId];
+
+      prev.vid.pause();
+      prog.vid.pause();
+      full.vid.pause();
+
+      prev.vid.classList.remove('visible');
+      prev.img.classList.remove('visible');
+      prev.seekSlider.value = '0';
+      prev.timeLabel.textContent = '00:00/00:00';
+
+      if (fileIdx < 0 || !visualLibrary[fileIdx]) {
+        updateLiveVisualState();
+        syncExternalHdmiWindow(true);
+        return;
+      }
+
+      const media = visualLibrary[fileIdx];
+      if (media.isImage) {
+        prev.img.src = media.url;
+        prog.img.src = media.url;
+        full.img.src = media.url;
+        prev.img.classList.add('visible');
+      } else {
+        prev.vid.src = media.url;
+        prog.vid.src = media.url;
+        full.vid.src = media.url;
+        prev.vid.classList.add('visible');
+
+        prev.vid.currentTime = 0;
+        prog.vid.currentTime = 0;
+        full.vid.currentTime = 0;
+
+        prev.vid.play().catch(() => {});
+        prog.vid.play().catch(() => {});
+        full.vid.play().catch(() => {});
+      }
+
+      updateLiveVisualState();
+      syncExternalHdmiWindow(true);
+    }
+
+    function assignAudioToDeck(audioId, fileIdx) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck || !ref) return;
+
+      aDeck.fileIndex = fileIdx;
+      ref.audioEl.pause();
+      ref.seekSlider.value = '0';
+      ref.timeLabel.textContent = '00:00/00:00';
+
+      if (fileIdx < 0 || !audioLibrary[fileIdx]) {
+        updateLiveAudioState();
+        return;
+      }
+
+      ref.audioEl.src = audioLibrary[fileIdx].url;
+      ref.audioEl.currentTime = 0;
+      updateLiveAudioState();
+    }
+
+    function togglePlayPauseAudio(audioId) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck || !ref || !ref.audioEl.src) return;
+
+      connectElementToRouter(ref.audioEl, aDeck.id === liveAudioId && !isAudioMuted ? aDeck.volume : 0);
+
+      if (ref.audioEl.paused) {
+        ref.audioEl.play().catch(() => {});
+      } else {
+        ref.audioEl.pause();
+      }
+      updateLiveAudioState();
+    }
+
+    function setLiveAudioDeck(audioId) {
+      liveAudioId = audioId;
+      isAudioMuted = false;
+      const ref = domRefs.audio[audioId];
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      if (ref && ref.audioEl.src) {
+        connectElementToRouter(ref.audioEl, aDeck ? aDeck.volume : 1);
+        if (ref.audioEl.paused) {
+          ref.audioEl.play().catch(() => {});
+        }
+      }
+      updateLiveAudioState();
+    }
+
+    function updateLiveAudioState() {
+      audioDecks.forEach(aDeck => {
+        const ref = domRefs.audio[aDeck.id];
+        if (!ref) return;
+        const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+        ref.strip.classList.toggle('is-live', isLive);
+
+        if (ref.audioEl._gainNode) {
+          ref.audioEl._gainNode.gain.value = isLive ? aDeck.volume : 0;
+        } else {
+          ref.audioEl.muted = !isLive;
+          ref.audioEl.volume = aDeck.volume;
+        }
+
+        ref.onAirBtn.textContent = isLive ? 'ON AIR [' + aDeck.keySend + ']' : 'TAKE [' + aDeck.keySend + ']';
+      });
+
+      updateBusStates();
+
+      muteAudioBtn.classList.toggle('hdr-btn-live', isAudioMuted);
+      if (isAudioMuted) {
+        liveAudioStatus.textContent = 'Audio Mixer • MASTER MUTED';
+        liveAudioStatus.style.color = '#ef4444';
+      } else {
+        liveAudioStatus.textContent = 'Audio Mixer • CH ' + liveAudioId + ' On Air';
+        liveAudioStatus.style.color = '#10b981';
+      }
+    }
+
+    busOutputs.forEach(bus => {
+      const chk = document.getElementById('sink-enable-' + bus.id);
+      const sel = document.getElementById('sink-select-' + bus.id);
+
+      chk.addEventListener('change', () => {
+        ensureAudioRouter();
+        updateBusStates();
+      });
+
+      sel.addEventListener('change', async () => {
+        ensureAudioRouter();
+        bus.sinkId = sel.value;
+        await applySinkToElement(bus.player, bus.sinkId);
+        updateBusStates();
+      });
+    });
+
+    async function enumerateAudioOutputs(requestLabels) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+
+      if (requestLabels && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+      }
+
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const outputs = devices.filter(d => d.kind === 'audiooutput');
+
+      busOutputs.forEach(bus => {
+        const sel = document.getElementById('sink-select-' + bus.id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '';
+
+        outputs.forEach((dev, index) => {
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          let label = dev.label || ('Output ' + (index + 1));
+          if (dev.deviceId === 'default') {
+            label = 'Default (' + (dev.label || 'System') + ')';
+          }
+          opt.textContent = label;
+          sel.appendChild(opt);
+        });
+
+        if (outputs.some(d => d.deviceId === prev)) {
+          sel.value = prev;
+        }
+        bus.sinkId = sel.value;
+        applySinkToElement(bus.player, bus.sinkId);
+      });
+    }
+
+    document.getElementById('scan-audio-btn').addEventListener('click', () => {
+      ensureAudioRouter();
+      enumerateAudioOutputs(true);
+    });
+
+    muteAudioBtn.addEventListener('click', () => {
+      isAudioMuted = !isAudioMuted;
+      updateLiveAudioState();
+    });
+
+    function togglePlayPauseDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.fileIndex < 0) return;
+      const media = visualLibrary[deck.fileIndex];
+      if (!media || media.isImage) return;
+
+      const isCurrentlyStopped = deck.paused || deck.frozen || domRefs.preview[deckId].vid.paused;
+      if (isCurrentlyStopped) {
+        playDeck(deckId);
+      } else {
+        pauseDeck(deckId);
+      }
+    }
+
+    function playDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.fileIndex < 0) return;
+      const media = visualLibrary[deck.fileIndex];
+      if (!media || media.isImage) return;
+
+      deck.frozen = false;
+      deck.paused = false;
+
+      const t = domRefs.preview[deckId].vid.currentTime;
+      domRefs.program[deckId].vid.currentTime = t;
+      domRefs.full[deckId].vid.currentTime = t;
+
+      domRefs.preview[deckId].vid.play().catch(() => {});
+      domRefs.program[deckId].vid.play().catch(() => {});
+      domRefs.full[deckId].vid.play().catch(() => {});
+
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function pauseDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.fileIndex < 0) return;
+      const media = visualLibrary[deck.fileIndex];
+      if (!media || media.isImage) return;
+
+      deck.paused = true;
+      domRefs.preview[deckId].vid.pause();
+      domRefs.program[deckId].vid.pause();
+      domRefs.full[deckId].vid.pause();
+
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function restartDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.fileIndex < 0) return;
+      const media = visualLibrary[deck.fileIndex];
+      if (!media || media.isImage) return;
+
+      deck.frozen = false;
+      deck.paused = false;
+
+      domRefs.preview[deckId].vid.currentTime = 0;
+      domRefs.program[deckId].vid.currentTime = 0;
+      domRefs.full[deckId].vid.currentTime = 0;
+
+      domRefs.preview[deckId].vid.play().catch(() => {});
+      domRefs.program[deckId].vid.play().catch(() => {});
+      domRefs.full[deckId].vid.play().catch(() => {});
+
+      updateLiveVisualState();
+      syncExternalHdmiWindow(true);
+    }
+
+    function toggleFreezeDeck(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck || deck.fileIndex < 0) return;
+      const media = visualLibrary[deck.fileIndex];
+      if (!media) return;
+
+      if (media.isImage) {
+        deck.frozen = !deck.frozen;
+        updateLiveVisualState();
+        return;
+      }
+
+      deck.frozen = !deck.frozen;
+      if (deck.frozen) {
+        domRefs.preview[deckId].vid.pause();
+        domRefs.program[deckId].vid.pause();
+        domRefs.full[deckId].vid.pause();
+      } else if (!deck.paused) {
+        const t = domRefs.preview[deckId].vid.currentTime;
+        domRefs.program[deckId].vid.currentTime = t;
+        domRefs.full[deckId].vid.currentTime = t;
+        domRefs.preview[deckId].vid.play().catch(() => {});
+        domRefs.program[deckId].vid.play().catch(() => {});
+        domRefs.full[deckId].vid.play().catch(() => {});
+      }
+
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function setLiveDeck(deckId) {
+      liveDeckId = deckId;
+      isBlackout = false;
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    }
+
+    function updateLiveVisualState() {
+      const isFullHere = fullStageOverlay.classList.contains('active');
+
+      decks.forEach(deck => {
+        const prev = domRefs.preview[deck.id];
+        const prog = domRefs.program[deck.id];
+        const full = domRefs.full[deck.id];
+
+        const isThisLive = !isBlackout && deck.id === liveDeckId;
+        prev.mvBox.classList.toggle('is-live', isThisLive);
+        prev.mvBox.classList.toggle('is-frozen', deck.frozen || deck.paused);
+        prev.strip.classList.toggle('is-live', isThisLive);
+
+        if (isBlackout) {
+          prev.tallyText.textContent = 'BLACKOUT';
+        } else if (isThisLive) {
+          prev.tallyText.textContent = 'ON AIR • HDMI';
+        } else {
+          prev.tallyText.textContent = 'STANDBY';
+        }
+
+        prev.takeBtn.textContent = isThisLive
+          ? 'ON AIR [' + deck.keySend + ']'
+          : 'TAKE [' + deck.keySend + ']';
+
+        prev.freezeBtn.classList.toggle('active', deck.frozen);
+        prev.freezeBtn.textContent = deck.frozen
+          ? 'UNFREEZE [' + deck.keyFreeze + ']'
+          : 'FREEZE [' + deck.keyFreeze + ']';
+
+        const media = deck.fileIndex >= 0 ? visualLibrary[deck.fileIndex] : null;
+        const showVid = isThisLive && media && !media.isImage;
+        const showImg = isThisLive && media && media.isImage;
+
+        prog.vid.classList.toggle('active', Boolean(showVid));
+        prog.img.classList.toggle('active', Boolean(showImg));
+        full.vid.classList.toggle('active', Boolean(showVid));
+        full.img.classList.toggle('active', Boolean(showImg));
+
+        prog.vid.muted = !isThisLive || isFullHere || Boolean(hdmiWindow && !hdmiWindow.closed);
+        full.vid.muted = !isThisLive || !isFullHere;
+      });
+
+      const activeDeck = decks.find(d => d.id === liveDeckId);
+      const isLiveFrozen = Boolean(!isBlackout && activeDeck && (activeDeck.frozen || activeDeck.paused));
+
+      programScreen.classList.toggle('is-frozen', isLiveFrozen);
+      freezeLiveBtn.style.background = isLiveFrozen ? '#06b6d4' : '';
+      freezeLiveBtn.style.color = isLiveFrozen ? '#042f2e' : '';
+      blackoutBtn.classList.toggle('hdr-btn-live', isBlackout);
+
+      if (isBlackout) {
+        liveStatusText.textContent = 'PROGRAM OUT • BLACKOUT';
+      } else {
+        liveStatusText.textContent = 'PROGRAM OUT • SCREEN ' + liveDeckId + (isLiveFrozen ? ' (PAUSED)' : '');
+      }
+    }
+
+    function openExternalHdmiWindow() {
+      if (hdmiWindow && !hdmiWindow.closed) {
+        hdmiWindow.focus();
+        return;
+      }
+
+      hdmiWindow = window.open('', 'NCoET_HDMI_Output', 'width=1280,height=720');
+      if (!hdmiWindow) {
+        alert('Please allow pop-ups in your browser to open the HDMI Output window.');
+        return;
+      }
+
+      const doc = hdmiWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html>
+<html>
+<head>
+<title>HDMI Clean Output</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body, html { width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none; }
+  video, img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #000000; opacity: 0; pointer-events: none;
+  }
+  video.active, img.active { opacity: 1; z-index: 10; }
+</style>
+</head>
+<body>
+  <video id="ext-vid-1" playsinline></video>
+  <img id="ext-img-1" alt="">
+  <video id="ext-vid-2" playsinline></video>
+  <img id="ext-img-2" alt="">
+  <video id="ext-vid-3" playsinline></video>
+  <img id="ext-img-3" alt="">
+  <script>
+    document.addEventListener('dblclick', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  <\/script>
+</body>
+</html>`);
+      doc.close();
+
+      hdmiWinStatus.textContent = 'HDMI Window: Open (Double-click for Fullscreen)';
+      hdmiWinStatus.style.color = '#10b981';
+
+      hdmiWindow.addEventListener('beforeunload', () => {
+        hdmiWinStatus.textContent = 'HDMI Window: Closed';
+        hdmiWinStatus.style.color = '#64748b';
+        hdmiWindow = null;
+        updateLiveVisualState();
+      });
+
+      setTimeout(() => {
+        syncExternalHdmiWindow(true);
+        updateLiveVisualState();
+      }, 150);
+    }
+
+    function syncExternalHdmiWindow(forceMediaReload) {
+      if (!hdmiWindow || hdmiWindow.closed) return;
+      const doc = hdmiWindow.document;
+
+      decks.forEach(deck => {
+        const extVid = doc.getElementById('ext-vid-' + deck.id);
+        const extImg = doc.getElementById('ext-img-' + deck.id);
+        if (!extVid || !extImg) return;
+
+        const media = deck.fileIndex >= 0 ? visualLibrary[deck.fileIndex] : null;
+        const isThisLive = !isBlackout && deck.id === liveDeckId;
+
+        if (!media) {
+          extVid.classList.remove('active');
+          extImg.classList.remove('active');
+          extVid.pause();
+          return;
+        }
+
+        if (forceMediaReload) {
+          const extUrl = hdmiWindow.URL.createObjectURL(media.file);
+          if (media.isImage) {
+            extImg.src = extUrl;
+          } else {
+            extVid.src = extUrl;
+            extVid.load();
+          }
+        }
+
+        if (media.isImage) {
+          extVid.classList.remove('active');
+          extVid.pause();
+          extImg.classList.toggle('active', isThisLive);
+        } else {
+          extImg.classList.remove('active');
+          extVid.classList.toggle('active', isThisLive);
+          extVid.loop = deck.loop;
+          extVid.muted = !isThisLive;
+
+          const masterTime = domRefs.preview[deck.id].vid.currentTime;
+          if (Math.abs(extVid.currentTime - masterTime) > 0.15) {
+            extVid.currentTime = masterTime;
+          }
+
+          if (deck.frozen || deck.paused) {
+            extVid.pause();
+          } else if (extVid.paused) {
+            extVid.play().catch(() => {});
+          }
+        }
+      });
+    }
+
+    document.getElementById('media-loader').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      let visCount = 0;
+      let audCount = 0;
+
+      files.forEach(file => {
+        const cat = detectMediaCategory(file.name, file.type);
+        if (cat === 'audio') {
+          const idx = addAudioToLibrary(file);
+          if (audCount < 3 && audioDecks[audCount].fileIndex === -1) {
+            audioDecks[audCount].fileIndex = idx;
+          }
+          audCount++;
+        } else {
+          const idx = addVisualToLibrary(file);
+          if (visCount < 3 && decks[visCount].fileIndex === -1) {
+            decks[visCount].fileIndex = idx;
+          }
+          visCount++;
+        }
+      });
+
+      refreshVisualDropdowns();
+      refreshAudioDropdowns();
+
+      decks.forEach(d => {
+        if (d.fileIndex >= 0) assignVisualToDeck(d.id, d.fileIndex);
+      });
+      audioDecks.forEach(a => {
+        if (a.fileIndex >= 0) assignAudioToDeck(a.id, a.fileIndex);
+      });
+    });
+
+    document.getElementById('open-hdmi-btn').addEventListener('click', openExternalHdmiWindow);
+
+    document.getElementById('fullscreen-here-btn').addEventListener('click', () => {
+      fullStageOverlay.classList.add('active');
+      updateLiveVisualState();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    freezeLiveBtn.addEventListener('click', () => {
+      if (!isBlackout) toggleFreezeDeck(liveDeckId);
+    });
+
+    blackoutBtn.addEventListener('click', () => {
+      isBlackout = !isBlackout;
+      updateLiveVisualState();
+      syncExternalHdmiWindow();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'SELECT') {
+        document.activeElement.blur();
+      }
+
+      const key = e.key.toUpperCase();
+
+      if (key === 'ESCAPE' || (e.shiftKey && key === 'S')) {
+        if (fullStageOverlay.classList.contains('active')) {
+          fullStageOverlay.classList.remove('active');
+          updateLiveVisualState();
+        }
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        return;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        isAudioMuted = !isAudioMuted;
+        updateLiveAudioState();
+        return;
+      }
+
+      if (key === '1') {
+        e.preventDefault();
+        setLiveDeck(1);
+      } else if (key === '2') {
+        e.preventDefault();
+        setLiveDeck(2);
+      } else if (key === '3') {
+        e.preventDefault();
+        setLiveDeck(3);
+      } else if (key === '4') {
+        e.preventDefault();
+        setLiveAudioDeck(1);
+      } else if (key === '5') {
+        e.preventDefault();
+        setLiveAudioDeck(2);
+      } else if (key === '6') {
+        e.preventDefault();
+        setLiveAudioDeck(3);
+      } else if (key === 'A') {
+        e.preventDefault();
+        togglePlayPauseDeck(1);
+      } else if (key === 'S') {
+        e.preventDefault();
+        togglePlayPauseDeck(2);
+      } else if (key === 'D') {
+        e.preventDefault();
+        togglePlayPauseDeck(3);
+      } else if (key === 'Z') {
+        e.preventDefault();
+        togglePlayPauseAudio(1);
+      } else if (key === 'X') {
+        e.preventDefault();
+        togglePlayPauseAudio(2);
+      } else if (key === 'C') {
+        e.preventDefault();
+        togglePlayPauseAudio(3);
+      } else if (key === 'Q') {
+        e.preventDefault();
+        toggleFreezeDeck(1);
+      } else if (key === 'W') {
+        e.preventDefault();
+        toggleFreezeDeck(2);
+      } else if (key === 'E') {
+        e.preventDefault();
+        toggleFreezeDeck(3);
+      } else if (key === 'F') {
+        e.preventDefault();
+        if (!isBlackout) toggleFreezeDeck(liveDeckId);
+      } else if (key === 'B') {
+        e.preventDefault();
+        isBlackout = !isBlackout;
+        updateLiveVisualState();
+        syncExternalHdmiWindow();
+      }
+    });
+
+    buildVideoUI();
+    buildAudioUI();
+    updateLiveVisualState();
+    updateLiveAudioState();
+    enumerateAudioOutputs(false);
+    requestAnimationFrame(updateTimelinesLoop);
+  </script>
+</body>
+</html>
+
