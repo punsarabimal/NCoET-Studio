@@ -159,7 +159,7 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -170,7 +170,7 @@
       color: #38bdf8;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      padding: 4px 8px;
+      padding: 4px 7px;
       border-radius: 4px;
     }
 
@@ -178,7 +178,7 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 5px 9px;
+      padding: 5px 8px;
       font-size: 11px;
       font-weight: 600;
       border-radius: 4px;
@@ -194,6 +194,12 @@
     .hdr-btn-blue {
       background: var(--accent-blue);
       border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .hdr-btn-green {
+      background: #047857;
+      border-color: #10b981;
       color: #ffffff;
     }
 
@@ -230,7 +236,7 @@
       transform: scale(1.04);
     }
 
-    /* Modals (Quick Link & Delete Confirmation) */
+    /* Modals (Quick Link, Save Show & Delete Confirmation) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -266,6 +272,16 @@
       font-size: 13px;
       font-weight: 800;
       color: #38bdf8;
+    }
+
+    .save-summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 9px 11px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.55;
     }
 
     /* Body Layout: Left Sidebar + Main Workspace */
@@ -1662,6 +1678,9 @@
       <div class="nav-right">
         <div class="studio-clock" id="studio-clock">00:00:00</div>
         <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Click to Lock Keys | Double-Click to Unlock Keys">Keys: UNLOCKED</button>
+        <button class="hdr-btn hdr-btn-green" id="open-save-modal-btn" title="Save Show Project as JSON">Save Show</button>
+        <label class="hdr-btn" for="load-show-input" title="Load Show Project JSON">Load Show</label>
+        <input type="file" id="load-show-input" accept=".json,application/json" style="display:none;">
         <button class="hdr-btn hdr-btn-amber" id="open-link-modal-btn">+ Link</button>
         <label class="hdr-btn" for="folder-loader">+ Folder</label>
         <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
@@ -1671,6 +1690,25 @@
         <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
       </div>
     </header>
+
+    <!-- Custom Save Show (.JSON) Dialog Modal -->
+    <div class="modal-backdrop" id="save-show-modal">
+      <div class="modal-box">
+        <div class="modal-head" style="color:#34d399;">
+          <span>Save StageCast Show Project (.JSON)</span>
+          <button class="sb-mini-btn" id="close-save-modal-btn">&times;</button>
+        </div>
+        <div class="form-field">
+          <label>Enter Custom File Name</label>
+          <input type="text" id="save-show-filename" placeholder="e.g., Orientation_Concert_2026">
+        </div>
+        <div class="save-summary-box" id="save-summary-box"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="cancel-save-modal-btn" style="padding:6px 12px;">Cancel</button>
+          <button class="hdr-btn hdr-btn-green" id="confirm-save-json-btn" style="padding:6px 14px;">Download .JSON</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Instant YouTube / Web Video Link Modal -->
     <div class="modal-backdrop" id="link-modal">
@@ -2196,15 +2234,15 @@
     const showCues = [];
 
     const decks = [
-      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false },
-      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false },
-      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, loop: true, frozen: false, paused: false, isSeeking: false }
+      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, isSeeking: false },
+      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, isSeeking: false }
     ];
 
     const audioDecks = [
-      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
-      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, loop: false, volume: 1.0, isSeeking: false },
-      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, loop: false, volume: 1.0, isSeeking: false }
+      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, isSeeking: false }
     ];
 
     let liveDeckId = 1;
@@ -2218,20 +2256,6 @@
     let isTickerOn = false;
     let ltPresets = [];
     let tickerPresets = [];
-
-    try {
-      const savedLt = localStorage.getItem('stagecast_lt_presets');
-      if (savedLt) ltPresets = JSON.parse(savedLt);
-      const savedTk = localStorage.getItem('stagecast_ticker_presets');
-      if (savedTk) tickerPresets = JSON.parse(savedTk);
-    } catch (e) {}
-
-    function savePresetsToStorage() {
-      try {
-        localStorage.setItem('stagecast_lt_presets', JSON.stringify(ltPresets));
-        localStorage.setItem('stagecast_ticker_presets', JSON.stringify(tickerPresets));
-      } catch (e) {}
-    }
 
     let activeAspectRatio = '16/9';
     let activeAspectLabel = '16:9';
@@ -2381,18 +2405,46 @@
         folderPath,
         isRemote: false
       });
+
+      // Re-link any restored JSON cues or decks waiting for this local file name
+      showCues.forEach(cue => {
+        if (cue.mediaId === -1 && cue.pendingLocalName === file.name) {
+          cue.mediaId = id;
+          cue.pendingLocalName = null;
+        }
+      });
+      renderCueTable();
+
+      decks.forEach(d => {
+        if (d.mediaId === -1 && d.pendingLocalName === file.name && category !== 'audio') {
+          d.pendingLocalName = null;
+          assignVisualToDeck(d.id, id);
+        }
+      });
+
+      audioDecks.forEach(a => {
+        if (a.mediaId === -1 && a.pendingLocalName === file.name && category === 'audio') {
+          a.pendingLocalName = null;
+          assignAudioToDeck(a.id, id);
+        }
+      });
+
       return id;
     }
 
-    function registerWebLink(rawUrl, customTitle) {
+    function registerWebLink(rawUrl, customTitle, explicitId, explicitFolder) {
       const cleanUrl = (rawUrl || '').trim();
       if (!cleanUrl) return -1;
 
       const ytId = extractYouTubeId(cleanUrl);
-      const folderPath = 'Web Links';
+      const folderPath = explicitFolder || 'Web Links';
       registerFolderHierarchy(folderPath);
 
-      const id = nextMediaIdCounter++;
+      const id = (typeof explicitId === 'number' && explicitId >= 0) ? explicitId : nextMediaIdCounter++;
+      if (id >= nextMediaIdCounter) {
+        nextMediaIdCounter = id + 1;
+      }
+
       if (ytId) {
         const label = (customTitle && customTitle.trim()) ? customTitle.trim() : ('YouTube (' + ytId + ')');
         mediaRegistry.push({
@@ -2428,6 +2480,311 @@
       }
       return id;
     }
+
+    // Custom Save Show (.JSON) Modal & Export/Import Logic
+    const saveShowModal = document.getElementById('save-show-modal');
+    const saveShowFilenameInput = document.getElementById('save-show-filename');
+    const saveSummaryBox = document.getElementById('save-summary-box');
+
+    function openSaveShowModal() {
+      const remoteCount = mediaRegistry.filter(m => m.isRemote).length;
+      const folderCount = Math.max(0, folderPaths.size - 1);
+      saveSummaryBox.innerHTML =
+        '<strong>Included in Show File:</strong><br>' +
+        '&bull; Custom Folders: ' + folderCount + ' &bull; Web / YouTube Links: ' + remoteCount + '<br>' +
+        '&bull; Show Cues: ' + showCues.length + ' &bull; Graphics Presets: ' + (ltPresets.length + tickerPresets.length) + '<br>' +
+        '&bull; Screen Assignments, Loop/Volume Settings &amp; Aspect Ratio (' + activeAspectLabel + ')';
+      saveShowModal.classList.add('active');
+      saveShowFilenameInput.focus();
+      saveShowFilenameInput.select();
+    }
+
+    function closeSaveShowModal() {
+      saveShowModal.classList.remove('active');
+    }
+
+    function exportShowToJson(rawName) {
+      const baseName = (rawName || '').trim() || 'StageCast_Show';
+      const safeName = baseName.replace(/[<>:"/\\|?*]+/g, '_').replace(/\.json$/i, '') + '.json';
+
+      const getMediaById = (id) => (id >= 0 ? mediaRegistry.find(m => m.id === id) : null);
+
+      const payload = {
+        app: 'StageCast Pro',
+        version: 1,
+        savedAt: new Date().toISOString(),
+        folders: Array.from(folderPaths),
+        selectedFolderPath,
+        selectedCategoryFilter,
+        nextMediaIdCounter,
+        remoteMedia: mediaRegistry.filter(m => m.isRemote).map(m => ({
+          id: m.id,
+          name: m.name,
+          url: m.url,
+          ytId: m.ytId || null,
+          category: m.category,
+          folderPath: m.folderPath,
+          isRemote: true
+        })),
+        decks: decks.map(d => {
+          const m = getMediaById(d.mediaId);
+          return {
+            id: d.id,
+            mediaId: (m && m.isRemote) ? d.mediaId : -1,
+            pendingLocalName: (m && !m.isRemote) ? m.name : d.pendingLocalName,
+            loop: d.loop,
+            frozen: d.frozen,
+            paused: d.paused
+          };
+        }),
+        audioDecks: audioDecks.map(a => {
+          const m = getMediaById(a.mediaId);
+          return {
+            id: a.id,
+            mediaId: (m && m.isRemote) ? a.mediaId : -1,
+            pendingLocalName: (m && !m.isRemote) ? m.name : a.pendingLocalName,
+            loop: a.loop,
+            volume: a.volume
+          };
+        }),
+        liveState: {
+          liveDeckId,
+          isBlackout,
+          liveAudioId,
+          isAudioMuted
+        },
+        showCues: showCues.map(c => {
+          const m = getMediaById(c.mediaId);
+          return {
+            title: c.title,
+            mediaId: (m && m.isRemote) ? c.mediaId : -1,
+            pendingLocalName: (m && !m.isRemote) ? m.name : (c.pendingLocalName || null),
+            target: c.target
+          };
+        }),
+        graphics: {
+          ltName: document.getElementById('lt-name-input').value,
+          ltRole: document.getElementById('lt-role-input').value,
+          tickerText: document.getElementById('ticker-text-input').value,
+          isLowerThirdOn,
+          isTickerOn,
+          ltPresets: ltPresets.slice(),
+          tickerPresets: tickerPresets.slice()
+        },
+        display: {
+          activeAspectRatio,
+          activeAspectLabel,
+          activeObjectFit
+        },
+        audioBuses: busOutputs.map(b => ({
+          id: b.id,
+          enabled: b.enabled
+        }))
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+    }
+
+    function importShowFromJson(data) {
+      if (!data || data.app !== 'StageCast Pro') {
+        alert('Invalid StageCast Pro JSON file.');
+        return;
+      }
+
+      // 1. Reset current workspace cleanly
+      decks.forEach(d => {
+        d.pendingLocalName = null;
+        assignVisualToDeck(d.id, -1);
+      });
+      audioDecks.forEach(a => {
+        a.pendingLocalName = null;
+        assignAudioToDeck(a.id, -1);
+      });
+
+      mediaRegistry.forEach(item => {
+        if (!item.isRemote && item.url && item.url.startsWith('blob:')) {
+          try { URL.revokeObjectURL(item.url); } catch (e) {}
+        }
+      });
+      mediaRegistry.length = 0;
+      nextMediaIdCounter = 0;
+
+      folderPaths.clear();
+      folderPaths.add('All Media');
+      if (Array.isArray(data.folders)) {
+        data.folders.forEach(f => registerFolderHierarchy(f));
+      }
+      selectedFolderPath = (data.selectedFolderPath && folderPaths.has(data.selectedFolderPath))
+        ? data.selectedFolderPath
+        : 'All Media';
+      selectedCategoryFilter = data.selectedCategoryFilter || 'all';
+
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.cat === selectedCategoryFilter);
+      });
+
+      // 2. Restore Remote / YouTube Links with exact IDs
+      if (Array.isArray(data.remoteMedia)) {
+        data.remoteMedia.forEach(rm => {
+          registerWebLink(rm.url, rm.name, rm.id, rm.folderPath || 'Web Links');
+        });
+      }
+      if (typeof data.nextMediaIdCounter === 'number' && data.nextMediaIdCounter > nextMediaIdCounter) {
+        nextMediaIdCounter = data.nextMediaIdCounter;
+      }
+
+      // 3. Restore Show Cue List
+      showCues.length = 0;
+      if (Array.isArray(data.showCues)) {
+        data.showCues.forEach(c => {
+          const validMedia = c.mediaId >= 0 && mediaRegistry.some(m => m.id === c.mediaId);
+          showCues.push({
+            title: c.title || 'Program Cue',
+            mediaId: validMedia ? c.mediaId : -1,
+            pendingLocalName: validMedia ? null : (c.pendingLocalName || null),
+            target: c.target || 'V1'
+          });
+        });
+      }
+      renderCueTable();
+
+      // 4. Restore Graphics & Overlays
+      if (data.graphics) {
+        document.getElementById('lt-name-input').value = data.graphics.ltName || '';
+        document.getElementById('lt-role-input').value = data.graphics.ltRole || '';
+        document.getElementById('ticker-text-input').value = data.graphics.tickerText || '';
+        ltPresets = Array.isArray(data.graphics.ltPresets) ? data.graphics.ltPresets.slice() : [];
+        tickerPresets = Array.isArray(data.graphics.tickerPresets) ? data.graphics.tickerPresets.slice() : [];
+        isLowerThirdOn = Boolean(data.graphics.isLowerThirdOn);
+        isTickerOn = Boolean(data.graphics.isTickerOn);
+      }
+
+      // 5. Restore Display Aspect Ratio & Scaling Mode
+      if (data.display) {
+        activeAspectRatio = data.display.activeAspectRatio || '16/9';
+        activeAspectLabel = data.display.activeAspectLabel || '16:9';
+        activeObjectFit = data.display.activeObjectFit || 'contain';
+
+        document.querySelectorAll('.ratio-card').forEach(c => {
+          c.classList.toggle('active', c.dataset.ratio === activeAspectRatio);
+        });
+        fitContainBtn.classList.toggle('hdr-btn-blue', activeObjectFit === 'contain');
+        fitCoverBtn.classList.toggle('hdr-btn-blue', activeObjectFit === 'cover');
+      }
+
+      // 6. Restore Audio Bus States
+      if (Array.isArray(data.audioBuses)) {
+        data.audioBuses.forEach(bData => {
+          const chk = document.getElementById('sink-enable-' + bData.id);
+          if (chk) chk.checked = Boolean(bData.enabled);
+        });
+      }
+
+      // 7. Restore Video Decks & Audio Channels
+      renderSidebar();
+      refreshAllDropdowns();
+
+      if (Array.isArray(data.decks)) {
+        data.decks.forEach(dData => {
+          const deck = decks.find(d => d.id === dData.id);
+          if (!deck) return;
+          deck.loop = typeof dData.loop === 'boolean' ? dData.loop : true;
+          deck.pendingLocalName = dData.pendingLocalName || null;
+
+          const loopChk = document.getElementById('deck-loop-' + deck.id);
+          if (loopChk) loopChk.checked = deck.loop;
+          domRefs.preview[deck.id].vid.loop = deck.loop;
+          domRefs.program[deck.id].vid.loop = deck.loop;
+          domRefs.full[deck.id].vid.loop = deck.loop;
+
+          if (dData.mediaId >= 0 && mediaRegistry.some(m => m.id === dData.mediaId)) {
+            assignVisualToDeck(deck.id, dData.mediaId);
+            if (dData.paused) togglePlayPauseDeck(deck.id);
+            if (dData.frozen) toggleFreezeDeck(deck.id);
+          }
+        });
+      }
+
+      if (Array.isArray(data.audioDecks)) {
+        data.audioDecks.forEach(aData => {
+          const aDeck = audioDecks.find(a => a.id === aData.id);
+          if (!aDeck) return;
+          aDeck.loop = Boolean(aData.loop);
+          aDeck.volume = typeof aData.volume === 'number' ? aData.volume : 1.0;
+          aDeck.pendingLocalName = aData.pendingLocalName || null;
+
+          const loopChk = document.getElementById('audio-loop-' + aDeck.id);
+          if (loopChk) loopChk.checked = aDeck.loop;
+          domRefs.audio[aDeck.id].audioEl.loop = aDeck.loop;
+
+          const fader = document.getElementById('audio-fader-' + aDeck.id);
+          if (fader) fader.value = String(aDeck.volume);
+
+          if (aData.mediaId >= 0 && mediaRegistry.some(m => m.id === aData.mediaId)) {
+            assignAudioToDeck(aDeck.id, aData.mediaId);
+          }
+        });
+      }
+
+      // 8. Restore Live Tally / Blackout / Mute State
+      if (data.liveState) {
+        liveDeckId = data.liveState.liveDeckId || 1;
+        isBlackout = Boolean(data.liveState.isBlackout);
+        liveAudioId = data.liveState.liveAudioId || 1;
+        isAudioMuted = Boolean(data.liveState.isAudioMuted);
+      }
+
+      syncGraphicsOverlays();
+      applyAspectRatioAndFit();
+      updateLiveVisualState();
+      updateLiveAudioState();
+      syncExternalHdmiWindow(true);
+    }
+
+    document.getElementById('open-save-modal-btn').addEventListener('click', openSaveShowModal);
+    document.getElementById('close-save-modal-btn').addEventListener('click', closeSaveShowModal);
+    document.getElementById('cancel-save-modal-btn').addEventListener('click', closeSaveShowModal);
+    saveShowModal.addEventListener('click', (e) => {
+      if (e.target === saveShowModal) closeSaveShowModal();
+    });
+    document.getElementById('confirm-save-json-btn').addEventListener('click', () => {
+      const nameVal = saveShowFilenameInput.value;
+      closeSaveShowModal();
+      exportShowToJson(nameVal);
+    });
+    saveShowFilenameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nameVal = saveShowFilenameInput.value;
+        closeSaveShowModal();
+        exportShowToJson(nameVal);
+      }
+    });
+
+    document.getElementById('load-show-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          importShowFromJson(parsed);
+          saveShowFilenameInput.value = file.name.replace(/\.json$/i, '');
+        } catch (err) {
+          alert('Could not read JSON file. Please select a valid StageCast Pro .json file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
 
     // Sidebar Delete Confirmation Modal & Removal Logic
     const confirmDeleteModal = document.getElementById('confirm-delete-modal');
@@ -2855,6 +3212,7 @@
         const select = document.createElement('select');
         select.id = 'deck-select-' + deck.id;
         select.addEventListener('change', (e) => {
+          deck.pendingLocalName = null;
           assignVisualToDeck(deck.id, parseInt(e.target.value, 10));
         });
 
@@ -2887,6 +3245,7 @@
         ejectBtn.title = 'Clear / Unload Screen ' + deck.id;
         ejectBtn.innerHTML = '&times;';
         ejectBtn.addEventListener('click', () => {
+          deck.pendingLocalName = null;
           assignVisualToDeck(deck.id, -1);
         });
 
@@ -2956,6 +3315,7 @@
         loopLabel.className = 'chk-label';
         const loopChk = document.createElement('input');
         loopChk.type = 'checkbox';
+        loopChk.id = 'deck-loop-' + deck.id;
         loopChk.checked = deck.loop;
         loopChk.addEventListener('change', (e) => {
           deck.loop = e.target.checked;
@@ -3033,6 +3393,7 @@
         const select = document.createElement('select');
         select.id = 'audio-select-' + aDeck.id;
         select.addEventListener('change', (e) => {
+          aDeck.pendingLocalName = null;
           assignAudioToDeck(aDeck.id, parseInt(e.target.value, 10));
         });
 
@@ -3065,6 +3426,7 @@
         ejectBtn.title = 'Clear / Unload CH ' + aDeck.id;
         ejectBtn.innerHTML = '&times;';
         ejectBtn.addEventListener('click', () => {
+          aDeck.pendingLocalName = null;
           assignAudioToDeck(aDeck.id, -1);
         });
 
@@ -3131,6 +3493,7 @@
         loopLabel.className = 'chk-label';
         const loopChk = document.createElement('input');
         loopChk.type = 'checkbox';
+        loopChk.id = 'audio-loop-' + aDeck.id;
         loopChk.checked = aDeck.loop;
         loopChk.addEventListener('change', (e) => {
           aDeck.loop = e.target.checked;
@@ -3142,6 +3505,7 @@
         const fader = document.createElement('input');
         fader.type = 'range';
         fader.className = 'fader-range';
+        fader.id = 'audio-fader-' + aDeck.id;
         fader.min = '0';
         fader.max = '1';
         fader.step = '0.02';
@@ -3797,7 +4161,6 @@
         delBtn.textContent = 'Delete';
         delBtn.addEventListener('click', () => {
           ltPresets.splice(idx, 1);
-          savePresetsToStorage();
           renderGraphicsPresets();
         });
 
@@ -3840,7 +4203,6 @@
         delBtn.textContent = 'Delete';
         delBtn.addEventListener('click', () => {
           tickerPresets.splice(idx, 1);
-          savePresetsToStorage();
           renderGraphicsPresets();
         });
 
@@ -3857,7 +4219,6 @@
       const role = document.getElementById('lt-role-input').value.trim();
       if (!name && !role) return;
       ltPresets.push({ name: name || role, role: name ? role : '' });
-      savePresetsToStorage();
       renderGraphicsPresets();
     });
 
@@ -3865,7 +4226,6 @@
       const text = document.getElementById('ticker-text-input').value.trim();
       if (!text) return;
       tickerPresets.push(text);
-      savePresetsToStorage();
       renderGraphicsPresets();
     });
 
@@ -3895,12 +4255,16 @@
       const tbody = document.getElementById('cue-table-body');
       tbody.innerHTML = '';
       showCues.forEach((cue, idx) => {
-        const media = mediaRegistry.find(m => m.id === cue.mediaId);
+        const media = cue.mediaId >= 0 ? mediaRegistry.find(m => m.id === cue.mediaId) : null;
+        const sourceDisplay = media
+          ? media.name
+          : (cue.pendingLocalName ? ('[Re-link file: ' + cue.pendingLocalName + ']') : 'Unassigned');
+
         const tr = document.createElement('tr');
         tr.innerHTML =
           '<td>' + (idx + 1) + '</td>' +
           '<td><strong>' + cue.title + '</strong></td>' +
-          '<td>' + (media ? media.name : 'Unknown') + '</td>' +
+          '<td>' + sourceDisplay + '</td>' +
           '<td><span class="key-cap">' + cue.target + '</span></td>' +
           '<td></td>';
 
@@ -3908,6 +4272,7 @@
         fireBtn.className = 'hdr-btn hdr-btn-red';
         fireBtn.textContent = 'FIRE LIVE';
         fireBtn.addEventListener('click', () => {
+          if (cue.mediaId < 0) return;
           if (cue.target.startsWith('V')) {
             const scrId = parseInt(cue.target.slice(1), 10);
             assignVisualToDeck(scrId, cue.mediaId);
@@ -3933,7 +4298,7 @@
 
       const media = mediaRegistry.find(m => m.id === mediaId);
       const title = titleInput.value.trim() || (media ? media.name : 'Program Cue');
-      showCues.push({ title, mediaId, target });
+      showCues.push({ title, mediaId, pendingLocalName: null, target });
       titleInput.value = '';
       renderCueTable();
     });
@@ -4132,16 +4497,25 @@
         const item = mediaRegistry.find(m => m.id === id);
         if (!item) return;
 
+        const alreadyOnDeck = decks.some(d => d.mediaId === id) || audioDecks.some(a => a.mediaId === id);
+        if (alreadyOnDeck) return;
+
         if (item.category === 'audio') {
-          if (audSlot < 3 && audioDecks[audSlot].mediaId === -1) {
+          while (audSlot < 3 && (audioDecks[audSlot].mediaId !== -1 || audioDecks[audSlot].pendingLocalName)) {
+            audSlot++;
+          }
+          if (audSlot < 3) {
             audioDecks[audSlot].mediaId = id;
+            audSlot++;
           }
-          audSlot++;
         } else {
-          if (visSlot < 3 && decks[visSlot].mediaId === -1) {
-            decks[visSlot].mediaId = id;
+          while (visSlot < 3 && (decks[visSlot].mediaId !== -1 || decks[visSlot].pendingLocalName)) {
+            visSlot++;
           }
-          visSlot++;
+          if (visSlot < 3) {
+            decks[visSlot].mediaId = id;
+            visSlot++;
+          }
         }
       });
 
@@ -4252,6 +4626,10 @@
       const key = e.key.toUpperCase();
 
       if (key === 'ESCAPE') {
+        if (saveShowModal.classList.contains('active')) {
+          closeSaveShowModal();
+          return;
+        }
         if (confirmDeleteModal.classList.contains('active')) {
           closeDeleteModal();
           return;
