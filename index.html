@@ -64,14 +64,14 @@
 
     /* Top Header & Navigation Tabs */
     .top-navbar {
-      min-height: 44px;
+      min-height: 46px;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 4px 12px;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
       position: relative;
       z-index: 9995;
@@ -174,7 +174,7 @@
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -185,7 +185,7 @@
       color: #38bdf8;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
-      padding: 4px 7px;
+      padding: 5px 9px;
       border-radius: 4px;
     }
 
@@ -193,13 +193,17 @@
       background: var(--bg-card);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      padding: 5px 8px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 600;
       border-radius: 4px;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .hdr-btn:hover {
@@ -228,6 +232,29 @@
       background: var(--tally-red);
       border-color: #f87171;
       color: #ffffff;
+    }
+
+    /* Prominent Display Button */
+    .display-launch-btn {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 6px 14px;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .display-launch-btn:hover {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    }
+
+    .display-launch-btn.is-active {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #6ee7b7;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
     }
 
     /* Master Console Lock Button (Always clickable even when locked) */
@@ -1351,6 +1378,44 @@
       flex-wrap: wrap;
     }
 
+    .action-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .action-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-tile h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .action-tile p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .action-tile .tile-btn {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
     .form-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1684,7 +1749,7 @@
   <div id="console-lock-shield" title="Console Locked - Double-click Unlock button at top right"></div>
 
   <div class="app-shell">
-    <!-- Top Header & Navigation Tabs -->
+    <!-- Top Header & Navigation Tabs (Clean & Uncluttered) -->
     <header class="top-navbar">
       <div class="nav-left">
         <button class="sidebar-toggle-btn" id="toggle-sidebar-btn" title="Toggle Folder Sidebar">&#9776;</button>
@@ -1695,6 +1760,7 @@
 
         <nav class="nav-tabs">
           <button class="tab-btn active" data-tab="tab-console">Live Console</button>
+          <button class="tab-btn" data-tab="tab-mediaproject">Media &amp; Project</button>
           <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
           <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
           <button class="tab-btn" data-tab="tab-routing">Audio Routing</button>
@@ -1705,16 +1771,7 @@
       <div class="nav-right">
         <div class="studio-clock" id="studio-clock">00:00:00</div>
         <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Single-Click to Lock Keys &amp; Mouse | Double-Click to Unlock">Console: UNLOCKED</button>
-        <button class="hdr-btn hdr-btn-green" id="open-save-modal-btn" title="Download Show Project as JSON">Save Show</button>
-        <label class="hdr-btn" for="load-show-input" title="Load Show Project JSON">Load Show</label>
-        <input type="file" id="load-show-input" accept=".json,application/json" style="display:none;">
-        <button class="hdr-btn" id="open-reset-modal-btn" style="border-color:rgba(239,68,68,0.45); color:#fca5a5;" title="Clear Browser Local Save &amp; Reset">Clear Local</button>
-        <button class="hdr-btn hdr-btn-amber" id="open-link-modal-btn">+ Link</button>
-        <label class="hdr-btn" for="folder-loader">+ Folder</label>
-        <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
-        <label class="hdr-btn hdr-btn-blue" for="media-loader">+ Files</label>
-        <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
-        <button class="hdr-btn" id="open-hdmi-btn">HDMI Win</button>
+        <button class="hdr-btn display-launch-btn" id="open-hdmi-btn" title="Open Clean External Stage Display Window">&#128421; Display</button>
         <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
       </div>
     </header>
@@ -1854,7 +1911,7 @@
                   <span class="pgm-live-dot"></span>
                   <span id="live-status-text">PROGRAM OUT - SCREEN 1</span>
                 </div>
-                <span id="hdmi-win-status" style="color:#64748b;">HDMI: Closed</span>
+                <span id="hdmi-win-status" style="color:#64748b;">Display: Closed</span>
               </div>
               <div class="program-stage-wrap">
                 <div class="program-monitor-frame" id="program-screen">
@@ -1906,7 +1963,85 @@
           </section>
         </div>
 
-        <!-- TAB 2: SHOW CUE LIST -->
+        <!-- TAB 2: MEDIA & PROJECT MANAGEMENT -->
+        <div class="tab-view" id="tab-mediaproject">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Import Media Files, Folders &amp; Live Links</span>
+                <span id="mp-media-stats" style="color:#38bdf8;">0 Media Items Loaded</span>
+              </div>
+              <p style="font-size:11px; color:#94a3b8;">
+                Load local videos, images, music tracks, entire folders, or paste YouTube / web video URLs into your Media Bin.
+              </p>
+              <div class="action-tiles-grid">
+                <div class="action-tile">
+                  <div>
+                    <h4>+ Add Media Files</h4>
+                    <p>Select one or multiple video, image, or audio files from your device.</p>
+                  </div>
+                  <label class="hdr-btn hdr-btn-blue tile-btn" for="media-loader">+ Files</label>
+                  <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
+                </div>
+
+                <div class="action-tile">
+                  <div>
+                    <h4>+ Import Entire Folder</h4>
+                    <p>Import a complete folder along with its subfolder structure into the Folder Tree.</p>
+                  </div>
+                  <label class="hdr-btn tile-btn" for="folder-loader">+ Folder</label>
+                  <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
+                </div>
+
+                <div class="action-tile">
+                  <div>
+                    <h4>+ Stream YouTube / Web Link</h4>
+                    <p>Paste any YouTube or direct video URL to stream directly onto a live screen.</p>
+                  </div>
+                  <button class="hdr-btn hdr-btn-amber tile-btn" id="open-link-modal-btn">+ Link</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Show Project Backup (.JSON) &amp; Browser Local Save</span>
+                <span style="color:#10b981;">Auto-Save Active</span>
+              </div>
+              <p style="font-size:11px; color:#94a3b8;">
+                Download your entire show setup as a custom-named <strong>.JSON</strong> project file, restore a saved show file, or safely clear browser local storage.
+              </p>
+              <div class="action-tiles-grid">
+                <div class="action-tile">
+                  <div>
+                    <h4>Save Show Project (.JSON)</h4>
+                    <p>Save folders, web links, cue list, graphics presets, and screen settings with a custom file name.</p>
+                  </div>
+                  <button class="hdr-btn hdr-btn-green tile-btn" id="open-save-modal-btn">Save Show</button>
+                </div>
+
+                <div class="action-tile">
+                  <div>
+                    <h4>Load Show Project (.JSON)</h4>
+                    <p>Restore a previously saved StageCast Pro .JSON file and rebuild your exact show layout.</p>
+                  </div>
+                  <label class="hdr-btn tile-btn" for="load-show-input">Load Show</label>
+                  <input type="file" id="load-show-input" accept=".json,application/json" style="display:none;">
+                </div>
+
+                <div class="action-tile">
+                  <div>
+                    <h4>Clear Local Browser Save</h4>
+                    <p>Safely erase auto-saved show data from this browser and reset StageCast Pro to a clean slate.</p>
+                  </div>
+                  <button class="hdr-btn tile-btn" id="open-reset-modal-btn" style="border-color:rgba(239,68,68,0.55); color:#fca5a5;">Clear Local</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SHOW CUE LIST -->
         <div class="tab-view" id="tab-showlist">
           <div class="page-container">
             <div class="studio-card">
@@ -1963,7 +2098,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: GRAPHICS & OVERLAYS (BLANK BY DEFAULT) -->
+        <!-- TAB 4: GRAPHICS & OVERLAYS (BLANK BY DEFAULT) -->
         <div class="tab-view" id="tab-graphics">
           <div class="page-container">
             <div class="studio-card">
@@ -2010,7 +2145,7 @@
           </div>
         </div>
 
-        <!-- TAB 4: MULTI-BUS AUDIO ROUTING -->
+        <!-- TAB 5: MULTI-BUS AUDIO ROUTING -->
         <div class="tab-view" id="tab-routing">
           <div class="page-container">
             <div class="studio-card">
@@ -2051,7 +2186,7 @@
           </div>
         </div>
 
-        <!-- TAB 5: SCREEN SIZE & ASPECT RATIO (DEFAULT 16:9) -->
+        <!-- TAB 6: SCREEN SIZE & ASPECT RATIO (DEFAULT 16:9) -->
         <div class="tab-view" id="tab-display">
           <div class="page-container">
             <div class="studio-card">
@@ -2060,7 +2195,7 @@
                 <span id="current-ratio-status" style="color:#10b981;">Active: 16:9 Widescreen</span>
               </div>
               <p style="font-size:11px; color:#94a3b8;">
-                Choose the display aspect ratio for your Multiviewer Monitors, Program Output, and External HDMI Window.
+                Choose the display aspect ratio for your Multiviewer Monitors, Program Output, and External Display Window.
               </p>
 
               <div class="ratio-grid" id="ratio-grid">
@@ -3049,6 +3184,11 @@
       const treeEl = document.getElementById('folder-tree');
       const binListEl = document.getElementById('media-bin-list');
       const folderLabelEl = document.getElementById('current-folder-label');
+      const mpStatsEl = document.getElementById('mp-media-stats');
+
+      if (mpStatsEl) {
+        mpStatsEl.textContent = mediaRegistry.length + ' Media Items Loaded';
+      }
 
       treeEl.innerHTML = '';
 
@@ -3242,6 +3382,7 @@
     const liveStatusText = document.getElementById('live-status-text');
     const liveAudioStatus = document.getElementById('live-audio-status');
     const hdmiWinStatus = document.getElementById('hdmi-win-status');
+    const openHdmiBtn = document.getElementById('open-hdmi-btn');
     const freezeLiveBtn = document.getElementById('freeze-live-btn');
     const blackoutBtn = document.getElementById('blackout-btn');
     const muteAudioBtn = document.getElementById('mute-audio-btn');
@@ -4046,7 +4187,7 @@
         if (isBlackout) {
           prev.tallyText.textContent = 'BLACKOUT';
         } else if (isThisLive) {
-          prev.tallyText.textContent = 'ON AIR - HDMI';
+          prev.tallyText.textContent = 'ON AIR - DISPLAY';
         } else {
           prev.tallyText.textContent = 'STANDBY';
         }
@@ -4468,16 +4609,16 @@
       triggerAutoSave();
     });
 
-    // External HDMI Window
+    // External Display Window
     function openExternalHdmiWindow() {
       if (hdmiWindow && !hdmiWindow.closed) {
         hdmiWindow.focus();
         return;
       }
 
-      hdmiWindow = window.open('', 'StageCast_HDMI_Output', 'width=1280,height=720');
+      hdmiWindow = window.open('', 'StageCast_Display_Output', 'width=1280,height=720');
       if (!hdmiWindow) {
-        alert('Please allow pop-ups in your browser to open the HDMI Output window.');
+        alert('Please allow pop-ups in your browser to open the Display Output window.');
         return;
       }
 
@@ -4486,7 +4627,7 @@
       doc.write(`<!DOCTYPE html>
 <html>
 <head>
-<title>StageCast Pro - Clean HDMI Output</title>
+<title>StageCast Pro - Live Display Output</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html {
@@ -4554,12 +4695,16 @@
 </html>`);
       doc.close();
 
-      hdmiWinStatus.textContent = 'HDMI: Open (Dbl-Click Fullscreen)';
+      hdmiWinStatus.textContent = 'Display: Open (Dbl-Click Fullscreen)';
       hdmiWinStatus.style.color = '#10b981';
+      openHdmiBtn.classList.add('is-active');
+      openHdmiBtn.innerHTML = '&#128421; Display (ON)';
 
       hdmiWindow.addEventListener('beforeunload', () => {
-        hdmiWinStatus.textContent = 'HDMI: Closed';
+        hdmiWinStatus.textContent = 'Display: Closed';
         hdmiWinStatus.style.color = '#64748b';
+        openHdmiBtn.classList.remove('is-active');
+        openHdmiBtn.innerHTML = '&#128421; Display';
         hdmiWindow = null;
         updateLiveVisualState();
       });
@@ -4759,7 +4904,7 @@
       updateLiveAudioState();
     });
 
-    document.getElementById('open-hdmi-btn').addEventListener('click', openExternalHdmiWindow);
+    openHdmiBtn.addEventListener('click', openExternalHdmiWindow);
 
     document.getElementById('fullscreen-here-btn').addEventListener('click', () => {
       fullStageOverlay.classList.add('active');
