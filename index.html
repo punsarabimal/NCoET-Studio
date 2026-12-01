@@ -1187,9 +1187,6 @@
       opacity: 1;
     }
 
-    /* ============================================================
-       RESPONSIVE BREAKPOINTS (TABLET, SMALL LAPTOP, MOBILE PHONE)
-       ============================================================ */
     @media (max-width: 1024px) {
       body, html {
         overflow-y: auto;
@@ -1688,8 +1685,12 @@
     let isLowerThirdOn = false;
     let isTickerOn = false;
 
+    // Web Audio Multi-Bus Router with Direct Master Clock Sync
     let audioCtx = null;
+    let masterBusGain = null;
+    let directDefaultGain = null;
     let mixDestination = null;
+
     const busOutputs = [
       { id: 1, enabled: true, sinkId: 'default', player: new Audio() },
       { id: 2, enabled: false, sinkId: 'default', player: new Audio() },
@@ -1700,13 +1701,28 @@
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
+
+        masterBusGain = audioCtx.createGain();
+        masterBusGain.gain.value = 1.0;
+
+        directDefaultGain = audioCtx.createGain();
+        directDefaultGain.gain.value = 1.0;
+
         mixDestination = audioCtx.createMediaStreamDestination();
+
+        // Connect master mix to both direct destination (keeps Chromium audio clock active for all channels) and stream buses
+        masterBusGain.connect(directDefaultGain);
+        directDefaultGain.connect(audioCtx.destination);
+        masterBusGain.connect(mixDestination);
 
         busOutputs.forEach(bus => {
           bus.player.srcObject = mixDestination.stream;
           bus.player.autoplay = true;
-          bus.player.muted = !bus.enabled || isAudioMuted;
-          bus.player.play().catch(() => {});
+          bus.player.muted = true;
+          if (bus.id > 1 && bus.enabled) {
+            bus.player.muted = isAudioMuted;
+            bus.player.play().catch(() => {});
+          }
           applySinkToElement(bus.player, bus.sinkId);
         });
       }
@@ -1719,12 +1735,13 @@
       ensureAudioRouter();
       mediaEl.muted = false;
       mediaEl.volume = 1.0;
+
       if (!mediaEl._routedNode) {
         const source = audioCtx.createMediaElementSource(mediaEl);
         const gainNode = audioCtx.createGain();
         gainNode.gain.value = gainValue;
         source.connect(gainNode);
-        gainNode.connect(mixDestination);
+        gainNode.connect(masterBusGain);
         mediaEl._routedNode = source;
         mediaEl._gainNode = gainNode;
       } else {
@@ -1743,6 +1760,8 @@
 
     function updateBusStates() {
       let activeCount = 0;
+      let anyDefaultEnabled = false;
+
       busOutputs.forEach(bus => {
         const chk = document.getElementById('sink-enable-' + bus.id);
         const sel = document.getElementById('sink-select-' + bus.id);
@@ -1754,11 +1773,21 @@
         if (slot) slot.classList.toggle('active', bus.enabled);
         if (bus.enabled) activeCount++;
 
-        bus.player.muted = !bus.enabled || isAudioMuted;
-        if (bus.enabled && audioCtx) {
-          bus.player.play().catch(() => {});
+        const isDefaultDevice = !bus.sinkId || bus.sinkId === 'default';
+        if (bus.enabled && isDefaultDevice) {
+          anyDefaultEnabled = true;
+          bus.player.muted = true;
+        } else {
+          bus.player.muted = !bus.enabled || isAudioMuted;
+          if (bus.enabled && audioCtx) {
+            bus.player.play().catch(() => {});
+          }
         }
       });
+
+      if (directDefaultGain) {
+        directDefaultGain.gain.value = (anyDefaultEnabled && !isAudioMuted) ? 1.0 : 0.0;
+      }
 
       const badge = document.getElementById('active-bus-badge');
       if (badge) badge.textContent = activeCount + ' Bus Active';
@@ -2198,7 +2227,8 @@
         resetBtn.className = 'ctrl-btn';
         resetBtn.textContent = '0:00';
         resetBtn.addEventListener('click', () => {
-          connectElementToRouter(audioEl, aDeck.id === liveAudioId && !isAudioMuted ? aDeck.volume : 0);
+          const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+          connectElementToRouter(audioEl, isLive ? aDeck.volume : 0);
           audioEl.currentTime = 0;
           audioEl.play().catch(() => {});
           updateLiveAudioState();
