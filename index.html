@@ -1541,6 +1541,199 @@
       color: #022c22;
     }
 
+    .ctrl-btn.fading-active {
+      background: #b45309;
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    /* Live Broadcast VU Meter Strip */
+    .vu-meter-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 3px 7px;
+      flex-shrink: 0;
+    }
+
+    .vu-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #master-vu-canvas {
+      flex: 1;
+      height: 10px;
+      width: 100%;
+      border-radius: 2px;
+      background: #05070b;
+      display: block;
+    }
+
+    .vu-db-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 44px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Instant SFX Soundboard Strip */
+    .sfx-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .sfx-title {
+      font-size: 9px;
+      font-weight: 800;
+      color: #f59e0b;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sfx-pads-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .sfx-pad {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      overflow: hidden;
+      min-width: 0;
+      transition: all 0.1s ease;
+    }
+
+    .sfx-pad:hover {
+      border-color: #f59e0b;
+      background: var(--bg-elevated);
+    }
+
+    .sfx-pad.is-playing {
+      background: #b45309;
+      border-color: #fcd34d;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
+
+    .sfx-pad.has-custom {
+      border-color: #38bdf8;
+    }
+
+    .sfx-pad-play {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .sfx-pad-load {
+      background: rgba(0, 0, 0, 0.28);
+      border: none;
+      border-left: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 4px 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sfx-pad-load:hover {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    /* Drag & Drop Highlights & Global Overlay */
+    .drag-over-video {
+      outline: 2px dashed #38bdf8 !important;
+      outline-offset: -2px;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .drag-over-audio {
+      outline: 2px dashed #10b981 !important;
+      outline-offset: -2px;
+      box-shadow: inset 0 0 18px rgba(16, 185, 129, 0.35);
+    }
+
+    .drag-over-sfx {
+      outline: 2px dashed #f59e0b !important;
+      outline-offset: -2px;
+      box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    #global-drop-banner {
+      position: fixed;
+      inset: 10px;
+      z-index: 9980;
+      border: 3px dashed #38bdf8;
+      border-radius: 10px;
+      background: rgba(7, 9, 13, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #global-drop-banner.active {
+      display: flex;
+    }
+
+    .drop-banner-box {
+      background: var(--bg-panel);
+      border: 1px solid #38bdf8;
+      border-radius: 8px;
+      padding: 16px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+
+    .drop-banner-box strong {
+      display: block;
+      font-size: 15px;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .drop-banner-box span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
     .quick-overlay-strip {
       display: flex;
       align-items: center;
@@ -1904,6 +2097,10 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
+      .sfx-pads-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
       .cue-add-row {
         flex-direction: column;
         align-items: stretch;
@@ -1938,6 +2135,14 @@
 
   <!-- Non-blocking Toast Container -->
   <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Global Drag & Drop Import Indicator -->
+  <div id="global-drop-banner">
+    <div class="drop-banner-box">
+      <strong>Drop Videos, Images, or Audio Files</strong>
+      <span>Drop anywhere to import into Media Bin — or drop directly onto SCR 1-3, CH 1-3, or an SFX Pad</span>
+    </div>
+  </div>
 
   <div class="app-shell">
     <!-- Top Header & Navigation Tabs -->
@@ -2178,12 +2383,27 @@
                 <span id="live-audio-status" style="color:#10b981;">Audio Mixer - CH 1 On Air</span>
                 <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
                   <button class="ctrl-btn active-toggle" id="audio-mix-mode-btn" title="MULTI allows playing multiple audio channels together; SOLO plays one channel at a time">Mix: MULTI</button>
+                  <button class="ctrl-btn" id="master-fade-btn" title="Smoothly Fade Out / Fade In Master Audio">Fade All</button>
                   <span id="active-bus-badge" style="color:#38bdf8;">1 Bus Active</span>
                   <button class="ctrl-btn" id="mute-audio-btn">Mute All [Space]</button>
                 </div>
               </div>
 
+              <!-- Live Master Broadcast VU Meter -->
+              <div class="vu-meter-row" title="Live Master Output Audio Level (Video + Music + SFX)">
+                <span class="vu-label">MASTER VU</span>
+                <canvas id="master-vu-canvas" width="260" height="10"></canvas>
+                <span class="vu-db-readout" id="vu-db-readout">-&infin; dB</span>
+              </div>
+
               <div class="audio-channels" id="audio-channels"></div>
+
+              <!-- Instant Soundboard (SFX Pads) -->
+              <div class="sfx-strip">
+                <span class="sfx-title">SFX:</span>
+                <div class="sfx-pads-grid" id="sfx-pads-grid"></div>
+                <button class="eject-btn" id="stop-all-sfx-btn" title="Stop all playing SFX">STOP</button>
+              </div>
 
               <div class="quick-overlay-strip">
                 <span style="font-weight:700; color:#94a3b8;">LIVE GRAPHICS:</span>
@@ -2525,6 +2745,8 @@
     // IndexedDB Local Media Cache (keeps local files alive across page refresh on the same PC)
     let mediaDbPromise = null;
 
+    const IDB_SFX_STORE = 'sfxFiles';
+
     function openMediaDb() {
       if (mediaDbPromise) return mediaDbPromise;
       mediaDbPromise = new Promise((resolve) => {
@@ -2533,11 +2755,14 @@
           return;
         }
         try {
-          const req = indexedDB.open(IDB_NAME, 1);
+          const req = indexedDB.open(IDB_NAME, 2);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
             if (!db.objectStoreNames.contains(IDB_STORE)) {
               db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+            }
+            if (!db.objectStoreNames.contains(IDB_SFX_STORE)) {
+              db.createObjectStore(IDB_SFX_STORE, { keyPath: 'padId' });
             }
           };
           req.onsuccess = (e) => resolve(e.target.result);
@@ -2567,6 +2792,39 @@
       }
     }
 
+    async function saveSfxFileToIdb(padId, label, file) {
+      try {
+        const db = await openMediaDb();
+        if (!db || !file) return;
+        const tx = db.transaction(IDB_SFX_STORE, 'readwrite');
+        tx.objectStore(IDB_SFX_STORE).put({ padId, label, file });
+      } catch (e) {}
+    }
+
+    async function removeSfxFileFromIdb(padId) {
+      try {
+        const db = await openMediaDb();
+        if (!db) return;
+        const tx = db.transaction(IDB_SFX_STORE, 'readwrite');
+        tx.objectStore(IDB_SFX_STORE).delete(padId);
+      } catch (e) {}
+    }
+
+    async function loadAllSfxFilesFromIdb() {
+      try {
+        const db = await openMediaDb();
+        if (!db || !db.objectStoreNames.contains(IDB_SFX_STORE)) return [];
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_SFX_STORE, 'readonly');
+          const req = tx.objectStore(IDB_SFX_STORE).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
     async function removeLocalFileFromIdb(name, size) {
       try {
         const db = await openMediaDb();
@@ -2580,8 +2838,11 @@
       try {
         const db = await openMediaDb();
         if (!db) return;
-        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const stores = [IDB_STORE];
+        if (db.objectStoreNames.contains(IDB_SFX_STORE)) stores.push(IDB_SFX_STORE);
+        const tx = db.transaction(stores, 'readwrite');
         tx.objectStore(IDB_STORE).clear();
+        if (stores.includes(IDB_SFX_STORE)) tx.objectStore(IDB_SFX_STORE).clear();
       } catch (e) {}
     }
 
@@ -2812,8 +3073,14 @@
 
     let audioCtx = null;
     let masterBusGain = null;
+    let masterAnalyser = null;
+    let masterVuData = null;
+    let vuPeakHold = 0;
+    let vuPeakHoldFrames = 0;
     let directDefaultGain = null;
     let mixDestination = null;
+    let isMasterFading = false;
+    let masterFadeTimer = null;
 
     const busOutputs = [
       { id: 1, enabled: true, sinkId: 'default', player: new Audio() },
@@ -2830,11 +3097,17 @@
         masterBusGain = audioCtx.createGain();
         masterBusGain.gain.value = isAudioMuted ? 0.0 : 1.0;
 
+        masterAnalyser = audioCtx.createAnalyser();
+        masterAnalyser.fftSize = 256;
+        masterAnalyser.smoothingTimeConstant = 0.78;
+        masterVuData = new Uint8Array(masterAnalyser.fftSize);
+
         directDefaultGain = audioCtx.createGain();
         directDefaultGain.gain.value = 1.0;
 
         mixDestination = audioCtx.createMediaStreamDestination();
 
+        masterBusGain.connect(masterAnalyser);
         masterBusGain.connect(directDefaultGain);
         directDefaultGain.connect(audioCtx.destination);
         masterBusGain.connect(mixDestination);
@@ -2859,6 +3132,7 @@
       if (!gainNode) return;
       if (audioCtx && audioCtx.currentTime !== undefined) {
         try {
+          gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
           gainNode.gain.setTargetAtTime(targetVal, audioCtx.currentTime, 0.015);
           return;
         } catch (e) {}
@@ -2925,7 +3199,7 @@
         }
       });
 
-      if (masterBusGain) {
+      if (masterBusGain && !isMasterFading) {
         setGainSmooth(masterBusGain, isAudioMuted ? 0.0 : 1.0);
       }
       if (directDefaultGain) {
@@ -3424,6 +3698,7 @@
       try {
         localStorage.removeItem(AUTO_SAVE_STORAGE_KEY);
       } catch (e) {}
+      resetAllSfxPadsToDefault();
       showToast('Local save and media cache cleared.', 'warn');
     }
 
@@ -4120,6 +4395,10 @@
         const strip = document.createElement('div');
         strip.className = 'v-strip' + (deck.id === liveDeckId ? ' is-live' : '');
 
+        // Direct Drag-and-Drop onto Screen Monitor or Video Strip
+        bindDropTarget(mvBox, 'drag-over-video', (files) => handleDropOnVideoDeck(deck.id, files));
+        bindDropTarget(strip, 'drag-over-video', (files) => handleDropOnVideoDeck(deck.id, files));
+
         const stripHead = document.createElement('div');
         stripHead.className = 'strip-head';
         stripHead.innerHTML = '<span>SCREEN ' + deck.id + '</span><span class="key-cap">KEY ' + deck.keySend + '</span>';
@@ -4404,12 +4683,20 @@
         playPauseBtn.textContent = 'Play [' + aDeck.keyToggle + ']';
         playPauseBtn.addEventListener('click', () => togglePlayPauseAudio(aDeck.id));
 
+        const fadeBtn = document.createElement('button');
+        fadeBtn.type = 'button';
+        fadeBtn.className = 'ctrl-btn';
+        fadeBtn.title = 'Smooth Fade In / Fade Out (1.6s)';
+        fadeBtn.textContent = 'Fade';
+        fadeBtn.addEventListener('click', () => fadeAudioChannel(aDeck.id));
+
         const resetBtn = document.createElement('button');
         resetBtn.type = 'button';
         resetBtn.className = 'ctrl-btn';
         resetBtn.textContent = '0:00';
         resetBtn.addEventListener('click', () => {
           if (!audioEl.src) return;
+          cancelChannelFade(aDeck.id);
           const isLive = !isAudioMuted && aDeck.onAir;
           connectElementToRouter(audioEl, isLive ? aDeck.volume : 0);
           audioEl.currentTime = 0;
@@ -4465,11 +4752,13 @@
         fader.step = '0.02';
         fader.value = String(aDeck.volume);
         fader.addEventListener('input', (e) => {
+          cancelChannelFade(aDeck.id);
           aDeck.volume = parseFloat(e.target.value);
           updateLiveAudioState();
         });
 
         lineBot.appendChild(playPauseBtn);
+        lineBot.appendChild(fadeBtn);
         lineBot.appendChild(resetBtn);
         lineBot.appendChild(seekSlider);
         lineBot.appendChild(timeLabel);
@@ -4480,11 +4769,15 @@
         strip.appendChild(lineBot);
         audioChannels.appendChild(strip);
 
+        // Direct Drag-and-Drop onto Audio Channel
+        bindDropTarget(strip, 'drag-over-audio', (files) => handleDropOnAudioDeck(aDeck.id, files));
+
         domRefs.audio[aDeck.id] = {
           strip,
           audioEl,
           onAirBtn,
           playPauseBtn,
+          fadeBtn,
           seekSlider,
           timeLabel
         };
@@ -4620,6 +4913,7 @@
       const ref = domRefs.audio[audioId];
       if (!aDeck || !ref) return;
 
+      cancelChannelFade(audioId);
       aDeck.mediaId = mediaId;
       ref.audioEl.pause();
       ref.audioEl.removeAttribute('src');
@@ -4728,6 +5022,10 @@
           ref.timeLabel.textContent = formatSeconds(aud.currentTime) + '/' + formatSeconds(aud.duration);
         }
       });
+
+      if (doPaintThisTick) {
+        drawMasterVuMeter();
+      }
 
       requestAnimationFrame(updateTimelinesLoop);
     }
@@ -4909,6 +5207,7 @@
       const ref = domRefs.audio[audioId];
       if (!aDeck || !ref || !ref.audioEl.src) return;
 
+      cancelChannelFade(audioId);
       const isLive = !isAudioMuted && aDeck.onAir;
       connectElementToRouter(ref.audioEl, isLive ? aDeck.volume : 0);
 
@@ -4925,6 +5224,8 @@
       const target = audioDecks.find(a => a.id === audioId);
       if (!target) return;
 
+      cancelMasterFade();
+      cancelChannelFade(audioId);
       isAudioMuted = false;
 
       if (audioMixMode === 'solo') {
@@ -5057,7 +5358,9 @@
         if (ref.audioEl._gainNode) {
           ref.audioEl.muted = false;
           ref.audioEl.volume = 1.0;
-          setGainSmooth(ref.audioEl._gainNode, isLive ? aDeck.volume : 0);
+          if (!aDeck.isFading) {
+            setGainSmooth(ref.audioEl._gainNode, isLive ? aDeck.volume : 0);
+          }
         } else {
           ref.audioEl.muted = !isLive;
           ref.audioEl.volume = aDeck.volume;
@@ -5936,9 +6239,680 @@
 
     muteAudioBtn.addEventListener('click', () => {
       ensureAudioRouter();
+      cancelMasterFade();
       isAudioMuted = !isAudioMuted;
       updateLiveAudioState();
     });
+
+    // =========================================================================
+    // FEATURE #2: LIVE MASTER VU METER + SMOOTH AUDIO FADE IN / FADE OUT
+    // =========================================================================
+    const masterVuCanvas = document.getElementById('master-vu-canvas');
+    const masterVuCtx = masterVuCanvas ? masterVuCanvas.getContext('2d') : null;
+    const vuDbReadout = document.getElementById('vu-db-readout');
+    const masterFadeBtn = document.getElementById('master-fade-btn');
+
+    function drawMasterVuMeter() {
+      if (!masterVuCtx || !masterVuCanvas) return;
+      const w = masterVuCanvas.width;
+      const h = masterVuCanvas.height;
+
+      masterVuCtx.fillStyle = '#05070b';
+      masterVuCtx.fillRect(0, 0, w, h);
+
+      let rms = 0;
+      if (masterAnalyser && masterVuData && !isAudioMuted && audioCtx && audioCtx.state === 'running') {
+        masterAnalyser.getByteTimeDomainData(masterVuData);
+        let sumSq = 0;
+        for (let i = 0; i < masterVuData.length; i++) {
+          const norm = (masterVuData[i] - 128) / 128;
+          sumSq += norm * norm;
+        }
+        rms = Math.sqrt(sumSq / masterVuData.length);
+      }
+
+      const level = Math.min(1, rms * 2.4);
+      if (level >= vuPeakHold) {
+        vuPeakHold = level;
+        vuPeakHoldFrames = 18;
+      } else if (vuPeakHoldFrames > 0) {
+        vuPeakHoldFrames--;
+      } else {
+        vuPeakHold = Math.max(0, vuPeakHold - 0.035);
+      }
+
+      const segCount = 32;
+      const segGap = 2;
+      const segW = (w - (segCount - 1) * segGap) / segCount;
+      const litCount = Math.round(level * segCount);
+      const peakSeg = Math.round(vuPeakHold * segCount) - 1;
+
+      for (let i = 0; i < segCount; i++) {
+        const x = i * (segW + segGap);
+        const ratio = i / segCount;
+        let colorOn = '#10b981';
+        let colorOff = '#0e1d1a';
+        if (ratio >= 0.84) {
+          colorOn = '#ef4444';
+          colorOff = '#221015';
+        } else if (ratio >= 0.64) {
+          colorOn = '#f59e0b';
+          colorOff = '#211a0e';
+        }
+        const isLit = i < litCount || (i === peakSeg && peakSeg >= 0);
+        masterVuCtx.fillStyle = isLit ? colorOn : colorOff;
+        masterVuCtx.fillRect(x, 1, segW, h - 2);
+      }
+
+      if (vuDbReadout) {
+        if (rms < 0.001) {
+          vuDbReadout.textContent = '-\u221E dB';
+          vuDbReadout.style.color = '#64748b';
+        } else {
+          const db = Math.max(-60, Math.min(0, Math.round(20 * Math.log10(rms * 1.4))));
+          vuDbReadout.textContent = db + ' dB';
+          vuDbReadout.style.color = db >= -3 ? '#ef4444' : (db >= -10 ? '#f59e0b' : '#10b981');
+        }
+      }
+    }
+
+    function cancelChannelFade(audioId) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck) return;
+      if (aDeck._fadeTimer) {
+        clearTimeout(aDeck._fadeTimer);
+        aDeck._fadeTimer = null;
+      }
+      aDeck.isFading = false;
+      if (ref && ref.fadeBtn) {
+        ref.fadeBtn.classList.remove('fading-active');
+        ref.fadeBtn.textContent = 'Fade';
+      }
+    }
+
+    function fadeAudioChannel(audioId) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck || !ref || !ref.audioEl.src) {
+        showToast('Load an audio track into CH ' + audioId + ' first.', 'warn');
+        return;
+      }
+
+      ensureAudioRouter();
+      cancelChannelFade(audioId);
+
+      const durSec = 1.6;
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      const isPlayingLive = !ref.audioEl.paused && aDeck.onAir && !isAudioMuted;
+
+      if (isPlayingLive) {
+        // Smooth Fade Out -> Pause
+        aDeck.isFading = true;
+        if (ref.fadeBtn) {
+          ref.fadeBtn.classList.add('fading-active');
+          ref.fadeBtn.textContent = 'Out...';
+        }
+        const gainNode = connectElementToRouter(ref.audioEl, aDeck.volume);
+        if (gainNode && audioCtx) {
+          gainNode.gain.cancelScheduledValues(now);
+          gainNode.gain.setValueAtTime(Math.max(0.0001, gainNode.gain.value), now);
+          gainNode.gain.linearRampToValueAtTime(0.0001, now + durSec);
+        }
+        aDeck._fadeTimer = setTimeout(() => {
+          ref.audioEl.pause();
+          aDeck.isFading = false;
+          aDeck._fadeTimer = null;
+          if (ref.fadeBtn) {
+            ref.fadeBtn.classList.remove('fading-active');
+            ref.fadeBtn.textContent = 'Fade';
+          }
+          updateLiveAudioState();
+        }, Math.round(durSec * 1000) + 40);
+      } else {
+        // Smooth Fade In -> Play On Air
+        isAudioMuted = false;
+        if (audioMixMode === 'solo') {
+          audioDecks.forEach(a => { a.onAir = (a.id === audioId); });
+        } else {
+          aDeck.onAir = true;
+        }
+        aDeck.isFading = true;
+        if (ref.fadeBtn) {
+          ref.fadeBtn.classList.add('fading-active');
+          ref.fadeBtn.textContent = 'In...';
+        }
+        const gainNode = connectElementToRouter(ref.audioEl, 0.0001);
+        if (gainNode && audioCtx) {
+          gainNode.gain.cancelScheduledValues(now);
+          gainNode.gain.setValueAtTime(0.0001, now);
+          gainNode.gain.linearRampToValueAtTime(Math.max(0.0001, aDeck.volume), now + durSec);
+        }
+        ref.audioEl.play().catch(() => {});
+        updateLiveAudioState();
+        aDeck._fadeTimer = setTimeout(() => {
+          aDeck.isFading = false;
+          aDeck._fadeTimer = null;
+          if (ref.fadeBtn) {
+            ref.fadeBtn.classList.remove('fading-active');
+            ref.fadeBtn.textContent = 'Fade';
+          }
+          updateLiveAudioState();
+        }, Math.round(durSec * 1000) + 40);
+      }
+    }
+
+    function cancelMasterFade() {
+      if (masterFadeTimer) {
+        clearTimeout(masterFadeTimer);
+        masterFadeTimer = null;
+      }
+      isMasterFading = false;
+      if (masterFadeBtn) {
+        masterFadeBtn.classList.remove('fading-active');
+        masterFadeBtn.textContent = 'Fade All';
+      }
+    }
+
+    function triggerMasterFade() {
+      ensureAudioRouter();
+      cancelMasterFade();
+
+      const durSec = 1.8;
+      const now = audioCtx ? audioCtx.currentTime : 0;
+
+      if (!isAudioMuted) {
+        // Master Fade Out -> Master Mute
+        isMasterFading = true;
+        masterFadeBtn.classList.add('fading-active');
+        masterFadeBtn.textContent = 'Fading Out...';
+        if (masterBusGain && audioCtx) {
+          masterBusGain.gain.cancelScheduledValues(now);
+          masterBusGain.gain.setValueAtTime(Math.max(0.0001, masterBusGain.gain.value), now);
+          masterBusGain.gain.linearRampToValueAtTime(0.0001, now + durSec);
+        }
+        masterFadeTimer = setTimeout(() => {
+          isMasterFading = false;
+          masterFadeTimer = null;
+          isAudioMuted = true;
+          masterFadeBtn.classList.remove('fading-active');
+          masterFadeBtn.textContent = 'Fade All';
+          updateLiveAudioState();
+        }, Math.round(durSec * 1000) + 40);
+      } else {
+        // Master Fade In from Mute -> Full 1.0
+        isAudioMuted = false;
+        isMasterFading = true;
+        masterFadeBtn.classList.add('fading-active');
+        masterFadeBtn.textContent = 'Fading In...';
+        if (masterBusGain && audioCtx) {
+          masterBusGain.gain.cancelScheduledValues(now);
+          masterBusGain.gain.setValueAtTime(0.0001, now);
+          masterBusGain.gain.linearRampToValueAtTime(1.0, now + durSec);
+        }
+        updateLiveAudioState();
+        masterFadeTimer = setTimeout(() => {
+          isMasterFading = false;
+          masterFadeTimer = null;
+          masterFadeBtn.classList.remove('fading-active');
+          masterFadeBtn.textContent = 'Fade All';
+          updateBusStates();
+        }, Math.round(durSec * 1000) + 40);
+      }
+    }
+
+    masterFadeBtn.addEventListener('click', triggerMasterFade);
+
+    // =========================================================================
+    // FEATURE #4A: DRAG-AND-DROP (GLOBAL + DIRECT ONTO DECKS & SFX PADS)
+    // =========================================================================
+    const globalDropBanner = document.getElementById('global-drop-banner');
+    let globalDragCounter = 0;
+
+    function isFileDragEvent(e) {
+      if (!e.dataTransfer || !e.dataTransfer.types) return false;
+      return Array.from(e.dataTransfer.types).includes('Files');
+    }
+
+    function bindDropTarget(el, activeClass, onFilesDropped) {
+      if (!el) return;
+      el.addEventListener('dragover', (e) => {
+        if (!isFileDragEvent(e) || isConsoleLocked) return;
+        e.preventDefault();
+        e.stopPropagation();
+        el.classList.add(activeClass);
+        globalDropBanner.classList.remove('active');
+      });
+      el.addEventListener('dragleave', (e) => {
+        if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+        el.classList.remove(activeClass);
+      });
+      el.addEventListener('drop', (e) => {
+        if (!isFileDragEvent(e) || isConsoleLocked) return;
+        e.preventDefault();
+        e.stopPropagation();
+        el.classList.remove(activeClass);
+        globalDragCounter = 0;
+        globalDropBanner.classList.remove('active');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          onFilesDropped(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function handleDropOnVideoDeck(deckId, fileList) {
+      const files = Array.from(fileList);
+      let loadedId = -1;
+      files.forEach(file => {
+        const cat = detectPlayableCategory(file.name, file.type);
+        if (cat === 'video' || cat === 'image') {
+          const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
+          if (id >= 0 && loadedId === -1) loadedId = id;
+        }
+      });
+      if (loadedId >= 0) {
+        renderSidebar();
+        refreshAllDropdowns();
+        assignVisualToDeck(deckId, loadedId);
+        showToast('Loaded file into Screen ' + deckId + '.', 'success');
+      } else {
+        showToast('Drop a video or image file onto Screen ' + deckId + '.', 'warn');
+      }
+    }
+
+    function handleDropOnAudioDeck(audioId, fileList) {
+      const files = Array.from(fileList);
+      let loadedId = -1;
+      files.forEach(file => {
+        const cat = detectPlayableCategory(file.name, file.type);
+        if (cat === 'audio') {
+          const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
+          if (id >= 0 && loadedId === -1) loadedId = id;
+        }
+      });
+      if (loadedId >= 0) {
+        renderSidebar();
+        refreshAllDropdowns();
+        assignAudioToDeck(audioId, loadedId);
+        showToast('Loaded audio into CH ' + audioId + '.', 'success');
+      } else {
+        showToast('Drop an audio file onto CH ' + audioId + '.', 'warn');
+      }
+    }
+
+    window.addEventListener('dragenter', (e) => {
+      if (!isFileDragEvent(e) || isConsoleLocked) return;
+      e.preventDefault();
+      globalDragCounter++;
+      globalDropBanner.classList.add('active');
+    });
+
+    window.addEventListener('dragover', (e) => {
+      if (!isFileDragEvent(e) || isConsoleLocked) return;
+      e.preventDefault();
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      if (!isFileDragEvent(e)) return;
+      globalDragCounter = Math.max(0, globalDragCounter - 1);
+      if (globalDragCounter === 0) {
+        globalDropBanner.classList.remove('active');
+      }
+    });
+
+    window.addEventListener('drop', (e) => {
+      if (!isFileDragEvent(e) || isConsoleLocked) return;
+      e.preventDefault();
+      globalDragCounter = 0;
+      globalDropBanner.classList.remove('active');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleIncomingFiles(e.dataTransfer.files);
+      }
+    });
+
+    // =========================================================================
+    // FEATURE #4B: INSTANT SOUNDBOARD (6 SFX PADS - BUILT-IN + CUSTOM AUDIO)
+    // =========================================================================
+    const sfxPads = [
+      { id: 1, defaultLabel: 'Chime',    label: 'Chime',    synth: 'chime',    customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 2, defaultLabel: 'Applause', label: 'Applause', synth: 'applause', customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 3, defaultLabel: 'Drumroll', label: 'Drumroll', synth: 'drumroll', customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 4, defaultLabel: 'Fanfare',  label: 'Fanfare',  synth: 'fanfare',  customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 5, defaultLabel: 'Buzzer',   label: 'Buzzer',   synth: 'buzzer',   customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 6, defaultLabel: 'Whoosh',   label: 'Whoosh',   synth: 'whoosh',   customUrl: null, customFile: null, audioEl: null, stopFn: null }
+    ];
+
+    const sfxPadEls = {};
+
+    function setPadPlayingUI(padId, playing) {
+      const el = sfxPadEls[padId];
+      if (el) el.classList.toggle('is-playing', playing);
+    }
+
+    function stopSfxPad(pad) {
+      if (!pad) return;
+      if (pad.stopFn) {
+        try { pad.stopFn(); } catch (e) {}
+        pad.stopFn = null;
+      }
+      if (pad.audioEl) {
+        pad.audioEl.pause();
+        pad.audioEl.currentTime = 0;
+      }
+      setPadPlayingUI(pad.id, false);
+    }
+
+    function stopAllSfxPads() {
+      sfxPads.forEach(p => stopSfxPad(p));
+    }
+
+    function playBuiltInSfx(pad) {
+      ensureAudioRouter();
+      if (!audioCtx || !masterBusGain) return;
+      const now = audioCtx.currentTime;
+      const nodes = [];
+      let endTimer = null;
+
+      const sfxGain = audioCtx.createGain();
+      sfxGain.gain.value = 0.85;
+      sfxGain.connect(masterBusGain);
+
+      const finish = () => {
+        nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+        try { sfxGain.disconnect(); } catch (e) {}
+        if (endTimer) clearTimeout(endTimer);
+        if (pad.stopFn === finish) pad.stopFn = null;
+        setPadPlayingUI(pad.id, false);
+      };
+
+      pad.stopFn = finish;
+      setPadPlayingUI(pad.id, true);
+
+      let durationMs = 1400;
+
+      if (pad.synth === 'chime') {
+        [1046.5, 1318.5, 1568.0].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          g.gain.setValueAtTime(0.001, now + i * 0.14);
+          g.gain.exponentialRampToValueAtTime(0.32, now + i * 0.14 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.14 + 0.95);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 1.0);
+          nodes.push(osc);
+        });
+        durationMs = 1350;
+      } else if (pad.synth === 'applause') {
+        const dur = 2.6;
+        const bufSize = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          const t = i / audioCtx.sampleRate;
+          const env = Math.min(1, t / 0.25) * Math.pow(Math.max(0, 1 - t / dur), 0.7);
+          const clapMod = 0.55 + 0.45 * Math.sin(t * 58) * Math.cos(t * 23);
+          data[i] = (Math.random() * 2 - 1) * env * clapMod;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1450;
+        bp.Q.value = 0.7;
+        src.connect(bp);
+        bp.connect(sfxGain);
+        src.start(now);
+        nodes.push(src);
+        durationMs = 2650;
+      } else if (pad.synth === 'drumroll') {
+        const hits = 22;
+        for (let i = 0; i < hits; i++) {
+          const t = now + i * 0.075;
+          const bufLen = Math.floor(audioCtx.sampleRate * 0.065);
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let j = 0; j < bufLen; j++) {
+            ch[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufLen * 0.28));
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          const g = audioCtx.createGain();
+          g.gain.value = 0.12 + (i / hits) * 0.45;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 750;
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(sfxGain);
+          src.start(t);
+          nodes.push(src);
+        }
+        // Final cymbal hit
+        const crashLen = Math.floor(audioCtx.sampleRate * 0.9);
+        const crashBuf = audioCtx.createBuffer(1, crashLen, audioCtx.sampleRate);
+        const cd = crashBuf.getChannelData(0);
+        for (let j = 0; j < crashLen; j++) {
+          cd[j] = (Math.random() * 2 - 1) * Math.exp(-j / (crashLen * 0.35));
+        }
+        const crashSrc = audioCtx.createBufferSource();
+        crashSrc.buffer = crashBuf;
+        const crashGain = audioCtx.createGain();
+        crashGain.gain.value = 0.65;
+        crashSrc.connect(crashGain);
+        crashGain.connect(sfxGain);
+        crashSrc.start(now + hits * 0.075);
+        nodes.push(crashSrc);
+        durationMs = Math.round(hits * 75 + 950);
+      } else if (pad.synth === 'fanfare') {
+        const notes = [
+          { f: 523.25, t: 0.0, d: 0.16 },
+          { f: 659.25, t: 0.15, d: 0.16 },
+          { f: 783.99, t: 0.30, d: 0.16 },
+          { f: 1046.5, t: 0.46, d: 0.9 }
+        ];
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          g.gain.setValueAtTime(0.001, now + n.t);
+          g.gain.linearRampToValueAtTime(0.32, now + n.t + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + n.t + n.d);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.03);
+          nodes.push(osc);
+        });
+        durationMs = 1420;
+      } else if (pad.synth === 'buzzer') {
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(145, now);
+        osc2.frequency.setValueAtTime(151, now);
+        g.gain.setValueAtTime(0.26, now);
+        g.gain.setValueAtTime(0.26, now + 0.52);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc1.connect(g);
+        osc2.connect(g);
+        g.connect(sfxGain);
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.68);
+        osc2.stop(now + 0.68);
+        nodes.push(osc1, osc2);
+        durationMs = 700;
+      } else {
+        // Whoosh transition sweep
+        const dur = 0.85;
+        const bufLen = Math.floor(audioCtx.sampleRate * dur);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let j = 0; j < bufLen; j++) {
+          const p = j / bufLen;
+          ch[j] = (Math.random() * 2 - 1) * Math.sin(p * Math.PI);
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filt = audioCtx.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.Q.value = 1.6;
+        filt.frequency.setValueAtTime(220, now);
+        filt.frequency.exponentialRampToValueAtTime(2600, now + dur * 0.5);
+        filt.frequency.exponentialRampToValueAtTime(320, now + dur);
+        src.connect(filt);
+        filt.connect(sfxGain);
+        src.start(now);
+        nodes.push(src);
+        durationMs = 900;
+      }
+
+      endTimer = setTimeout(finish, durationMs);
+    }
+
+    function triggerSfxPad(padId) {
+      const pad = sfxPads.find(p => p.id === padId);
+      if (!pad) return;
+      ensureAudioRouter();
+
+      // Clicking a currently playing pad stops it immediately
+      if (pad.stopFn || (pad.audioEl && !pad.audioEl.paused)) {
+        stopSfxPad(pad);
+        return;
+      }
+
+      if (pad.customUrl && pad.audioEl) {
+        connectElementToRouter(pad.audioEl, 1.0);
+        pad.audioEl.currentTime = 0;
+        setPadPlayingUI(pad.id, true);
+        pad.audioEl.play().catch(() => setPadPlayingUI(pad.id, false));
+      } else {
+        playBuiltInSfx(pad);
+      }
+    }
+
+    function assignCustomSfxFile(padId, file, skipIdbSave) {
+      const pad = sfxPads.find(p => p.id === padId);
+      if (!pad || !file) return;
+      const cat = detectPlayableCategory(file.name, file.type);
+      if (cat !== 'audio') {
+        showToast('Please select or drop an audio file (.mp3, .wav, .ogg) for SFX.', 'warn');
+        return;
+      }
+
+      stopSfxPad(pad);
+      if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
+      }
+      pad.customFile = file;
+      pad.customUrl = URL.createObjectURL(file);
+      pad.label = file.name.replace(/\.[^.]+$/, '').slice(0, 12) || ('SFX ' + pad.id);
+
+      if (!pad.audioEl) {
+        pad.audioEl = new Audio();
+        pad.audioEl.preload = 'auto';
+        pad.audioEl.addEventListener('ended', () => setPadPlayingUI(pad.id, false));
+      }
+      pad.audioEl.src = pad.customUrl;
+
+      if (!skipIdbSave) {
+        saveSfxFileToIdb(pad.id, pad.label, file);
+        showToast('Loaded "' + file.name + '" onto SFX Pad ' + pad.id + '.', 'success');
+      }
+      renderSfxPads();
+    }
+
+    function resetAllSfxPadsToDefault() {
+      sfxPads.forEach(pad => {
+        stopSfxPad(pad);
+        if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
+          try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
+        }
+        pad.customUrl = null;
+        pad.customFile = null;
+        pad.label = pad.defaultLabel;
+        if (pad.audioEl) {
+          pad.audioEl.removeAttribute('src');
+          pad.audioEl.load();
+        }
+      });
+      renderSfxPads();
+    }
+
+    function renderSfxPads() {
+      const grid = document.getElementById('sfx-pads-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      sfxPads.forEach(pad => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sfx-pad' + (pad.customUrl ? ' has-custom' : '');
+        wrap.title = pad.customUrl
+          ? ('Custom SFX: ' + pad.label + ' (Click to play | Right-click to reset | Drop audio to replace)')
+          : ('Built-in SFX: ' + pad.label + ' (Click to play | Click + or drop audio file to customize)');
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'sfx-pad-play';
+        playBtn.textContent = pad.label;
+        playBtn.addEventListener('click', () => triggerSfxPad(pad.id));
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'audio/*';
+        fileInput.style.display = 'none';
+        fileInput.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (f) assignCustomSfxFile(pad.id, f, false);
+          e.target.value = '';
+        });
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'sfx-pad-load';
+        loadBtn.title = 'Load custom audio file into Pad ' + pad.id;
+        loadBtn.textContent = '+';
+        loadBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          fileInput.click();
+        });
+
+        // Right-click resets custom SFX pad back to built-in sound
+        wrap.addEventListener('contextmenu', (e) => {
+          if (!pad.customUrl) return;
+          e.preventDefault();
+          stopSfxPad(pad);
+          if (pad.customUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(pad.customUrl); } catch (err) {}
+          }
+          pad.customUrl = null;
+          pad.customFile = null;
+          pad.label = pad.defaultLabel;
+          removeSfxFileFromIdb(pad.id);
+          renderSfxPads();
+          showToast('Reset SFX Pad ' + pad.id + ' to "' + pad.defaultLabel + '".', 'warn');
+        });
+
+        bindDropTarget(wrap, 'drag-over-sfx', (files) => {
+          if (files && files[0]) assignCustomSfxFile(pad.id, files[0], false);
+        });
+
+        wrap.appendChild(playBtn);
+        wrap.appendChild(loadBtn);
+        wrap.appendChild(fileInput);
+        grid.appendChild(wrap);
+        sfxPadEls[pad.id] = wrap;
+      });
+    }
+
+    document.getElementById('stop-all-sfx-btn').addEventListener('click', stopAllSfxPads);
 
     openHdmiBtn.addEventListener('click', openExternalHdmiWindow);
 
@@ -6037,6 +7011,7 @@
       if (e.code === 'Space') {
         e.preventDefault();
         ensureAudioRouter();
+        cancelMasterFade();
         isAudioMuted = !isAudioMuted;
         updateLiveAudioState();
         return;
@@ -6071,12 +7046,13 @@
       revokeAllExtUrls();
     });
 
-    // Initialize UI & Restore IndexedDB Local Media + Browser Auto-Save
+    // Initialize UI & Restore IndexedDB Local Media + Custom SFX + Browser Auto-Save
     async function bootstrapStageCast() {
       updateConsoleLockUI();
       renderSidebar();
       buildVideoUI();
       buildAudioUI();
+      renderSfxPads();
       refreshAllDropdowns();
       applyTransitionModeUI();
       updateMixModeUI();
@@ -6086,8 +7062,12 @@
       updateLiveAudioState();
       enumerateAudioOutputs(false);
 
-      // 1. Restore cached local files from IndexedDB so refresh keeps local media ready!
-      const cachedLocalFiles = await loadAllLocalFilesFromIdb();
+      // 1. Restore cached local files & custom SFX from IndexedDB
+      const [cachedLocalFiles, cachedSfxFiles] = await Promise.all([
+        loadAllLocalFilesFromIdb(),
+        loadAllSfxFilesFromIdb()
+      ]);
+
       if (cachedLocalFiles.length > 0) {
         isRestoringState = true;
         cachedLocalFiles.forEach(entry => {
@@ -6096,6 +7076,14 @@
           }
         });
         isRestoringState = false;
+      }
+
+      if (cachedSfxFiles.length > 0) {
+        cachedSfxFiles.forEach(entry => {
+          if (entry && entry.file && entry.padId) {
+            assignCustomSfxFile(entry.padId, entry.file, true);
+          }
+        });
       }
 
       // 2. Restore saved show layout & auto-link cached local files
