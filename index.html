@@ -892,6 +892,26 @@
       color: #ffffff;
     }
 
+    .mv-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mv-lock-badge {
+      background: var(--accent-amber);
+      color: #1c1000;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .mv-box.is-media-locked .mv-lock-badge {
+      display: inline-block;
+    }
+
     .mv-freeze-badge {
       background: var(--tally-cyan);
       color: #042f2e;
@@ -1255,6 +1275,59 @@
       text-overflow: ellipsis;
     }
 
+    .strip-head-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .deck-lock-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.14s ease;
+    }
+
+    .deck-lock-btn:hover {
+      color: var(--text-primary);
+      border-color: #64748b;
+    }
+
+    .deck-lock-btn.is-locked {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
+    .deck-lock-btn.lock-pulse {
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.65);
+    }
+
+    .v-strip.is-media-locked:not(.is-live) {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .v-strip.is-media-locked .file-select-row select:disabled,
+    .v-strip.is-media-locked .file-select-row button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .assign-pill.is-deck-locked {
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #fcd34d;
+    }
+
     .key-cap {
       font-family: ui-monospace, monospace;
       font-size: 9px;
@@ -1489,6 +1562,17 @@
       background: linear-gradient(to right, rgba(16, 185, 129, 0.14), var(--bg-card));
     }
 
+    .a-strip.is-media-locked:not(.is-live) {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .a-strip.is-media-locked select:disabled,
+    .a-strip.is-media-locked .a-lock-guarded:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
     .a-line-top,
     .a-line-bot {
       display: flex;
@@ -1587,94 +1671,215 @@
       flex-shrink: 0;
     }
 
-    /* Instant SFX Soundboard Strip */
-    .sfx-strip {
+    /* Dedicated Soundboard Tab & Custom SFX Pads */
+    .sb-toolbar {
       display: flex;
       align-items: center;
-      gap: 5px;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sb-controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sb-vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: 4px;
-      padding: 4px 6px;
-      flex-shrink: 0;
-      min-width: 0;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
     }
 
-    .sfx-title {
-      font-size: 9px;
-      font-weight: 800;
-      color: #f59e0b;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      flex-shrink: 0;
+    .sb-vol-wrap input[type="range"] {
+      width: 90px;
+      accent-color: var(--accent-amber);
+      cursor: pointer;
     }
 
-    .sfx-pads-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .sfx-pad {
-      position: relative;
+    .sb-dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 16px;
+      text-align: center;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      overflow: hidden;
-      min-width: 0;
-      transition: all 0.1s ease;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .sfx-pad:hover {
-      border-color: #f59e0b;
+    .sb-dropzone:hover,
+    .sb-dropzone.drag-over-sfx {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .sb-dropzone strong {
+      font-size: 13px;
+      color: #f8fafc;
+    }
+
+    .sb-dropzone span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .sb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .sb-pad {
       background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.14s ease;
+      position: relative;
     }
 
-    .sfx-pad.is-playing {
-      background: #b45309;
+    .sb-pad:hover {
+      border-color: var(--accent-amber);
+      transform: translateY(-1px);
+    }
+
+    .sb-pad.has-custom {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .sb-pad.is-playing {
+      background: linear-gradient(145deg, #92400e, #b45309);
       border-color: #fcd34d;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
     }
 
-    .sfx-pad.has-custom {
-      border-color: #38bdf8;
-    }
-
-    .sfx-pad-play {
-      flex: 1;
+    .sb-pad-trigger {
       background: transparent;
       border: none;
       color: var(--text-primary);
-      font-size: 9px;
-      font-weight: 700;
-      padding: 4px 4px;
+      padding: 14px 10px 10px;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 82px;
+      width: 100%;
       text-align: center;
-      min-width: 0;
     }
 
-    .sfx-pad-load {
-      background: rgba(0, 0, 0, 0.28);
-      border: none;
-      border-left: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
+    .sb-pad-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .sb-pad-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sb-pad-status {
       font-size: 9px;
       font-weight: 800;
-      padding: 4px 4px;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .sb-pad.has-custom .sb-pad-status {
+      color: #38bdf8;
+    }
+
+    .sb-pad.is-playing .sb-pad-status {
+      background: #fef3c7;
+      color: #78350f;
+    }
+
+    .sb-pad-rename-input {
+      width: 92%;
+      background: var(--bg-input);
+      border: 1px solid var(--accent-amber);
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .sb-pad-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      padding: 5px 6px;
+      background: rgba(7, 9, 13, 0.45);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .sb-mini-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 3px;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .sfx-pad-load:hover {
-      background: var(--accent-blue);
+    .sb-mini-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .sb-mini-btn.loop-on {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--tally-cyan);
+      color: #67e8f9;
+    }
+
+    .sb-mini-btn.del-btn:hover {
+      background: var(--tally-red-dark);
+      border-color: var(--tally-red);
       color: #ffffff;
+    }
+
+    .sb-empty-custom {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 12px;
+      text-align: center;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 6px;
+      background: var(--bg-input);
     }
 
     /* Drag & Drop Highlights & Global Overlay */
@@ -2040,20 +2245,41 @@
         overflow: visible;
       }
 
+      .sidebar-backdrop {
+        z-index: 9996;
+      }
+
       .left-sidebar {
         position: fixed;
         top: 0;
         left: 0;
         bottom: 0;
-        width: 270px;
-        max-width: 84vw;
-        box-shadow: 6px 0 24px rgba(0, 0, 0, 0.75);
+        height: 100vh;
+        height: 100dvh;
+        width: 280px;
+        max-width: 85vw;
+        z-index: 9997;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-shadow: 6px 0 28px rgba(0, 0, 0, 0.85);
         transform: translateX(0);
       }
 
       .left-sidebar.collapsed {
-        width: 270px;
+        width: 280px;
         transform: translateX(-105%);
+        pointer-events: none;
+      }
+
+      .left-sidebar .sb-section-head {
+        padding: 9px 10px;
+      }
+
+      #close-sidebar-btn {
+        min-width: 28px;
+        min-height: 26px;
+        font-size: 14px;
+        line-height: 1;
       }
 
       .tab-view {
@@ -2097,8 +2323,8 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
-      .sfx-pads-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      .sb-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .cue-add-row {
@@ -2140,7 +2366,7 @@
   <div id="global-drop-banner">
     <div class="drop-banner-box">
       <strong>Drop Videos, Images, or Audio Files</strong>
-      <span>Drop anywhere to import into Media Bin — or drop directly onto SCR 1-3, CH 1-3, or an SFX Pad</span>
+      <span>Drop anywhere to import into Media Bin — or drop directly onto SCR 1-3, CH 1-3, or the Soundboard</span>
     </div>
   </div>
 
@@ -2156,6 +2382,7 @@
 
         <nav class="nav-tabs">
           <button class="tab-btn active" data-tab="tab-console">Live Console</button>
+          <button class="tab-btn" data-tab="tab-soundboard">Soundboard</button>
           <button class="tab-btn" data-tab="tab-mediaproject">Media &amp; Project</button>
           <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
           <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
@@ -2397,13 +2624,6 @@
               </div>
 
               <div class="audio-channels" id="audio-channels"></div>
-
-              <!-- Instant Soundboard (SFX Pads) -->
-              <div class="sfx-strip">
-                <span class="sfx-title">SFX:</span>
-                <div class="sfx-pads-grid" id="sfx-pads-grid"></div>
-                <button class="eject-btn" id="stop-all-sfx-btn" title="Stop all playing SFX">STOP</button>
-              </div>
 
               <div class="quick-overlay-strip">
                 <span style="font-weight:700; color:#94a3b8;">LIVE GRAPHICS:</span>
@@ -2696,6 +2916,61 @@
           </div>
         </div>
 
+        <!-- TAB 7: DEDICATED SOUNDBOARD & CUSTOM SFX PADS -->
+        <div class="tab-view" id="tab-soundboard">
+          <div class="page-container">
+            <div class="studio-card">
+              <div class="sb-toolbar">
+                <div>
+                  <div class="card-title" style="margin-bottom:2px;">
+                    <span>Live Soundboard &amp; Custom SFX Pads</span>
+                    <span id="sb-pad-count" style="color:#38bdf8; margin-left:8px;">6 Pads Ready</span>
+                  </div>
+                  <p style="font-size:11px; color:#94a3b8;">
+                    Upload your own custom audio clips (applause, jingles, intros, sound effects) and keep them saved permanently on this PC. Press <strong>[L]</strong> anytime to jump back to Live Console.
+                  </p>
+                </div>
+
+                <div class="sb-controls-group">
+                  <div class="sb-vol-wrap" title="Master Soundboard Volume">
+                    <span>SFX VOL</span>
+                    <input type="range" id="sb-master-vol" min="0" max="1" step="0.02" value="0.9">
+                    <span id="sb-master-vol-pct" style="color:#fcd34d; min-width:32px; text-align:right;">90%</span>
+                  </div>
+                  <button class="hdr-btn hdr-btn-blue" id="sb-overlap-btn" title="Overlap plays multiple SFX at once; Single stops previous SFX when a new one starts">Mode: OVERLAP</button>
+                  <button class="hdr-btn hdr-btn-green" id="sb-upload-btn">+ Upload Custom Sounds</button>
+                  <button class="hdr-btn hdr-btn-red" id="stop-all-sfx-btn">STOP ALL SFX</button>
+                  <input type="file" id="sb-upload-input" accept="audio/*" multiple style="display:none;">
+                </div>
+              </div>
+
+              <div class="sb-dropzone" id="soundboard-dropzone" title="Click or drag audio files here to add new custom SFX pads">
+                <strong>+ Drop Audio Files Here or Click to Upload Custom Soundboard Pads</strong>
+                <span>Supports .MP3, .WAV, .OGG, .M4A, .AAC, .FLAC — saved automatically on this PC (IndexedDB)</span>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-title">
+                <span>My Uploaded Sound Pads</span>
+                <span id="sb-custom-count" style="color:#10b981;">0 Custom Pads</span>
+              </div>
+              <div id="sb-custom-empty" class="sb-empty-custom">
+                No custom sounds uploaded yet. Click <strong>+ Upload Custom Sounds</strong> or drag audio files into the box above to build your personal soundboard.
+              </div>
+              <div class="sb-grid" id="sb-custom-grid"></div>
+            </div>
+
+            <div class="studio-card">
+              <div class="card-title">
+                <span>Built-in Stage SFX Pads (Offline Ready)</span>
+                <button class="ctrl-btn" id="sb-reset-builtins-btn" title="Restore all 6 built-in pads back to default offline sounds">Reset Defaults</button>
+              </div>
+              <div class="sb-grid" id="sfx-pads-grid"></div>
+            </div>
+          </div>
+        </div>
+
       </main>
     </div>
 
@@ -2792,12 +3067,19 @@
       }
     }
 
-    async function saveSfxFileToIdb(padId, label, file) {
+    async function saveSfxFileToIdb(padId, label, file, meta) {
       try {
         const db = await openMediaDb();
         if (!db || !file) return;
         const tx = db.transaction(IDB_SFX_STORE, 'readwrite');
-        tx.objectStore(IDB_SFX_STORE).put({ padId, label, file });
+        tx.objectStore(IDB_SFX_STORE).put({
+          padId,
+          label,
+          file,
+          isCustomPad: Boolean(meta && meta.isCustomPad),
+          loop: Boolean(meta && meta.loop),
+          createdAt: (meta && meta.createdAt) ? meta.createdAt : Date.now()
+        });
       } catch (e) {}
     }
 
@@ -2942,6 +3224,9 @@
       consoleLockShield.classList.toggle('active', isConsoleLocked);
 
       if (isConsoleLocked) {
+        if (typeof syncSidebarState === 'function' && typeof isMobileViewport === 'function' && isMobileViewport()) {
+          syncSidebarState(true);
+        }
         keyLockBtn.classList.add('is-locked');
         keyLockBtn.innerHTML = '&#128274; Console: LOCKED (Dbl-Click)';
         if (studioFooter) {
@@ -2951,7 +3236,7 @@
         keyLockBtn.classList.remove('is-locked');
         keyLockBtn.innerHTML = '&#128275; Console: UNLOCKED';
         if (studioFooter) {
-          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Esc] Exit</span>';
+          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout &bull; [L] Live Console</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Esc] Exit</span>';
         }
       }
     }
@@ -3039,15 +3324,15 @@
     let lastFiredCueIdx = -1;
 
     const decks = [
-      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, isSeeking: false },
-      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, isSeeking: false },
-      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, isSeeking: false }
+      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, locked: false, isSeeking: false },
+      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, locked: false, isSeeking: false },
+      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, locked: false, isSeeking: false }
     ];
 
     const audioDecks = [
-      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: true, isSeeking: false },
-      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, isSeeking: false },
-      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, isSeeking: false }
+      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: true, locked: false, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, locked: false, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, locked: false, isSeeking: false }
     ];
 
     let liveDeckId = 1;
@@ -3265,14 +3550,14 @@
       decks.forEach(d => {
         if (d.mediaId === -1 && d.pendingLocalName === file.name && category !== 'audio') {
           d.pendingLocalName = null;
-          assignVisualToDeck(d.id, id);
+          assignVisualToDeck(d.id, id, true);
         }
       });
 
       audioDecks.forEach(a => {
         if (a.mediaId === -1 && a.pendingLocalName === file.name && category === 'audio') {
           a.pendingLocalName = null;
-          assignAudioToDeck(a.id, id);
+          assignAudioToDeck(a.id, id, true);
         }
       });
 
@@ -3358,7 +3643,8 @@
             loop: d.loop,
             frozen: d.frozen,
             paused: d.paused,
-            volume: d.volume
+            volume: d.volume,
+            locked: Boolean(d.locked)
           };
         }),
         audioDecks: audioDecks.map(a => {
@@ -3369,7 +3655,8 @@
             pendingLocalName: (m && !m.isRemote) ? m.name : a.pendingLocalName,
             loop: a.loop,
             volume: a.volume,
-            onAir: a.onAir
+            onAir: a.onAir,
+            locked: Boolean(a.locked)
           };
         }),
         liveState: {
@@ -3465,12 +3752,16 @@
       isRestoringState = true;
 
       decks.forEach(d => {
+        d.locked = false;
+        syncDeckLockUI(d.id);
         d.pendingLocalName = null;
-        assignVisualToDeck(d.id, -1);
+        assignVisualToDeck(d.id, -1, true);
       });
       audioDecks.forEach(a => {
+        a.locked = false;
+        syncAudioLockUI(a.id);
         a.pendingLocalName = null;
-        assignAudioToDeck(a.id, -1);
+        assignAudioToDeck(a.id, -1, true);
       });
 
       const preservedLocal = [];
@@ -3603,10 +3894,13 @@
           deck.pendingLocalName = resolved.pendingLocalName;
 
           if (resolved.mediaId >= 0) {
-            assignVisualToDeck(deck.id, resolved.mediaId);
+            assignVisualToDeck(deck.id, resolved.mediaId, true);
             if (dData.paused) togglePlayPauseDeck(deck.id);
             if (dData.frozen) toggleFreezeDeck(deck.id);
           }
+
+          deck.locked = Boolean(dData.locked);
+          syncDeckLockUI(deck.id);
         });
       }
 
@@ -3630,8 +3924,11 @@
           aDeck.pendingLocalName = resolved.pendingLocalName;
 
           if (resolved.mediaId >= 0) {
-            assignAudioToDeck(aDeck.id, resolved.mediaId);
+            assignAudioToDeck(aDeck.id, resolved.mediaId, true);
           }
+
+          aDeck.locked = Boolean(aData.locked);
+          syncAudioLockUI(aDeck.id);
         });
       }
 
@@ -3675,14 +3972,14 @@
         nextMediaIdCounter: 0,
         remoteMedia: [],
         decks: [
-          { id: 1, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0 },
-          { id: 2, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0 },
-          { id: 3, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0 }
+          { id: 1, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, locked: false },
+          { id: 2, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, locked: false },
+          { id: 3, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, locked: false }
         ],
         audioDecks: [
-          { id: 1, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: true },
-          { id: 2, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false },
-          { id: 3, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false }
+          { id: 1, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: true, locked: false },
+          { id: 2, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, locked: false },
+          { id: 3, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, locked: false }
         ],
         liveState: { liveDeckId: 1, isBlackout: false, transitionMode: 'cut', audioMixMode: 'multi', isAudioMuted: false },
         showCues: [],
@@ -3923,6 +4220,18 @@
     function promptRemoveMediaFromBin(mediaId) {
       const item = mediaRegistry.find(m => m.id === mediaId);
       if (!item) return;
+      const lockedDeck = decks.find(d => d.mediaId === mediaId && d.locked);
+      if (lockedDeck) {
+        pulseDeckLock(lockedDeck.id);
+        showToast('Cannot delete "' + item.name + '" — Screen ' + lockedDeck.id + ' is LOCKED.', 'warn');
+        return;
+      }
+      const lockedAudio = audioDecks.find(a => a.mediaId === mediaId && a.locked);
+      if (lockedAudio) {
+        pulseAudioLock(lockedAudio.id);
+        showToast('Cannot delete "' + item.name + '" — Audio CH ' + lockedAudio.id + ' is LOCKED.', 'warn');
+        return;
+      }
       pendingDeleteMediaId = mediaId;
       confirmDeleteMsg.textContent = 'Are you sure you want to remove "' + item.name + '" from the Media Bin?';
       confirmDeleteModal.classList.add('active');
@@ -3938,15 +4247,28 @@
       if (idx === -1) return;
       const item = mediaRegistry[idx];
 
+      const lockedDeck = decks.find(d => d.mediaId === mediaId && d.locked);
+      if (lockedDeck) {
+        pulseDeckLock(lockedDeck.id);
+        showToast('Cannot delete "' + item.name + '" — Screen ' + lockedDeck.id + ' is LOCKED.', 'warn');
+        return;
+      }
+      const lockedAudio = audioDecks.find(a => a.mediaId === mediaId && a.locked);
+      if (lockedAudio) {
+        pulseAudioLock(lockedAudio.id);
+        showToast('Cannot delete "' + item.name + '" — Audio CH ' + lockedAudio.id + ' is LOCKED.', 'warn');
+        return;
+      }
+
       decks.forEach(d => {
         if (d.mediaId === mediaId) {
-          assignVisualToDeck(d.id, -1);
+          assignVisualToDeck(d.id, -1, true);
         }
       });
 
       audioDecks.forEach(a => {
         if (a.mediaId === mediaId) {
-          assignAudioToDeck(a.id, -1);
+          assignAudioToDeck(a.id, -1, true);
         }
       });
 
@@ -4025,11 +4347,16 @@
       renderSidebar();
       refreshAllDropdowns();
 
+      let loadedNow = false;
       if (loadImmediately) {
-        assignVisualToDeck(targetScr, id);
+        loadedNow = assignVisualToDeck(targetScr, id);
       }
       triggerAutoSave();
-      showToast(loadImmediately ? ('Loaded link into Screen ' + targetScr) : 'Added link to Media Bin.', 'success');
+      if (!loadImmediately) {
+        showToast('Added link to Media Bin.', 'success');
+      } else if (loadedNow) {
+        showToast('Loaded link into Screen ' + targetScr, 'success');
+      }
     }
 
     document.getElementById('load-link-now-btn').addEventListener('click', () => submitWebLink(true));
@@ -4218,17 +4545,23 @@
             const aDeck = audioDecks.find(d => d.id === ch);
             const isAssigned = aDeck && aDeck.mediaId === item.id;
             const isLiveNow = isAssigned && !isAudioMuted && aDeck.onAir;
+            const isAudioLocked = Boolean(aDeck && aDeck.locked);
+
+            if (isAudioLocked) {
+              b.classList.add('is-deck-locked');
+              b.title = isAssigned ? ('CH ' + ch + ' (Locked) — click to toggle ON AIR') : ('CH ' + ch + ' audio is locked');
+            }
 
             if (isLiveNow) {
               b.classList.add('assigned-live-audio');
-              b.textContent = 'CH ' + ch + ' - LIVE';
+              b.textContent = 'CH ' + ch + (isAudioLocked ? ' \uD83D\uDD12 LIVE' : ' - LIVE');
               anyAssigned = true;
             } else if (isAssigned) {
               b.classList.add('assigned-deck');
-              b.textContent = 'CH ' + ch + ' - SET';
+              b.textContent = 'CH ' + ch + (isAudioLocked ? ' \uD83D\uDD12 SET' : ' - SET');
               anyAssigned = true;
             } else {
-              b.textContent = 'CH ' + ch;
+              b.textContent = 'CH ' + ch + (isAudioLocked ? ' \uD83D\uDD12' : '');
             }
 
             b.addEventListener('click', () => {
@@ -4248,16 +4581,22 @@
             const isAssigned = vDeck && vDeck.mediaId === item.id;
             const isLiveNow = isAssigned && !isBlackout && liveDeckId === scr;
 
+            const isDeckLocked = Boolean(vDeck && vDeck.locked);
+            if (isDeckLocked) {
+              b.classList.add('is-deck-locked');
+              b.title = isAssigned ? ('Screen ' + scr + ' (Locked) — click to take live') : ('Screen ' + scr + ' media is locked');
+            }
+
             if (isLiveNow) {
               b.classList.add('assigned-live-video');
-              b.textContent = 'SCR ' + scr + ' - LIVE';
+              b.textContent = 'SCR ' + scr + (isDeckLocked ? ' \uD83D\uDD12 LIVE' : ' - LIVE');
               anyAssigned = true;
             } else if (isAssigned) {
               b.classList.add('assigned-deck');
-              b.textContent = 'SCR ' + scr + ' - SET';
+              b.textContent = 'SCR ' + scr + (isDeckLocked ? ' \uD83D\uDD12 SET' : ' - SET');
               anyAssigned = true;
             } else {
-              b.textContent = 'SCR ' + scr;
+              b.textContent = 'SCR ' + scr + (isDeckLocked ? ' \uD83D\uDD12' : '');
             }
 
             b.addEventListener('click', () => {
@@ -4339,12 +4678,22 @@
         camId.className = 'mv-cam-id';
         camId.textContent = 'SCR ' + deck.id;
 
+        const mvBadges = document.createElement('div');
+        mvBadges.className = 'mv-badges';
+
+        const lockBadge = document.createElement('span');
+        lockBadge.className = 'mv-lock-badge';
+        lockBadge.textContent = 'LOCKED';
+
         const freezeBadge = document.createElement('span');
         freezeBadge.className = 'mv-freeze-badge';
         freezeBadge.textContent = 'FROZEN';
 
+        mvBadges.appendChild(lockBadge);
+        mvBadges.appendChild(freezeBadge);
+
         topBar.appendChild(camId);
-        topBar.appendChild(freezeBadge);
+        topBar.appendChild(mvBadges);
 
         const tallyStrip = document.createElement('div');
         tallyStrip.className = 'mv-tally-strip';
@@ -4401,7 +4750,28 @@
 
         const stripHead = document.createElement('div');
         stripHead.className = 'strip-head';
-        stripHead.innerHTML = '<span>SCREEN ' + deck.id + '</span><span class="key-cap">KEY ' + deck.keySend + '</span>';
+
+        const stripTitle = document.createElement('span');
+        stripTitle.textContent = 'SCREEN ' + deck.id;
+
+        const stripHeadRight = document.createElement('div');
+        stripHeadRight.className = 'strip-head-right';
+
+        const lockBtn = document.createElement('button');
+        lockBtn.type = 'button';
+        lockBtn.className = 'deck-lock-btn';
+        lockBtn.title = 'Lock Screen ' + deck.id + ' to prevent accidental media change';
+        lockBtn.textContent = 'Lock';
+        lockBtn.addEventListener('click', () => toggleDeckLock(deck.id));
+
+        const keyCap = document.createElement('span');
+        keyCap.className = 'key-cap';
+        keyCap.textContent = 'KEY ' + deck.keySend;
+
+        stripHeadRight.appendChild(lockBtn);
+        stripHeadRight.appendChild(keyCap);
+        stripHead.appendChild(stripTitle);
+        stripHead.appendChild(stripHeadRight);
 
         const fileRow = document.createElement('div');
         fileRow.className = 'file-select-row';
@@ -4409,6 +4779,12 @@
         const select = document.createElement('select');
         select.id = 'deck-select-' + deck.id;
         select.addEventListener('change', (e) => {
+          if (deck.locked) {
+            pulseDeckLock(deck.id);
+            showToast('Screen ' + deck.id + ' is LOCKED. Unlock it to change media.', 'warn');
+            refreshAllDropdowns();
+            return;
+          }
           deck.pendingLocalName = null;
           assignVisualToDeck(deck.id, parseInt(e.target.value, 10));
         });
@@ -4418,6 +4794,12 @@
         fileInput.accept = 'video/*,image/*';
         fileInput.style.display = 'none';
         fileInput.addEventListener('change', (e) => {
+          if (deck.locked) {
+            pulseDeckLock(deck.id);
+            showToast('Screen ' + deck.id + ' is LOCKED. Unlock it to change media.', 'warn');
+            e.target.value = '';
+            return;
+          }
           const file = e.target.files[0];
           if (file) {
             const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
@@ -4435,7 +4817,14 @@
         browseBtn.className = 'ctrl-btn';
         browseBtn.title = 'Load file';
         browseBtn.textContent = '...';
-        browseBtn.addEventListener('click', () => fileInput.click());
+        browseBtn.addEventListener('click', () => {
+          if (deck.locked) {
+            pulseDeckLock(deck.id);
+            showToast('Screen ' + deck.id + ' is LOCKED. Unlock it to change media.', 'warn');
+            return;
+          }
+          fileInput.click();
+        });
 
         const ejectBtn = document.createElement('button');
         ejectBtn.type = 'button';
@@ -4443,6 +4832,11 @@
         ejectBtn.title = 'Clear / Unload Screen ' + deck.id;
         ejectBtn.innerHTML = '&times;';
         ejectBtn.addEventListener('click', () => {
+          if (deck.locked) {
+            pulseDeckLock(deck.id);
+            showToast('Screen ' + deck.id + ' is LOCKED. Unlock it to unload media.', 'warn');
+            return;
+          }
           deck.pendingLocalName = null;
           assignVisualToDeck(deck.id, -1);
         });
@@ -4596,8 +4990,13 @@
           playPauseBtn,
           seekSlider,
           timeLabel,
-          volPct
+          volPct,
+          lockBtn,
+          select,
+          browseBtn,
+          ejectBtn
         };
+        syncDeckLockUI(deck.id);
       });
     }
 
@@ -4623,6 +5022,12 @@
         const select = document.createElement('select');
         select.id = 'audio-select-' + aDeck.id;
         select.addEventListener('change', (e) => {
+          if (aDeck.locked) {
+            pulseAudioLock(aDeck.id);
+            showToast('Audio CH ' + aDeck.id + ' is LOCKED. Unlock it to change audio.', 'warn');
+            refreshAllDropdowns();
+            return;
+          }
           aDeck.pendingLocalName = null;
           assignAudioToDeck(aDeck.id, parseInt(e.target.value, 10));
         });
@@ -4632,6 +5037,12 @@
         fileInput.accept = 'audio/*';
         fileInput.style.display = 'none';
         fileInput.addEventListener('change', (e) => {
+          if (aDeck.locked) {
+            pulseAudioLock(aDeck.id);
+            showToast('Audio CH ' + aDeck.id + ' is LOCKED. Unlock it to change audio.', 'warn');
+            e.target.value = '';
+            return;
+          }
           const file = e.target.files[0];
           if (file) {
             const id = registerMediaFile(file, selectedFolderPath === 'All Media' ? 'Local Files' : selectedFolderPath);
@@ -4646,20 +5057,39 @@
 
         const browseBtn = document.createElement('button');
         browseBtn.type = 'button';
-        browseBtn.className = 'ctrl-btn';
+        browseBtn.className = 'ctrl-btn a-lock-guarded';
         browseBtn.title = 'Load audio file';
         browseBtn.textContent = '...';
-        browseBtn.addEventListener('click', () => fileInput.click());
+        browseBtn.addEventListener('click', () => {
+          if (aDeck.locked) {
+            pulseAudioLock(aDeck.id);
+            showToast('Audio CH ' + aDeck.id + ' is LOCKED. Unlock it to change audio.', 'warn');
+            return;
+          }
+          fileInput.click();
+        });
 
         const ejectBtn = document.createElement('button');
         ejectBtn.type = 'button';
-        ejectBtn.className = 'eject-btn';
+        ejectBtn.className = 'eject-btn a-lock-guarded';
         ejectBtn.title = 'Clear / Unload CH ' + aDeck.id;
         ejectBtn.innerHTML = '&times;';
         ejectBtn.addEventListener('click', () => {
+          if (aDeck.locked) {
+            pulseAudioLock(aDeck.id);
+            showToast('Audio CH ' + aDeck.id + ' is LOCKED. Unlock it to unload audio.', 'warn');
+            return;
+          }
           aDeck.pendingLocalName = null;
           assignAudioToDeck(aDeck.id, -1);
         });
+
+        const lockBtn = document.createElement('button');
+        lockBtn.type = 'button';
+        lockBtn.className = 'deck-lock-btn';
+        lockBtn.title = 'Lock CH ' + aDeck.id + ' to prevent accidental audio change';
+        lockBtn.textContent = '\uD83D\uDD13 Lock';
+        lockBtn.addEventListener('click', () => toggleAudioLock(aDeck.id));
 
         const onAirBtn = document.createElement('button');
         onAirBtn.type = 'button';
@@ -4671,6 +5101,7 @@
         lineTop.appendChild(select);
         lineTop.appendChild(browseBtn);
         lineTop.appendChild(ejectBtn);
+        lineTop.appendChild(lockBtn);
         lineTop.appendChild(fileInput);
         lineTop.appendChild(onAirBtn);
 
@@ -4779,8 +5210,13 @@
           playPauseBtn,
           fadeBtn,
           seekSlider,
-          timeLabel
+          timeLabel,
+          lockBtn,
+          select,
+          browseBtn,
+          ejectBtn
         };
+        syncAudioLockUI(aDeck.id);
       });
     }
 
@@ -4845,9 +5281,53 @@
       prev.ctx.fillRect(0, 0, prev.canvas.width, prev.canvas.height);
     }
 
-    function assignVisualToDeck(deckId, mediaId) {
+    function syncDeckLockUI(deckId) {
+      const deck = decks.find(d => d.id === deckId);
+      const prev = domRefs.preview[deckId];
+      if (!deck || !prev) return;
+
+      const locked = Boolean(deck.locked);
+      prev.mvBox.classList.toggle('is-media-locked', locked);
+      prev.strip.classList.toggle('is-media-locked', locked);
+      if (prev.lockBtn) {
+        prev.lockBtn.classList.toggle('is-locked', locked);
+        prev.lockBtn.textContent = locked ? '\uD83D\uDD12 LOCKED' : '\uD83D\uDD13 Lock';
+        prev.lockBtn.title = locked
+          ? ('Screen ' + deck.id + ' media is LOCKED — click to unlock')
+          : ('Lock Screen ' + deck.id + ' media to prevent accidental changes');
+      }
+      if (prev.select) prev.select.disabled = locked;
+      if (prev.browseBtn) prev.browseBtn.disabled = locked;
+      if (prev.ejectBtn) prev.ejectBtn.disabled = locked;
+    }
+
+    function pulseDeckLock(deckId) {
+      const prev = domRefs.preview[deckId];
+      if (!prev || !prev.lockBtn) return;
+      prev.lockBtn.classList.add('lock-pulse');
+      setTimeout(() => prev.lockBtn.classList.remove('lock-pulse'), 650);
+    }
+
+    function toggleDeckLock(deckId) {
       const deck = decks.find(d => d.id === deckId);
       if (!deck) return;
+      deck.locked = !deck.locked;
+      syncDeckLockUI(deckId);
+      renderSidebar();
+      triggerAutoSave();
+      showToast('Screen ' + deckId + (deck.locked ? ' media LOCKED.' : ' media UNLOCKED.'), deck.locked ? 'warn' : 'info');
+    }
+
+    function assignVisualToDeck(deckId, mediaId, forceBypassLock) {
+      const deck = decks.find(d => d.id === deckId);
+      if (!deck) return false;
+
+      if (deck.locked && !forceBypassLock) {
+        pulseDeckLock(deckId);
+        showToast('Screen ' + deckId + ' is LOCKED. Unlock it first to change media.', 'warn');
+        refreshAllDropdowns();
+        return false;
+      }
 
       deck.mediaId = mediaId;
       deck.frozen = false;
@@ -4877,7 +5357,7 @@
         updateLiveVisualState();
         syncExternalHdmiWindow(true);
         triggerAutoSave();
-        return;
+        return true;
       }
 
       if (media.category === 'youtube') {
@@ -4906,12 +5386,56 @@
       updateLiveVisualState();
       syncExternalHdmiWindow(true);
       triggerAutoSave();
+      return true;
     }
 
-    function assignAudioToDeck(audioId, mediaId) {
+    function syncAudioLockUI(audioId) {
       const aDeck = audioDecks.find(a => a.id === audioId);
       const ref = domRefs.audio[audioId];
       if (!aDeck || !ref) return;
+
+      const locked = Boolean(aDeck.locked);
+      ref.strip.classList.toggle('is-media-locked', locked);
+      if (ref.lockBtn) {
+        ref.lockBtn.classList.toggle('is-locked', locked);
+        ref.lockBtn.textContent = locked ? '\uD83D\uDD12 LOCKED' : '\uD83D\uDD13 Lock';
+        ref.lockBtn.title = locked
+          ? ('CH ' + aDeck.id + ' audio is LOCKED — click to unlock')
+          : ('Lock CH ' + aDeck.id + ' audio to prevent accidental changes');
+      }
+      if (ref.select) ref.select.disabled = locked;
+      if (ref.browseBtn) ref.browseBtn.disabled = locked;
+      if (ref.ejectBtn) ref.ejectBtn.disabled = locked;
+    }
+
+    function pulseAudioLock(audioId) {
+      const ref = domRefs.audio[audioId];
+      if (!ref || !ref.lockBtn) return;
+      ref.lockBtn.classList.add('lock-pulse');
+      setTimeout(() => ref.lockBtn.classList.remove('lock-pulse'), 650);
+    }
+
+    function toggleAudioLock(audioId) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      if (!aDeck) return;
+      aDeck.locked = !aDeck.locked;
+      syncAudioLockUI(audioId);
+      renderSidebar();
+      triggerAutoSave();
+      showToast('Audio CH ' + audioId + (aDeck.locked ? ' LOCKED.' : ' UNLOCKED.'), aDeck.locked ? 'warn' : 'info');
+    }
+
+    function assignAudioToDeck(audioId, mediaId, forceBypassLock) {
+      const aDeck = audioDecks.find(a => a.id === audioId);
+      const ref = domRefs.audio[audioId];
+      if (!aDeck || !ref) return false;
+
+      if (aDeck.locked && !forceBypassLock) {
+        pulseAudioLock(audioId);
+        showToast('Audio CH ' + audioId + ' is LOCKED. Unlock it first to change audio.', 'warn');
+        refreshAllDropdowns();
+        return false;
+      }
 
       cancelChannelFade(audioId);
       aDeck.mediaId = mediaId;
@@ -4926,7 +5450,7 @@
         refreshAllDropdowns();
         updateLiveAudioState();
         triggerAutoSave();
-        return;
+        return true;
       }
 
       ref.audioEl.src = media.url;
@@ -4934,6 +5458,7 @@
       refreshAllDropdowns();
       updateLiveAudioState();
       triggerAutoSave();
+      return true;
     }
 
     // Zero-Delay Multiviewer Frame Painter + Timeline Updater
@@ -5764,11 +6289,27 @@
           lastFiredCueIdx = idx;
           if (cue.target.startsWith('V')) {
             const scrId = parseInt(cue.target.slice(1), 10);
-            assignVisualToDeck(scrId, cue.mediaId);
+            const targetDeck = decks.find(d => d.id === scrId);
+            if (targetDeck && targetDeck.locked && targetDeck.mediaId !== cue.mediaId) {
+              pulseDeckLock(scrId);
+              showToast('Screen ' + scrId + ' is LOCKED. Unlock it before firing a different cue to SCR ' + scrId + '.', 'warn');
+              return;
+            }
+            if (targetDeck && targetDeck.mediaId !== cue.mediaId) {
+              assignVisualToDeck(scrId, cue.mediaId);
+            }
             setLiveDeck(scrId);
           } else if (cue.target.startsWith('A')) {
             const chId = parseInt(cue.target.slice(1), 10);
-            assignAudioToDeck(chId, cue.mediaId);
+            const targetAudio = audioDecks.find(a => a.id === chId);
+            if (targetAudio && targetAudio.locked && targetAudio.mediaId !== cue.mediaId) {
+              pulseAudioLock(chId);
+              showToast('Audio CH ' + chId + ' is LOCKED. Unlock it before firing a different cue to CH ' + chId + '.', 'warn');
+              return;
+            }
+            if (targetAudio && targetAudio.mediaId !== cue.mediaId) {
+              assignAudioToDeck(chId, cue.mediaId);
+            }
             toggleAudioOnAir(chId, true);
           }
           renderCueTable();
@@ -6128,7 +6669,7 @@
         if (alreadyOnDeck) return;
 
         if (item.category === 'audio') {
-          while (audSlot < 3 && (audioDecks[audSlot].mediaId !== -1 || audioDecks[audSlot].pendingLocalName)) {
+          while (audSlot < 3 && (audioDecks[audSlot].mediaId !== -1 || audioDecks[audSlot].pendingLocalName || audioDecks[audSlot].locked)) {
             audSlot++;
           }
           if (audSlot < 3) {
@@ -6137,7 +6678,7 @@
             audSlot++;
           }
         } else {
-          while (visSlot < 3 && (decks[visSlot].mediaId !== -1 || decks[visSlot].pendingLocalName)) {
+          while (visSlot < 3 && (decks[visSlot].mediaId !== -1 || decks[visSlot].pendingLocalName || decks[visSlot].locked)) {
             visSlot++;
           }
           if (visSlot < 3) {
@@ -6501,6 +7042,12 @@
     }
 
     function handleDropOnVideoDeck(deckId, fileList) {
+      const targetDeck = decks.find(d => d.id === deckId);
+      if (targetDeck && targetDeck.locked) {
+        pulseDeckLock(deckId);
+        showToast('Screen ' + deckId + ' is LOCKED. Unlock it first to drop new media.', 'warn');
+        return;
+      }
       const files = Array.from(fileList);
       let loadedId = -1;
       files.forEach(file => {
@@ -6513,14 +7060,21 @@
       if (loadedId >= 0) {
         renderSidebar();
         refreshAllDropdowns();
-        assignVisualToDeck(deckId, loadedId);
-        showToast('Loaded file into Screen ' + deckId + '.', 'success');
+        if (assignVisualToDeck(deckId, loadedId)) {
+          showToast('Loaded file into Screen ' + deckId + '.', 'success');
+        }
       } else {
         showToast('Drop a video or image file onto Screen ' + deckId + '.', 'warn');
       }
     }
 
     function handleDropOnAudioDeck(audioId, fileList) {
+      const targetAudio = audioDecks.find(a => a.id === audioId);
+      if (targetAudio && targetAudio.locked) {
+        pulseAudioLock(audioId);
+        showToast('Audio CH ' + audioId + ' is LOCKED. Unlock it first to drop new audio.', 'warn');
+        return;
+      }
       const files = Array.from(fileList);
       let loadedId = -1;
       files.forEach(file => {
@@ -6533,8 +7087,9 @@
       if (loadedId >= 0) {
         renderSidebar();
         refreshAllDropdowns();
-        assignAudioToDeck(audioId, loadedId);
-        showToast('Loaded audio into CH ' + audioId + '.', 'success');
+        if (assignAudioToDeck(audioId, loadedId)) {
+          showToast('Loaded audio into CH ' + audioId + '.', 'success');
+        }
       } else {
         showToast('Drop an audio file onto CH ' + audioId + '.', 'warn');
       }
@@ -6571,22 +7126,45 @@
     });
 
     // =========================================================================
-    // FEATURE #4B: INSTANT SOUNDBOARD (6 SFX PADS - BUILT-IN + CUSTOM AUDIO)
+    // FEATURE #4B: DEDICATED SOUNDBOARD (UNLIMITED CUSTOM UPLOADS + BUILT-IN SFX)
     // =========================================================================
     const sfxPads = [
-      { id: 1, defaultLabel: 'Chime',    label: 'Chime',    synth: 'chime',    customUrl: null, customFile: null, audioEl: null, stopFn: null },
-      { id: 2, defaultLabel: 'Applause', label: 'Applause', synth: 'applause', customUrl: null, customFile: null, audioEl: null, stopFn: null },
-      { id: 3, defaultLabel: 'Drumroll', label: 'Drumroll', synth: 'drumroll', customUrl: null, customFile: null, audioEl: null, stopFn: null },
-      { id: 4, defaultLabel: 'Fanfare',  label: 'Fanfare',  synth: 'fanfare',  customUrl: null, customFile: null, audioEl: null, stopFn: null },
-      { id: 5, defaultLabel: 'Buzzer',   label: 'Buzzer',   synth: 'buzzer',   customUrl: null, customFile: null, audioEl: null, stopFn: null },
-      { id: 6, defaultLabel: 'Whoosh',   label: 'Whoosh',   synth: 'whoosh',   customUrl: null, customFile: null, audioEl: null, stopFn: null }
+      { id: 1, defaultLabel: 'Chime',    label: 'Chime',    synth: 'chime',    isCustomPad: false, loop: false, customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 2, defaultLabel: 'Applause', label: 'Applause', synth: 'applause', isCustomPad: false, loop: false, customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 3, defaultLabel: 'Drumroll', label: 'Drumroll', synth: 'drumroll', isCustomPad: false, loop: false, customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 4, defaultLabel: 'Fanfare',  label: 'Fanfare',  synth: 'fanfare',  isCustomPad: false, loop: false, customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 5, defaultLabel: 'Buzzer',   label: 'Buzzer',   synth: 'buzzer',   isCustomPad: false, loop: false, customUrl: null, customFile: null, audioEl: null, stopFn: null },
+      { id: 6, defaultLabel: 'Whoosh',   label: 'Whoosh',   synth: 'whoosh',   isCustomPad: false, loop: false, customUrl: null, customFile: null, audioEl: null, stopFn: null }
     ];
 
+    const customSfxPads = [];
     const sfxPadEls = {};
+    let sfxMasterVolume = 0.9;
+    let sfxAllowOverlap = true;
+
+    function getAllSfxPads() {
+      return customSfxPads.concat(sfxPads);
+    }
+
+    function findSfxPadById(padId) {
+      return customSfxPads.find(p => p.id === padId) || sfxPads.find(p => p.id === padId) || null;
+    }
 
     function setPadPlayingUI(padId, playing) {
       const el = sfxPadEls[padId];
-      if (el) el.classList.toggle('is-playing', playing);
+      if (!el) return;
+      el.classList.toggle('is-playing', playing);
+      const statusEl = el.querySelector('.sb-pad-status');
+      const pad = findSfxPadById(padId);
+      if (statusEl && pad) {
+        if (playing) {
+          statusEl.textContent = pad.loop ? 'PLAYING (LOOP)' : 'PLAYING';
+        } else if (pad.isCustomPad || pad.customUrl) {
+          statusEl.textContent = pad.loop ? 'CUSTOM • LOOP' : 'CUSTOM';
+        } else {
+          statusEl.textContent = 'BUILT-IN';
+        }
+      }
     }
 
     function stopSfxPad(pad) {
@@ -6603,7 +7181,15 @@
     }
 
     function stopAllSfxPads() {
-      sfxPads.forEach(p => stopSfxPad(p));
+      getAllSfxPads().forEach(p => stopSfxPad(p));
+    }
+
+    function syncSfxPlayingVolumes() {
+      getAllSfxPads().forEach(pad => {
+        if (pad.audioEl && pad.audioEl._gainNode) {
+          setGainSmooth(pad.audioEl._gainNode, sfxMasterVolume);
+        }
+      });
     }
 
     function playBuiltInSfx(pad) {
@@ -6614,7 +7200,7 @@
       let endTimer = null;
 
       const sfxGain = audioCtx.createGain();
-      sfxGain.gain.value = 0.85;
+      sfxGain.gain.value = 0.85 * sfxMasterVolume;
       sfxGain.connect(masterBusGain);
 
       const finish = () => {
@@ -6691,7 +7277,6 @@
           src.start(t);
           nodes.push(src);
         }
-        // Final cymbal hit
         const crashLen = Math.floor(audioCtx.sampleRate * 0.9);
         const crashBuf = audioCtx.createBuffer(1, crashLen, audioCtx.sampleRate);
         const cd = crashBuf.getChannelData(0);
@@ -6750,7 +7335,6 @@
         nodes.push(osc1, osc2);
         durationMs = 700;
       } else {
-        // Whoosh transition sweep
         const dur = 0.85;
         const bufLen = Math.floor(audioCtx.sampleRate * dur);
         const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
@@ -6778,7 +7362,7 @@
     }
 
     function triggerSfxPad(padId) {
-      const pad = sfxPads.find(p => p.id === padId);
+      const pad = findSfxPadById(padId);
       if (!pad) return;
       ensureAudioRouter();
 
@@ -6788,8 +7372,13 @@
         return;
       }
 
+      if (!sfxAllowOverlap) {
+        stopAllSfxPads();
+      }
+
       if (pad.customUrl && pad.audioEl) {
-        connectElementToRouter(pad.audioEl, 1.0);
+        connectElementToRouter(pad.audioEl, sfxMasterVolume);
+        pad.audioEl.loop = Boolean(pad.loop);
         pad.audioEl.currentTime = 0;
         setPadPlayingUI(pad.id, true);
         pad.audioEl.play().catch(() => setPadPlayingUI(pad.id, false));
@@ -6798,8 +7387,28 @@
       }
     }
 
-    function assignCustomSfxFile(padId, file, skipIdbSave) {
-      const pad = sfxPads.find(p => p.id === padId);
+    function attachAudioToPad(pad, file, customLabel) {
+      stopSfxPad(pad);
+      if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
+      }
+      pad.customFile = file;
+      pad.customUrl = URL.createObjectURL(file);
+      pad.label = (customLabel || file.name.replace(/\.[^.]+$/, '') || 'Custom Sound').slice(0, 32);
+
+      if (!pad.audioEl) {
+        pad.audioEl = new Audio();
+        pad.audioEl.preload = 'auto';
+        pad.audioEl.addEventListener('ended', () => {
+          if (!pad.audioEl.loop) setPadPlayingUI(pad.id, false);
+        });
+      }
+      pad.audioEl.loop = Boolean(pad.loop);
+      pad.audioEl.src = pad.customUrl;
+    }
+
+    function assignCustomSfxFile(padId, file, skipIdbSave, savedLabel, savedLoop) {
+      const pad = findSfxPadById(padId);
       if (!pad || !file) return;
       const cat = detectPlayableCategory(file.name, file.type);
       if (cat !== 'audio') {
@@ -6807,108 +7416,387 @@
         return;
       }
 
+      if (typeof savedLoop === 'boolean') pad.loop = savedLoop;
+      attachAudioToPad(pad, file, savedLabel);
+
+      if (!skipIdbSave) {
+        saveSfxFileToIdb(pad.id, pad.label, file, {
+          isCustomPad: pad.isCustomPad,
+          loop: pad.loop,
+          createdAt: pad.createdAt || Date.now()
+        });
+        showToast('Updated "' + pad.label + '" on Soundboard.', 'success');
+      }
+      renderSfxPads();
+    }
+
+    function addCustomSoundboardFiles(fileList, skipIdbSave, savedEntry) {
+      const files = Array.from(fileList || []);
+      let added = 0;
+      files.forEach((file, idx) => {
+        const cat = detectPlayableCategory(file.name, file.type);
+        if (cat !== 'audio') return;
+
+        const padId = (savedEntry && savedEntry.padId)
+          ? savedEntry.padId
+          : ('custom-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6));
+        const createdAt = (savedEntry && savedEntry.createdAt) ? savedEntry.createdAt : (Date.now() + idx);
+        const label = (savedEntry && savedEntry.label)
+          ? savedEntry.label
+          : (file.name.replace(/\.[^.]+$/, '') || 'Custom Sound').slice(0, 32);
+
+        const newPad = {
+          id: padId,
+          defaultLabel: label,
+          label,
+          synth: null,
+          isCustomPad: true,
+          loop: Boolean(savedEntry && savedEntry.loop),
+          createdAt,
+          customUrl: null,
+          customFile: null,
+          audioEl: null,
+          stopFn: null
+        };
+        attachAudioToPad(newPad, file, label);
+        customSfxPads.push(newPad);
+        added++;
+
+        if (!skipIdbSave) {
+          saveSfxFileToIdb(newPad.id, newPad.label, file, {
+            isCustomPad: true,
+            loop: newPad.loop,
+            createdAt: newPad.createdAt
+          });
+        }
+      });
+
+      if (!skipIdbSave) {
+        if (added > 0) {
+          showToast('Added ' + added + ' custom sound pad(s) to Soundboard.', 'success');
+        } else {
+          showToast('Please select valid audio files (.mp3, .wav, .ogg, .m4a).', 'warn');
+        }
+      }
+      renderSfxPads();
+    }
+
+    function deleteCustomSfxPad(padId) {
+      const idx = customSfxPads.findIndex(p => p.id === padId);
+      if (idx === -1) return;
+      const pad = customSfxPads[idx];
       stopSfxPad(pad);
       if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
         try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
       }
-      pad.customFile = file;
-      pad.customUrl = URL.createObjectURL(file);
-      pad.label = file.name.replace(/\.[^.]+$/, '').slice(0, 12) || ('SFX ' + pad.id);
+      customSfxPads.splice(idx, 1);
+      delete sfxPadEls[padId];
+      removeSfxFileFromIdb(padId);
+      renderSfxPads();
+      showToast('Removed "' + pad.label + '" from Soundboard.', 'warn');
+    }
 
-      if (!pad.audioEl) {
-        pad.audioEl = new Audio();
-        pad.audioEl.preload = 'auto';
-        pad.audioEl.addEventListener('ended', () => setPadPlayingUI(pad.id, false));
+    function resetBuiltInSfxPad(pad) {
+      if (!pad || pad.isCustomPad) return;
+      stopSfxPad(pad);
+      if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
       }
-      pad.audioEl.src = pad.customUrl;
+      pad.customUrl = null;
+      pad.customFile = null;
+      pad.loop = false;
+      pad.label = pad.defaultLabel;
+      if (pad.audioEl) {
+        pad.audioEl.removeAttribute('src');
+        pad.audioEl.load();
+      }
+      removeSfxFileFromIdb(pad.id);
+    }
 
-      if (!skipIdbSave) {
-        saveSfxFileToIdb(pad.id, pad.label, file);
-        showToast('Loaded "' + file.name + '" onto SFX Pad ' + pad.id + '.', 'success');
+    function resetAllSfxPadsToDefault(keepCustomPads) {
+      sfxPads.forEach(pad => resetBuiltInSfxPad(pad));
+      if (!keepCustomPads) {
+        customSfxPads.forEach(pad => {
+          stopSfxPad(pad);
+          if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
+          }
+        });
+        customSfxPads.length = 0;
       }
       renderSfxPads();
     }
 
-    function resetAllSfxPadsToDefault() {
-      sfxPads.forEach(pad => {
-        stopSfxPad(pad);
-        if (pad.customUrl && pad.customUrl.startsWith('blob:')) {
-          try { URL.revokeObjectURL(pad.customUrl); } catch (e) {}
+    function startInlineRenameSfxPad(pad, nameEl) {
+      if (!pad || !nameEl) return;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'sb-pad-rename-input';
+      input.value = pad.label;
+      input.maxLength = 32;
+
+      const commit = (save) => {
+        if (save) {
+          const clean = input.value.trim();
+          if (clean) {
+            pad.label = clean;
+            if (pad.customFile) {
+              saveSfxFileToIdb(pad.id, pad.label, pad.customFile, {
+                isCustomPad: pad.isCustomPad,
+                loop: pad.loop,
+                createdAt: pad.createdAt || Date.now()
+              });
+            }
+          }
         }
-        pad.customUrl = null;
-        pad.customFile = null;
-        pad.label = pad.defaultLabel;
-        if (pad.audioEl) {
-          pad.audioEl.removeAttribute('src');
-          pad.audioEl.load();
+        renderSfxPads();
+      };
+
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commit(true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          commit(false);
         }
       });
-      renderSfxPads();
+      input.addEventListener('blur', () => commit(true));
+
+      nameEl.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function buildSfxPadCard(pad) {
+      const card = document.createElement('div');
+      card.className = 'sb-pad' + ((pad.isCustomPad || pad.customUrl) ? ' has-custom' : '');
+
+      const isPlaying = Boolean(pad.stopFn || (pad.audioEl && !pad.audioEl.paused));
+      if (isPlaying) card.classList.add('is-playing');
+
+      const triggerBtn = document.createElement('button');
+      triggerBtn.type = 'button';
+      triggerBtn.className = 'sb-pad-trigger';
+      triggerBtn.title = 'Click to Play / Stop (Drop an audio file here to replace)';
+
+      const icon = document.createElement('span');
+      icon.className = 'sb-pad-icon';
+      icon.textContent = (pad.isCustomPad || pad.customUrl) ? '\uD83C\uDFB5' : '\uD83D\uDD0A';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'sb-pad-name';
+      nameEl.textContent = pad.label;
+
+      const statusEl = document.createElement('span');
+      statusEl.className = 'sb-pad-status';
+      if (isPlaying) {
+        statusEl.textContent = pad.loop ? 'PLAYING (LOOP)' : 'PLAYING';
+      } else if (pad.isCustomPad || pad.customUrl) {
+        statusEl.textContent = pad.loop ? 'CUSTOM • LOOP' : 'CUSTOM';
+      } else {
+        statusEl.textContent = 'BUILT-IN';
+      }
+
+      triggerBtn.appendChild(icon);
+      triggerBtn.appendChild(nameEl);
+      triggerBtn.appendChild(statusEl);
+      triggerBtn.addEventListener('click', () => triggerSfxPad(pad.id));
+
+      const footer = document.createElement('div');
+      footer.className = 'sb-pad-footer';
+
+      const leftGroup = document.createElement('div');
+      leftGroup.style.display = 'flex';
+      leftGroup.style.gap = '3px';
+
+      // Loop toggle (available whenever pad has custom audio file)
+      if (pad.isCustomPad || pad.customUrl) {
+        const loopBtn = document.createElement('button');
+        loopBtn.type = 'button';
+        loopBtn.className = 'sb-mini-btn' + (pad.loop ? ' loop-on' : '');
+        loopBtn.textContent = 'Loop';
+        loopBtn.title = 'Toggle Loop Playback';
+        loopBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pad.loop = !pad.loop;
+          if (pad.audioEl) pad.audioEl.loop = pad.loop;
+          if (pad.customFile) {
+            saveSfxFileToIdb(pad.id, pad.label, pad.customFile, {
+              isCustomPad: pad.isCustomPad,
+              loop: pad.loop,
+              createdAt: pad.createdAt || Date.now()
+            });
+          }
+          renderSfxPads();
+        });
+        leftGroup.appendChild(loopBtn);
+      }
+
+      const renameBtn = document.createElement('button');
+      renameBtn.type = 'button';
+      renameBtn.className = 'sb-mini-btn';
+      renameBtn.title = 'Rename Pad';
+      renameBtn.textContent = '\u270E';
+      renameBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startInlineRenameSfxPad(pad, nameEl);
+      });
+      leftGroup.appendChild(renameBtn);
+
+      const rightGroup = document.createElement('div');
+      rightGroup.style.display = 'flex';
+      rightGroup.style.gap = '3px';
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'audio/*';
+      fileInput.style.display = 'none';
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (f) assignCustomSfxFile(pad.id, f, false);
+        e.target.value = '';
+      });
+
+      const replaceBtn = document.createElement('button');
+      replaceBtn.type = 'button';
+      replaceBtn.className = 'sb-mini-btn';
+      replaceBtn.title = 'Upload / Replace Audio File';
+      replaceBtn.textContent = pad.customUrl ? 'Replace' : '+ File';
+      replaceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      rightGroup.appendChild(replaceBtn);
+
+      if (pad.isCustomPad) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'sb-mini-btn del-btn';
+        delBtn.title = 'Delete Custom Sound Pad';
+        delBtn.innerHTML = '&times;';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteCustomSfxPad(pad.id);
+        });
+        rightGroup.appendChild(delBtn);
+      } else if (pad.customUrl) {
+        const rstBtn = document.createElement('button');
+        rstBtn.type = 'button';
+        rstBtn.className = 'sb-mini-btn del-btn';
+        rstBtn.title = 'Reset back to built-in "' + pad.defaultLabel + '"';
+        rstBtn.textContent = '\u21BA';
+        rstBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetBuiltInSfxPad(pad);
+          renderSfxPads();
+          showToast('Reset pad back to "' + pad.defaultLabel + '".', 'info');
+        });
+        rightGroup.appendChild(rstBtn);
+      }
+
+      footer.appendChild(leftGroup);
+      footer.appendChild(rightGroup);
+      footer.appendChild(fileInput);
+
+      bindDropTarget(card, 'drag-over-sfx', (files) => {
+        if (files && files[0]) assignCustomSfxFile(pad.id, files[0], false);
+      });
+
+      card.appendChild(triggerBtn);
+      card.appendChild(footer);
+      sfxPadEls[pad.id] = card;
+      return card;
     }
 
     function renderSfxPads() {
-      const grid = document.getElementById('sfx-pads-grid');
-      if (!grid) return;
-      grid.innerHTML = '';
+      const builtInGrid = document.getElementById('sfx-pads-grid');
+      const customGrid = document.getElementById('sb-custom-grid');
+      const customEmpty = document.getElementById('sb-custom-empty');
+      const customCountEl = document.getElementById('sb-custom-count');
+      const totalCountEl = document.getElementById('sb-pad-count');
 
-      sfxPads.forEach(pad => {
-        const wrap = document.createElement('div');
-        wrap.className = 'sfx-pad' + (pad.customUrl ? ' has-custom' : '');
-        wrap.title = pad.customUrl
-          ? ('Custom SFX: ' + pad.label + ' (Click to play | Right-click to reset | Drop audio to replace)')
-          : ('Built-in SFX: ' + pad.label + ' (Click to play | Click + or drop audio file to customize)');
+      Object.keys(sfxPadEls).forEach(k => delete sfxPadEls[k]);
 
-        const playBtn = document.createElement('button');
-        playBtn.type = 'button';
-        playBtn.className = 'sfx-pad-play';
-        playBtn.textContent = pad.label;
-        playBtn.addEventListener('click', () => triggerSfxPad(pad.id));
-
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = 'audio/*';
-        fileInput.style.display = 'none';
-        fileInput.addEventListener('change', (e) => {
-          const f = e.target.files[0];
-          if (f) assignCustomSfxFile(pad.id, f, false);
-          e.target.value = '';
+      if (customGrid) {
+        customGrid.innerHTML = '';
+        customSfxPads.forEach(pad => {
+          customGrid.appendChild(buildSfxPadCard(pad));
         });
-
-        const loadBtn = document.createElement('button');
-        loadBtn.type = 'button';
-        loadBtn.className = 'sfx-pad-load';
-        loadBtn.title = 'Load custom audio file into Pad ' + pad.id;
-        loadBtn.textContent = '+';
-        loadBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          fileInput.click();
+      }
+      if (customEmpty) {
+        customEmpty.style.display = customSfxPads.length === 0 ? 'block' : 'none';
+      }
+      if (builtInGrid) {
+        builtInGrid.innerHTML = '';
+        sfxPads.forEach(pad => {
+          builtInGrid.appendChild(buildSfxPadCard(pad));
         });
+      }
+      if (customCountEl) {
+        customCountEl.textContent = customSfxPads.length + ' Custom Pad' + (customSfxPads.length === 1 ? '' : 's');
+      }
+      if (totalCountEl) {
+        const total = customSfxPads.length + sfxPads.length;
+        totalCountEl.textContent = total + ' Pads Ready';
+      }
+    }
 
-        // Right-click resets custom SFX pad back to built-in sound
-        wrap.addEventListener('contextmenu', (e) => {
-          if (!pad.customUrl) return;
-          e.preventDefault();
-          stopSfxPad(pad);
-          if (pad.customUrl.startsWith('blob:')) {
-            try { URL.revokeObjectURL(pad.customUrl); } catch (err) {}
-          }
-          pad.customUrl = null;
-          pad.customFile = null;
-          pad.label = pad.defaultLabel;
-          removeSfxFileFromIdb(pad.id);
-          renderSfxPads();
-          showToast('Reset SFX Pad ' + pad.id + ' to "' + pad.defaultLabel + '".', 'warn');
-        });
+    const sbUploadInput = document.getElementById('sb-upload-input');
+    const sbUploadBtn = document.getElementById('sb-upload-btn');
+    const sbDropzone = document.getElementById('soundboard-dropzone');
+    const sbMasterVolSlider = document.getElementById('sb-master-vol');
+    const sbMasterVolPct = document.getElementById('sb-master-vol-pct');
+    const sbOverlapBtn = document.getElementById('sb-overlap-btn');
+    const sbResetBuiltinsBtn = document.getElementById('sb-reset-builtins-btn');
 
-        bindDropTarget(wrap, 'drag-over-sfx', (files) => {
-          if (files && files[0]) assignCustomSfxFile(pad.id, files[0], false);
-        });
+    if (sbUploadBtn && sbUploadInput) {
+      sbUploadBtn.addEventListener('click', () => sbUploadInput.click());
+      sbUploadInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          addCustomSoundboardFiles(e.target.files, false);
+        }
+        e.target.value = '';
+      });
+    }
 
-        wrap.appendChild(playBtn);
-        wrap.appendChild(loadBtn);
-        wrap.appendChild(fileInput);
-        grid.appendChild(wrap);
-        sfxPadEls[pad.id] = wrap;
+    if (sbDropzone) {
+      sbDropzone.addEventListener('click', () => {
+        if (sbUploadInput) sbUploadInput.click();
+      });
+      bindDropTarget(sbDropzone, 'drag-over-sfx', (files) => {
+        addCustomSoundboardFiles(files, false);
+      });
+    }
+
+    if (sbMasterVolSlider && sbMasterVolPct) {
+      sbMasterVolSlider.addEventListener('input', (e) => {
+        sfxMasterVolume = parseFloat(e.target.value);
+        sbMasterVolPct.textContent = Math.round(sfxMasterVolume * 100) + '%';
+        syncSfxPlayingVolumes();
+      });
+    }
+
+    if (sbOverlapBtn) {
+      sbOverlapBtn.addEventListener('click', () => {
+        sfxAllowOverlap = !sfxAllowOverlap;
+        sbOverlapBtn.textContent = sfxAllowOverlap ? 'Mode: OVERLAP' : 'Mode: SINGLE';
+        sbOverlapBtn.classList.toggle('hdr-btn-blue', sfxAllowOverlap);
+        showToast(
+          sfxAllowOverlap
+            ? 'Soundboard Overlap ON: multiple SFX can play together.'
+            : 'Soundboard Single Mode: playing a new SFX stops previous ones.',
+          'info'
+        );
+      });
+    }
+
+    if (sbResetBuiltinsBtn) {
+      sbResetBuiltinsBtn.addEventListener('click', () => {
+        resetAllSfxPadsToDefault(true);
+        showToast('Restored all 6 built-in stage SFX pads to defaults.', 'info');
       });
     }
 
@@ -7091,9 +7979,13 @@
       }
 
       if (cachedSfxFiles.length > 0) {
-        cachedSfxFiles.forEach(entry => {
-          if (entry && entry.file && entry.padId) {
-            assignCustomSfxFile(entry.padId, entry.file, true);
+        const sortedSfx = cachedSfxFiles.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        sortedSfx.forEach(entry => {
+          if (!entry || !entry.file || !entry.padId) return;
+          if (entry.isCustomPad || typeof entry.padId === 'string') {
+            addCustomSoundboardFiles([entry.file], true, entry);
+          } else {
+            assignCustomSfxFile(entry.padId, entry.file, true, entry.label, entry.loop);
           }
         });
       }
