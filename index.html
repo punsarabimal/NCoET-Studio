@@ -2262,13 +2262,20 @@
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
         box-shadow: 6px 0 28px rgba(0, 0, 0, 0.85);
-        transform: translateX(0);
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.18s ease, visibility 0.18s ease;
       }
 
       .left-sidebar.collapsed {
         width: 280px;
-        transform: translateX(-105%);
-        pointer-events: none;
+      }
+
+      .left-sidebar.mobile-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
       }
 
       .left-sidebar .sb-section-head {
@@ -3287,19 +3294,27 @@
     }
 
     function syncSidebarState(forceCollapsed) {
-      if (typeof forceCollapsed === 'boolean') {
-        leftSidebar.classList.toggle('collapsed', forceCollapsed);
+      if (isMobileViewport()) {
+        if (typeof forceCollapsed === 'boolean') {
+          leftSidebar.classList.toggle('mobile-open', !forceCollapsed);
+        }
+        const isOpen = leftSidebar.classList.contains('mobile-open');
+        sidebarBackdrop.classList.toggle('active', isOpen);
+      } else {
+        leftSidebar.classList.remove('mobile-open');
+        if (typeof forceCollapsed === 'boolean') {
+          leftSidebar.classList.toggle('collapsed', forceCollapsed);
+        }
+        sidebarBackdrop.classList.remove('active');
       }
-      const isOpen = !leftSidebar.classList.contains('collapsed');
-      sidebarBackdrop.classList.toggle('active', isMobileViewport() && isOpen);
-    }
-
-    if (isMobileViewport()) {
-      leftSidebar.classList.add('collapsed');
     }
 
     document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
-      leftSidebar.classList.toggle('collapsed');
+      if (isMobileViewport()) {
+        leftSidebar.classList.toggle('mobile-open');
+      } else {
+        leftSidebar.classList.toggle('collapsed');
+      }
       syncSidebarState();
     });
 
@@ -7936,7 +7951,7 @@
         if (saveShowModal.classList.contains('active')) closeSaveShowModal();
         if (confirmDeleteModal.classList.contains('active')) closeDeleteModal();
         if (linkModal.classList.contains('active')) linkModal.classList.remove('active');
-        if (isMobileViewport() && !leftSidebar.classList.contains('collapsed')) syncSidebarState(true);
+        if (isMobileViewport() && leftSidebar.classList.contains('mobile-open')) syncSidebarState(true);
         const consoleTabBtn = document.querySelector('[data-tab="tab-console"]');
         if (consoleTabBtn) consoleTabBtn.click();
       }
