@@ -1,4 +1,3 @@
-cat << 'EOF' > sw.js
 const CACHE_NAME = 'stagecast-pro-offline-v1';
 const ASSETS_TO_CACHE = [
   './',
@@ -47,5 +46,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
-EOF
 

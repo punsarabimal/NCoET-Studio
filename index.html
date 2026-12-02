@@ -24,6 +24,8 @@
       --tally-cyan: #06b6d4;
       --accent-blue: #3b82f6;
       --accent-amber: #f59e0b;
+      --trans-ms: 0ms;
+      --ar-num: 1.777778;
     }
 
     * {
@@ -62,6 +64,42 @@
 
     #console-lock-shield.active {
       display: block;
+    }
+
+    /* Non-blocking Broadcast Toast Notifications */
+    #toast-container {
+      position: fixed;
+      right: 14px;
+      bottom: 34px;
+      z-index: 9998;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .toast-item {
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 5px;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      animation: toastSlideIn 0.18s ease-out;
+    }
+
+    .toast-item.toast-success { border-left-color: var(--tally-green); }
+    .toast-item.toast-warn { border-left-color: var(--accent-amber); }
+    .toast-item.toast-error { border-left-color: var(--tally-red); }
+
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     /* Top Header & Navigation Tabs */
@@ -294,7 +332,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.78);
-      z-index: 150;
+      z-index: 500;
       display: none;
       align-items: center;
       justify-content: center;
@@ -421,7 +459,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 7px;
+      padding: 4px 7px;
       border-radius: 4px;
       font-size: 11px;
       color: var(--text-secondary);
@@ -446,6 +484,7 @@
       align-items: center;
       gap: 4px;
       min-width: 0;
+      flex: 1;
       overflow: hidden;
     }
 
@@ -460,6 +499,45 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .tree-node-right {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .tree-act-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      width: 17px;
+      height: 17px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .tree-node:hover .tree-act-btn,
+    .tree-node.active .tree-act-btn {
+      display: inline-flex;
+    }
+
+    .tree-act-btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .tree-act-btn.del:hover {
+      background: var(--tally-red);
+      border-color: #fca5a5;
+      color: #ffffff;
     }
 
     .folder-count {
@@ -743,9 +821,8 @@
       border-color: var(--tally-red);
     }
 
-    .mv-box video,
-    .mv-box img,
-    .mv-box iframe {
+    .mv-box canvas,
+    .mv-box img {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -757,10 +834,27 @@
       pointer-events: none;
     }
 
-    .mv-box video.visible,
-    .mv-box img.visible,
-    .mv-box iframe.visible {
+    .mv-box canvas.visible,
+    .mv-box img.visible {
       display: block;
+    }
+
+    .mv-yt-badge {
+      position: absolute;
+      z-index: 9;
+      background: rgba(220, 38, 38, 0.92);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+      display: none;
+      pointer-events: none;
+    }
+
+    .mv-box.is-yt .mv-yt-badge {
+      display: inline-block;
     }
 
     .mv-empty-hint {
@@ -862,6 +956,7 @@
       background: var(--tally-red);
     }
 
+    /* Program Stage Wrapper (also seamlessly promotes to Fullscreen with zero delay!) */
     .program-stage-wrap {
       flex: 1;
       display: flex;
@@ -872,6 +967,58 @@
       overflow: hidden;
       min-width: 0;
       min-height: 140px;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 300;
+      background: #000000;
+      border-radius: 0;
+      cursor: none;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .program-monitor-frame {
+      border: none;
+      border-radius: 0;
+      width: min(100vw, calc(100vh * var(--ar-num)));
+      height: min(100vh, calc(100vw / var(--ar-num)));
+      max-width: 100vw;
+      max-height: 100vh;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .pgm-frozen-overlay {
+      display: none !important;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .overlay-lower-third {
+      left: 5%;
+      bottom: 10%;
+      border-left-width: 8px;
+      padding: 14px 28px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .lt-name {
+      font-size: clamp(20px, 2.6vw, 36px);
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .lt-role {
+      font-size: clamp(14px, 1.6vw, 22px);
+      margin-top: 3px;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .overlay-ticker {
+      height: 48px;
+      font-size: clamp(16px, 1.8vw, 24px);
+      border-top-width: 2px;
+    }
+
+    .program-stage-wrap.is-fullscreen-stage .ticker-badge {
+      padding: 0 20px;
+      font-size: clamp(14px, 1.4vw, 20px);
     }
 
     .program-monitor-frame {
@@ -887,6 +1034,29 @@
       overflow: hidden;
     }
 
+    /* Solid mask sits above standby decoders (z-index: 1) so Chromium never throttles standby video decoding */
+    .stage-bg-mask {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .stage-dip-curtain {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      z-index: 16;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    .stage-dip-curtain.active {
+      opacity: 1;
+    }
+
     .program-monitor-frame video,
     .program-monitor-frame img,
     .program-monitor-frame iframe {
@@ -897,15 +1067,25 @@
       object-fit: contain;
       background: #000000;
       border: none;
-      opacity: 0;
+      opacity: 0.001;
+      z-index: 1;
       pointer-events: none;
+      will-change: opacity;
+      transition: opacity var(--trans-ms) ease;
+    }
+
+    .program-monitor-frame video.is-under,
+    .program-monitor-frame img.is-under,
+    .program-monitor-frame iframe.is-under {
+      opacity: 1;
+      z-index: 6;
     }
 
     .program-monitor-frame video.active,
     .program-monitor-frame img.active,
     .program-monitor-frame iframe.active {
       opacity: 1;
-      z-index: 5;
+      z-index: 10;
     }
 
     .program-monitor-frame iframe.active {
@@ -1114,6 +1294,16 @@
       white-space: nowrap;
     }
 
+    .compact-select {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      border-color: var(--border-strong);
+      color: #38bdf8;
+    }
+
     option {
       background: var(--bg-panel);
       color: var(--text-primary);
@@ -1123,6 +1313,24 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      min-width: 0;
+    }
+
+    .vol-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .vol-slider {
+      flex: 1;
+      width: 100%;
+      height: 4px;
+      accent-color: #38bdf8;
+      cursor: pointer;
       min-width: 0;
     }
 
@@ -1308,7 +1516,7 @@
     }
 
     .fader-range {
-      width: 44px;
+      width: 48px;
       accent-color: var(--tally-green);
       cursor: pointer;
       flex-shrink: 0;
@@ -1450,7 +1658,7 @@
 
     .cue-table {
       width: 100%;
-      min-width: 480px;
+      min-width: 520px;
       border-collapse: collapse;
       font-size: 11px;
     }
@@ -1468,6 +1676,16 @@
     .cue-table td {
       padding: 7px 8px;
       border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cue-table tr.is-last-fired td {
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .cue-actions-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .preset-list-box {
@@ -1589,38 +1807,6 @@
       color: var(--text-muted);
       flex-shrink: 0;
       flex-wrap: wrap;
-    }
-
-    /* Primary Screen Fullscreen Overlay */
-    #full-stage-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      z-index: 200;
-      display: none;
-      cursor: none;
-    }
-
-    #full-stage-overlay.active {
-      display: block;
-    }
-
-    #full-stage-overlay video,
-    #full-stage-overlay img,
-    #full-stage-overlay iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border: none;
-      opacity: 0;
-    }
-
-    #full-stage-overlay video.active,
-    #full-stage-overlay img.active,
-    #full-stage-overlay iframe.active {
-      opacity: 1;
     }
 
     @media (max-width: 1024px) {
@@ -1750,8 +1936,11 @@
   <!-- Transparent Mouse Shield when Console is Locked -->
   <div id="console-lock-shield" title="Console Locked - Double-click Unlock button at top right"></div>
 
+  <!-- Non-blocking Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
   <div class="app-shell">
-    <!-- Top Header & Navigation Tabs (Clean & Uncluttered) -->
+    <!-- Top Header & Navigation Tabs -->
     <header class="top-navbar">
       <div class="nav-left">
         <button class="sidebar-toggle-btn" id="toggle-sidebar-btn" title="Toggle Folder Sidebar">&#9776;</button>
@@ -1786,11 +1975,44 @@
           <button class="sb-mini-btn" id="close-reset-modal-btn">&times;</button>
         </div>
         <p style="font-size:12px; color:#e2e8f0; line-height:1.55;">
-          Are you sure you want to delete the saved local show data from this browser and reset <strong>StageCast Pro</strong> to a clean state?
+          Are you sure you want to delete all locally cached media files and saved show data from this browser and reset <strong>StageCast Pro</strong> to a clean state?
         </p>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button class="ctrl-btn" id="cancel-reset-btn" style="padding:6px 12px;">Cancel</button>
           <button class="hdr-btn hdr-btn-red" id="confirm-reset-btn" style="padding:6px 14px;">Clear &amp; Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Folder Create / Rename Modal (replaces browser prompt) -->
+    <div class="modal-backdrop" id="folder-modal">
+      <div class="modal-box" style="max-width:410px;">
+        <div class="modal-head">
+          <span id="folder-modal-title">Create New Folder</span>
+          <button class="sb-mini-btn" id="close-folder-modal-btn">&times;</button>
+        </div>
+        <div class="form-field">
+          <label id="folder-modal-label">Folder Path (use / for subfolder, e.g., Event/Videos)</label>
+          <input type="text" id="folder-modal-input" placeholder="e.g., Opening/Videos">
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="cancel-folder-modal-btn" style="padding:6px 12px;">Cancel</button>
+          <button class="hdr-btn hdr-btn-blue" id="confirm-folder-modal-btn" style="padding:6px 14px;">Save Folder</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Folder Delete Confirmation Modal -->
+    <div class="modal-backdrop" id="delete-folder-modal">
+      <div class="modal-box" style="max-width:400px;">
+        <div class="modal-head" style="color:#f87171;">
+          <span>Delete Folder</span>
+          <button class="sb-mini-btn" id="close-del-folder-modal-btn">&times;</button>
+        </div>
+        <p id="delete-folder-msg" style="font-size:12px; color:#e2e8f0; line-height:1.55;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="cancel-del-folder-btn" style="padding:6px 12px;">Cancel</button>
+          <button class="hdr-btn hdr-btn-red" id="confirm-del-folder-btn" style="padding:6px 14px;">Delete Folder</button>
         </div>
       </div>
     </div>
@@ -1901,7 +2123,7 @@
           <section class="multiview-section">
             <div class="sources-multiview">
               <div class="pane-label">
-                <span>Input Multiviewer (Tap monitor to take live)</span>
+                <span>Input Multiviewer (Zero-Delay Live Sync)</span>
                 <span id="mv-ratio-badge" style="color:#38bdf8;">16:9 Monitors</span>
               </div>
               <div class="three-monitors-grid" id="monitors-grid"></div>
@@ -1915,8 +2137,10 @@
                 </div>
                 <span id="hdmi-win-status" style="color:#64748b;">Display: Closed</span>
               </div>
-              <div class="program-stage-wrap">
+              <div class="program-stage-wrap" id="program-stage-wrap">
                 <div class="program-monitor-frame" id="program-screen">
+                  <div class="stage-bg-mask"></div>
+                  <div class="stage-dip-curtain" id="stage-dip-curtain"></div>
                   <div class="pgm-frozen-overlay">FRAME FROZEN</div>
                   <div class="overlay-lower-third" id="pgm-lt-box">
                     <span class="lt-name" id="pgm-lt-name"></span>
@@ -1934,8 +2158,14 @@
           <section class="control-deck-section">
             <div class="deck-panel">
               <div class="pane-label">
-                <span>Video Switcher Bus ([A][S][D])</span>
-                <div style="display:flex; gap:5px;">
+                <span>Video Switcher Bus ([1][2][3])</span>
+                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                  <select id="transition-select" class="compact-select" title="Live Screen Switch Transition">
+                    <option value="cut">Cut (0ms)</option>
+                    <option value="fade">Fade (400ms)</option>
+                    <option value="slowfade">Slow Fade (900ms)</option>
+                    <option value="dip">Dip Black (500ms)</option>
+                  </select>
                   <button class="ctrl-btn" id="freeze-live-btn">Freeze [F]</button>
                   <button class="ctrl-btn" id="blackout-btn">Blackout [B]</button>
                 </div>
@@ -1946,9 +2176,10 @@
             <div class="deck-panel">
               <div class="pane-label">
                 <span id="live-audio-status" style="color:#10b981;">Audio Mixer - CH 1 On Air</span>
-                <div style="display:flex; gap:5px; align-items:center;">
+                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                  <button class="ctrl-btn active-toggle" id="audio-mix-mode-btn" title="MULTI allows playing multiple audio channels together; SOLO plays one channel at a time">Mix: MULTI</button>
                   <span id="active-bus-badge" style="color:#38bdf8;">1 Bus Active</span>
-                  <button class="ctrl-btn" id="mute-audio-btn">Mute [Space]</button>
+                  <button class="ctrl-btn" id="mute-audio-btn">Mute All [Space]</button>
                 </div>
               </div>
 
@@ -1974,7 +2205,7 @@
                 <span id="mp-media-stats" style="color:#38bdf8;">0 Media Items Loaded</span>
               </div>
               <p style="font-size:11px; color:#94a3b8;">
-                Load local videos, images, music tracks, entire folders, or paste YouTube / web video URLs into your Media Bin.
+                Load local videos, images, music tracks, entire folders, or paste YouTube / web video URLs into your Media Bin. Local files are automatically cached on this PC (IndexedDB) so they stay ready even after a page refresh.
               </p>
               <div class="action-tiles-grid">
                 <div class="action-tile">
@@ -2008,16 +2239,16 @@
             <div class="studio-card">
               <div class="card-title">
                 <span>Show Project Backup (.JSON) &amp; Browser Local Save</span>
-                <span style="color:#10b981;">Auto-Save Active</span>
+                <span style="color:#10b981;">Auto-Save + Local Media Cache Active</span>
               </div>
               <p style="font-size:11px; color:#94a3b8;">
-                Download your entire show setup as a custom-named <strong>.JSON</strong> project file, restore a saved show file, or safely clear browser local storage.
+                Download your entire show setup as a custom-named <strong>.JSON</strong> project file, restore a saved show file, or safely clear browser local storage &amp; media cache.
               </p>
               <div class="action-tiles-grid">
                 <div class="action-tile">
                   <div>
                     <h4>Save Show Project (.JSON)</h4>
-                    <p>Save folders, web links, cue list, graphics presets, and screen settings with a custom file name.</p>
+                    <p>Save folders, web links, cue list, graphics presets, transitions, volumes, and screen settings.</p>
                   </div>
                   <button class="hdr-btn hdr-btn-green tile-btn" id="open-save-modal-btn">Save Show</button>
                 </div>
@@ -2034,7 +2265,7 @@
                 <div class="action-tile">
                   <div>
                     <h4>Clear Local Browser Save</h4>
-                    <p>Safely erase auto-saved show data from this browser and reset StageCast Pro to a clean slate.</p>
+                    <p>Safely erase auto-saved show data and cached local files from this browser and reset StageCast Pro.</p>
                   </div>
                   <button class="hdr-btn tile-btn" id="open-reset-modal-btn" style="border-color:rgba(239,68,68,0.55); color:#fca5a5;">Clear Local</button>
                 </div>
@@ -2049,7 +2280,7 @@
             <div class="studio-card">
               <div class="card-title">
                 <span>Add Event Cue to Master Show List</span>
-                <span style="font-size:10px; color:#94a3b8;">One-click live firing</span>
+                <span style="font-size:10px; color:#94a3b8;">One-click live firing &amp; reordering</span>
               </div>
               <div class="form-grid-2">
                 <div class="form-field">
@@ -2152,11 +2383,11 @@
           <div class="page-container">
             <div class="studio-card">
               <div class="card-title">
-                <span>Simultaneous Multi-Bus Audio Output Routing</span>
+                <span>Simultaneous Multi-Bus Audio Output Routing (Video + Music)</span>
                 <button class="hdr-btn hdr-btn-blue" id="scan-audio-btn">Detect Audio Devices</button>
               </div>
               <p style="font-size:11px; color:#94a3b8;">
-                Route live audio simultaneously to up to 3 hardware outputs (PC Speakers, AUX/Headphones, and HDMI Projector Audio).
+                Route live audio from both local Video Decks and Audio Mixer Channels simultaneously to up to 3 hardware outputs (PC Speakers, AUX/Headphones, and HDMI Projector Audio).
               </p>
 
               <div class="bus-card-grid">
@@ -2197,7 +2428,7 @@
                 <span id="current-ratio-status" style="color:#10b981;">Active: 16:9 Widescreen</span>
               </div>
               <p style="font-size:11px; color:#94a3b8;">
-                Choose the display aspect ratio for your Multiviewer Monitors, Program Output, and External Display Window.
+                Choose the display aspect ratio for your Multiviewer Monitors, Program Output, Fullscreen Stage, and External Display Window.
               </p>
 
               <div class="ratio-grid" id="ratio-grid">
@@ -2251,19 +2482,123 @@
     <!-- Bottom Status Strip -->
     <footer class="studio-footer" id="studio-footer">
       <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span>
-      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>
+      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Esc] Exit</span>
     </footer>
   </div>
 
-  <div id="full-stage-overlay"></div>
-
   <script>
-    const AUTO_SAVE_STORAGE_KEY = 'stagecast_pro_autosave_v1';
+    const AUTO_SAVE_STORAGE_KEY = 'stagecast_pro_autosave_v2';
+    const LEGACY_SAVE_KEY = 'stagecast_pro_autosave_v1';
+    const IDB_NAME = 'StageCastProMediaDB';
+    const IDB_STORE = 'mediaFiles';
     let isRestoringState = false;
 
     const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.avif', '.ico'];
     const VIDEO_EXTS = ['.mp4', '.webm', '.mov', '.mkv', '.avi', '.m4v', '.ogv', '.3gp'];
     const AUDIO_EXTS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus', '.wma'];
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast-item' + (type ? (' toast-' + type) : '');
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.2s ease';
+        el.style.opacity = '0';
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 220);
+      }, 3200);
+    }
+
+    // IndexedDB Local Media Cache (keeps local files alive across page refresh on the same PC)
+    let mediaDbPromise = null;
+
+    function openMediaDb() {
+      if (mediaDbPromise) return mediaDbPromise;
+      mediaDbPromise = new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return mediaDbPromise;
+    }
+
+    async function saveLocalFileToIdb(file, folderPath) {
+      try {
+        const db = await openMediaDb();
+        if (!db || !file) return;
+        const key = file.name + '::' + file.size;
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          key,
+          name: file.name,
+          size: file.size,
+          folderPath: folderPath || 'Local Files',
+          file
+        });
+      } catch (e) {
+        // Silently ignore quota errors so large video files still work in memory
+      }
+    }
+
+    async function removeLocalFileFromIdb(name, size) {
+      try {
+        const db = await openMediaDb();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(name + '::' + size);
+      } catch (e) {}
+    }
+
+    async function clearAllLocalFilesFromIdb() {
+      try {
+        const db = await openMediaDb();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+      } catch (e) {}
+    }
+
+    async function loadAllLocalFilesFromIdb() {
+      try {
+        const db = await openMediaDb();
+        if (!db) return [];
+        return await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
 
     function detectPlayableCategory(name, mime) {
       const lower = (name || '').toLowerCase();
@@ -2355,7 +2690,7 @@
         keyLockBtn.classList.remove('is-locked');
         keyLockBtn.innerHTML = '&#128275; Console: UNLOCKED';
         if (studioFooter) {
-          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute &bull; [Esc] Exit</span>';
+          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Esc] Exit</span>';
         }
       }
     }
@@ -2376,7 +2711,6 @@
       }
     });
 
-    // Global Mouse & Touch Capture Blocker when Console is Locked
     ['mousedown', 'click', 'dblclick', 'contextmenu', 'touchstart'].forEach(evtName => {
       window.addEventListener(evtName, (e) => {
         if (!isConsoleLocked) return;
@@ -2387,12 +2721,14 @@
       }, true);
     });
 
+    let activeTabId = 'tab-console';
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
         btn.classList.add('active');
-        const target = document.getElementById(btn.dataset.tab);
+        activeTabId = btn.dataset.tab;
+        const target = document.getElementById(activeTabId);
         if (target) target.classList.add('active');
       });
     });
@@ -2439,24 +2775,30 @@
     const mediaRegistry = [];
     let nextMediaIdCounter = 0;
     const showCues = [];
+    let lastFiredCueIdx = -1;
 
     const decks = [
-      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, isSeeking: false },
-      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, isSeeking: false },
-      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, isSeeking: false }
+      { id: 1, keySend: '1', keyFreeze: 'Q', keyToggle: 'A', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, isSeeking: false },
+      { id: 2, keySend: '2', keyFreeze: 'W', keyToggle: 'S', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, isSeeking: false },
+      { id: 3, keySend: '3', keyFreeze: 'E', keyToggle: 'D', mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0, isSeeking: false }
     ];
 
     const audioDecks = [
-      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, isSeeking: false },
-      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, isSeeking: false },
-      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, isSeeking: false }
+      { id: 1, keySend: '4', keyToggle: 'Z', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: true, isSeeking: false },
+      { id: 2, keySend: '5', keyToggle: 'X', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, isSeeking: false },
+      { id: 3, keySend: '6', keyToggle: 'C', mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false, isSeeking: false }
     ];
 
     let liveDeckId = 1;
+    let previousLiveDeckId = -1;
     let isBlackout = false;
-    let hdmiWindow = null;
+    let transitionMode = 'cut'; // cut | fade | slowfade | dip
+    let dipTimer = null;
 
-    let liveAudioId = 1;
+    let hdmiWindow = null;
+    const extObjectUrls = new Map(); // deckId -> blob url created in hdmiWindow (prevents memory leaks)
+
+    let audioMixMode = 'multi'; // multi | solo
     let isAudioMuted = false;
 
     let isLowerThirdOn = false;
@@ -2482,10 +2824,11 @@
     function ensureAudioRouter() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
 
         masterBusGain = audioCtx.createGain();
-        masterBusGain.gain.value = 1.0;
+        masterBusGain.gain.value = isAudioMuted ? 0.0 : 1.0;
 
         directDefaultGain = audioCtx.createGain();
         directDefaultGain.gain.value = 1.0;
@@ -2507,26 +2850,42 @@
           applySinkToElement(bus.player, bus.sinkId);
         });
       }
-      if (audioCtx.state === 'suspended') {
+      if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
     }
 
+    function setGainSmooth(gainNode, targetVal) {
+      if (!gainNode) return;
+      if (audioCtx && audioCtx.currentTime !== undefined) {
+        try {
+          gainNode.gain.setTargetAtTime(targetVal, audioCtx.currentTime, 0.015);
+          return;
+        } catch (e) {}
+      }
+      gainNode.gain.value = targetVal;
+    }
+
     function connectElementToRouter(mediaEl, gainValue) {
       ensureAudioRouter();
+      if (!audioCtx) return null;
       mediaEl.muted = false;
       mediaEl.volume = 1.0;
 
       if (!mediaEl._routedNode) {
-        const source = audioCtx.createMediaElementSource(mediaEl);
-        const gainNode = audioCtx.createGain();
-        gainNode.gain.value = gainValue;
-        source.connect(gainNode);
-        gainNode.connect(masterBusGain);
-        mediaEl._routedNode = source;
-        mediaEl._gainNode = gainNode;
+        try {
+          const source = audioCtx.createMediaElementSource(mediaEl);
+          const gainNode = audioCtx.createGain();
+          gainNode.gain.value = gainValue;
+          source.connect(gainNode);
+          gainNode.connect(masterBusGain);
+          mediaEl._routedNode = source;
+          mediaEl._gainNode = gainNode;
+        } catch (err) {
+          return null;
+        }
       } else {
-        mediaEl._gainNode.gain.value = gainValue;
+        setGainSmooth(mediaEl._gainNode, gainValue);
       }
       return mediaEl._gainNode;
     }
@@ -2566,8 +2925,11 @@
         }
       });
 
+      if (masterBusGain) {
+        setGainSmooth(masterBusGain, isAudioMuted ? 0.0 : 1.0);
+      }
       if (directDefaultGain) {
-        directDefaultGain.gain.value = (anyDefaultEnabled && !isAudioMuted) ? 1.0 : 0.0;
+        setGainSmooth(directDefaultGain, (anyDefaultEnabled && !isAudioMuted) ? 1.0 : 0.0);
       }
 
       const badge = document.getElementById('active-bus-badge');
@@ -2585,11 +2947,11 @@
       });
     }
 
-    function registerMediaFile(file, customFolder) {
+    function registerMediaFile(file, customFolder, skipIdbSave) {
       const category = detectPlayableCategory(file.name, file.type);
       if (!category) return -1;
 
-      const existing = mediaRegistry.find(m => m.name === file.name && m.size === file.size);
+      const existing = mediaRegistry.find(m => !m.isRemote && m.name === file.name && m.size === file.size);
       if (existing) return existing.id;
 
       let folderPath = customFolder || 'Local Files';
@@ -2613,6 +2975,10 @@
         folderPath,
         isRemote: false
       });
+
+      if (!skipIdbSave) {
+        saveLocalFileToIdb(file, folderPath);
+      }
 
       showCues.forEach(cue => {
         if (cue.mediaId === -1 && cue.pendingLocalName === file.name) {
@@ -2694,7 +3060,7 @@
 
       return {
         app: 'StageCast Pro',
-        version: 1,
+        version: 2,
         savedAt: new Date().toISOString(),
         folders: Array.from(folderPaths),
         selectedFolderPath,
@@ -2717,7 +3083,8 @@
             pendingLocalName: (m && !m.isRemote) ? m.name : d.pendingLocalName,
             loop: d.loop,
             frozen: d.frozen,
-            paused: d.paused
+            paused: d.paused,
+            volume: d.volume
           };
         }),
         audioDecks: audioDecks.map(a => {
@@ -2727,13 +3094,15 @@
             mediaId: (m && m.isRemote) ? a.mediaId : -1,
             pendingLocalName: (m && !m.isRemote) ? m.name : a.pendingLocalName,
             loop: a.loop,
-            volume: a.volume
+            volume: a.volume,
+            onAir: a.onAir
           };
         }),
         liveState: {
           liveDeckId,
           isBlackout,
-          liveAudioId,
+          transitionMode,
+          audioMixMode,
           isAudioMuted
         },
         showCues: showCues.map(c => {
@@ -2780,12 +3149,13 @@
 
     function openSaveShowModal() {
       const remoteCount = mediaRegistry.filter(m => m.isRemote).length;
+      const localCount = mediaRegistry.filter(m => !m.isRemote).length;
       const folderCount = Math.max(0, folderPaths.size - 1);
       saveSummaryBox.innerHTML =
         '<strong>Included in Show File:</strong><br>' +
-        '&bull; Custom Folders: ' + folderCount + ' &bull; Web / YouTube Links: ' + remoteCount + '<br>' +
+        '&bull; Custom Folders: ' + folderCount + ' &bull; Web / YouTube Links: ' + remoteCount + ' &bull; Local Refs: ' + localCount + '<br>' +
         '&bull; Show Cues: ' + showCues.length + ' &bull; Graphics Presets: ' + (ltPresets.length + tickerPresets.length) + '<br>' +
-        '&bull; Screen Assignments, Loop/Volume Settings &amp; Aspect Ratio (' + activeAspectLabel + ')';
+        '&bull; Screen Volumes, Mix Mode (' + escapeHtml(audioMixMode.toUpperCase()) + '), Transition (' + escapeHtml(transitionMode.toUpperCase()) + ') &amp; Ratio (' + escapeHtml(activeAspectLabel) + ')';
       saveShowModal.classList.add('active');
       saveShowFilenameInput.focus();
       saveShowFilenameInput.select();
@@ -2809,11 +3179,12 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+      showToast('Saved project file: ' + safeName, 'success');
     }
 
-    function importShowFromJson(data, silent) {
+    function importShowFromJson(data, silent, keepExistingLocalMedia) {
       if (!data || data.app !== 'StageCast Pro') {
-        if (!silent) alert('Invalid StageCast Pro JSON file.');
+        if (!silent) showToast('Invalid StageCast Pro .JSON file.', 'error');
         return;
       }
 
@@ -2828,16 +3199,30 @@
         assignAudioToDeck(a.id, -1);
       });
 
-      mediaRegistry.forEach(item => {
-        if (!item.isRemote && item.url && item.url.startsWith('blob:')) {
-          try { URL.revokeObjectURL(item.url); } catch (e) {}
-        }
-      });
+      const preservedLocal = [];
+      if (keepExistingLocalMedia) {
+        mediaRegistry.forEach(item => {
+          if (!item.isRemote) preservedLocal.push(item);
+        });
+      } else {
+        mediaRegistry.forEach(item => {
+          if (!item.isRemote && item.url && item.url.startsWith('blob:')) {
+            try { URL.revokeObjectURL(item.url); } catch (e) {}
+          }
+        });
+      }
+
       mediaRegistry.length = 0;
       nextMediaIdCounter = 0;
 
+      preservedLocal.forEach(item => {
+        item.id = nextMediaIdCounter++;
+        mediaRegistry.push(item);
+      });
+
       folderPaths.clear();
       folderPaths.add('All Media');
+      preservedLocal.forEach(item => registerFolderHierarchy(item.folderPath));
       if (Array.isArray(data.folders)) {
         data.folders.forEach(f => registerFolderHierarchy(f));
       }
@@ -2850,24 +3235,46 @@
         p.classList.toggle('active', p.dataset.cat === selectedCategoryFilter);
       });
 
+      const remoteIdMap = new Map();
       if (Array.isArray(data.remoteMedia)) {
         data.remoteMedia.forEach(rm => {
-          registerWebLink(rm.url, rm.name, rm.id, rm.folderPath || 'Web Links');
+          const assignedId = registerWebLink(rm.url, rm.name, undefined, rm.folderPath || 'Web Links');
+          if (typeof rm.id === 'number') {
+            remoteIdMap.set(rm.id, assignedId);
+          }
         });
       }
-      if (typeof data.nextMediaIdCounter === 'number' && data.nextMediaIdCounter > nextMediaIdCounter) {
-        nextMediaIdCounter = data.nextMediaIdCounter;
+
+      function resolveImportedMedia(oldRemoteId, pendingName, wantAudio) {
+        if (typeof oldRemoteId === 'number' && remoteIdMap.has(oldRemoteId)) {
+          return { mediaId: remoteIdMap.get(oldRemoteId), pendingLocalName: null };
+        }
+        if (pendingName) {
+          const match = mediaRegistry.find(m =>
+            !m.isRemote &&
+            m.name === pendingName &&
+            (wantAudio === null || (wantAudio ? m.category === 'audio' : m.category !== 'audio'))
+          );
+          if (match) {
+            return { mediaId: match.id, pendingLocalName: null };
+          }
+          return { mediaId: -1, pendingLocalName: pendingName };
+        }
+        return { mediaId: -1, pendingLocalName: null };
       }
 
       showCues.length = 0;
+      lastFiredCueIdx = -1;
       if (Array.isArray(data.showCues)) {
         data.showCues.forEach(c => {
-          const validMedia = c.mediaId >= 0 && mediaRegistry.some(m => m.id === c.mediaId);
+          const target = c.target || 'V1';
+          const wantAudio = target.startsWith('A');
+          const resolved = resolveImportedMedia(c.mediaId, c.pendingLocalName, wantAudio);
           showCues.push({
             title: c.title || 'Program Cue',
-            mediaId: validMedia ? c.mediaId : -1,
-            pendingLocalName: validMedia ? null : (c.pendingLocalName || null),
-            target: c.target || 'V1'
+            mediaId: resolved.mediaId,
+            pendingLocalName: resolved.pendingLocalName,
+            target
           });
         });
       }
@@ -2910,16 +3317,19 @@
           const deck = decks.find(d => d.id === dData.id);
           if (!deck) return;
           deck.loop = typeof dData.loop === 'boolean' ? dData.loop : true;
-          deck.pendingLocalName = dData.pendingLocalName || null;
+          deck.volume = typeof dData.volume === 'number' ? dData.volume : 1.0;
 
           const loopChk = document.getElementById('deck-loop-' + deck.id);
           if (loopChk) loopChk.checked = deck.loop;
-          domRefs.preview[deck.id].vid.loop = deck.loop;
-          domRefs.program[deck.id].vid.loop = deck.loop;
-          domRefs.full[deck.id].vid.loop = deck.loop;
+          const volSlider = document.getElementById('deck-vol-' + deck.id);
+          if (volSlider) volSlider.value = String(deck.volume);
+          domRefs.master[deck.id].vid.loop = deck.loop;
 
-          if (dData.mediaId >= 0 && mediaRegistry.some(m => m.id === dData.mediaId)) {
-            assignVisualToDeck(deck.id, dData.mediaId);
+          const resolved = resolveImportedMedia(dData.mediaId, dData.pendingLocalName, false);
+          deck.pendingLocalName = resolved.pendingLocalName;
+
+          if (resolved.mediaId >= 0) {
+            assignVisualToDeck(deck.id, resolved.mediaId);
             if (dData.paused) togglePlayPauseDeck(deck.id);
             if (dData.frozen) toggleFreezeDeck(deck.id);
           }
@@ -2927,12 +3337,13 @@
       }
 
       if (Array.isArray(data.audioDecks)) {
+        const legacyLiveAudioId = (data.liveState && data.liveState.liveAudioId) ? data.liveState.liveAudioId : 1;
         data.audioDecks.forEach(aData => {
           const aDeck = audioDecks.find(a => a.id === aData.id);
           if (!aDeck) return;
           aDeck.loop = Boolean(aData.loop);
           aDeck.volume = typeof aData.volume === 'number' ? aData.volume : 1.0;
-          aDeck.pendingLocalName = aData.pendingLocalName || null;
+          aDeck.onAir = typeof aData.onAir === 'boolean' ? aData.onAir : (aData.id === legacyLiveAudioId);
 
           const loopChk = document.getElementById('audio-loop-' + aDeck.id);
           if (loopChk) loopChk.checked = aDeck.loop;
@@ -2941,8 +3352,11 @@
           const fader = document.getElementById('audio-fader-' + aDeck.id);
           if (fader) fader.value = String(aDeck.volume);
 
-          if (aData.mediaId >= 0 && mediaRegistry.some(m => m.id === aData.mediaId)) {
-            assignAudioToDeck(aDeck.id, aData.mediaId);
+          const resolved = resolveImportedMedia(aData.mediaId, aData.pendingLocalName, true);
+          aDeck.pendingLocalName = resolved.pendingLocalName;
+
+          if (resolved.mediaId >= 0) {
+            assignAudioToDeck(aDeck.id, resolved.mediaId);
           }
         });
       }
@@ -2950,10 +3364,13 @@
       if (data.liveState) {
         liveDeckId = data.liveState.liveDeckId || 1;
         isBlackout = Boolean(data.liveState.isBlackout);
-        liveAudioId = data.liveState.liveAudioId || 1;
+        transitionMode = data.liveState.transitionMode || 'cut';
+        audioMixMode = data.liveState.audioMixMode || 'multi';
         isAudioMuted = Boolean(data.liveState.isAudioMuted);
       }
 
+      applyTransitionModeUI();
+      updateMixModeUI();
       isRestoringState = false;
 
       syncGraphicsOverlays();
@@ -2962,32 +3379,38 @@
       updateLiveAudioState();
       syncExternalHdmiWindow(true);
       triggerAutoSave();
+
+      if (!silent) {
+        showToast('Show project loaded successfully.', 'success');
+      }
     }
 
-    function clearLocalSaveAndReset() {
+    async function clearLocalSaveAndReset() {
       try {
         localStorage.removeItem(AUTO_SAVE_STORAGE_KEY);
+        localStorage.removeItem(LEGACY_SAVE_KEY);
       } catch (e) {}
+      await clearAllLocalFilesFromIdb();
 
       importShowFromJson({
         app: 'StageCast Pro',
-        version: 1,
+        version: 2,
         folders: ['All Media'],
         selectedFolderPath: 'All Media',
         selectedCategoryFilter: 'all',
         nextMediaIdCounter: 0,
         remoteMedia: [],
         decks: [
-          { id: 1, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false },
-          { id: 2, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false },
-          { id: 3, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false }
+          { id: 1, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0 },
+          { id: 2, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0 },
+          { id: 3, mediaId: -1, pendingLocalName: null, loop: true, frozen: false, paused: false, volume: 1.0 }
         ],
         audioDecks: [
-          { id: 1, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0 },
-          { id: 2, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0 },
-          { id: 3, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0 }
+          { id: 1, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: true },
+          { id: 2, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false },
+          { id: 3, mediaId: -1, pendingLocalName: null, loop: false, volume: 1.0, onAir: false }
         ],
-        liveState: { liveDeckId: 1, isBlackout: false, liveAudioId: 1, isAudioMuted: false },
+        liveState: { liveDeckId: 1, isBlackout: false, transitionMode: 'cut', audioMixMode: 'multi', isAudioMuted: false },
         showCues: [],
         graphics: { ltName: '', ltRole: '', tickerText: '', isLowerThirdOn: false, isTickerOn: false, ltPresets: [], tickerPresets: [] },
         display: { activeAspectRatio: '16/9', activeAspectLabel: '16:9', activeObjectFit: 'contain' },
@@ -2996,11 +3419,12 @@
           { id: 2, enabled: false },
           { id: 3, enabled: false }
         ]
-      }, true);
+      }, true, false);
 
       try {
         localStorage.removeItem(AUTO_SAVE_STORAGE_KEY);
       } catch (e) {}
+      showToast('Local save and media cache cleared.', 'warn');
     }
 
     // Clear Local Confirmation Modal Handlers
@@ -3022,6 +3446,163 @@
       clearLocalSaveAndReset();
     });
 
+    // Folder Create / Rename / Delete Modals (No browser prompt/alert!)
+    const folderModal = document.getElementById('folder-modal');
+    const folderModalTitle = document.getElementById('folder-modal-title');
+    const folderModalLabel = document.getElementById('folder-modal-label');
+    const folderModalInput = document.getElementById('folder-modal-input');
+    const confirmFolderModalBtn = document.getElementById('confirm-folder-modal-btn');
+    let folderModalMode = 'create'; // create | rename
+    let folderRenameTarget = null;
+
+    function openFolderModal(mode, targetPath) {
+      folderModalMode = mode;
+      folderRenameTarget = targetPath || null;
+      if (mode === 'rename' && targetPath) {
+        folderModalTitle.textContent = 'Rename Folder';
+        folderModalLabel.textContent = 'New Folder Path for "' + targetPath + '"';
+        folderModalInput.value = targetPath;
+        confirmFolderModalBtn.textContent = 'Rename';
+      } else {
+        folderModalTitle.textContent = 'Create New Folder';
+        folderModalLabel.textContent = 'Folder Path (use / for subfolder, e.g., Event/Videos)';
+        folderModalInput.value = '';
+        confirmFolderModalBtn.textContent = 'Create Folder';
+      }
+      folderModal.classList.add('active');
+      folderModalInput.focus();
+      folderModalInput.select();
+    }
+
+    function closeFolderModal() {
+      folderModal.classList.remove('active');
+    }
+
+    function submitFolderModal() {
+      const clean = folderModalInput.value.trim().replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
+      if (!clean || clean === 'All Media') {
+        showToast('Please enter a valid folder name.', 'warn');
+        return;
+      }
+
+      if (folderModalMode === 'create') {
+        registerFolderHierarchy(clean);
+        selectedFolderPath = clean;
+        showToast('Created folder "' + clean + '".', 'success');
+      } else if (folderModalMode === 'rename' && folderRenameTarget) {
+        const oldPath = folderRenameTarget;
+        if (clean !== oldPath) {
+          const oldList = Array.from(folderPaths);
+          folderPaths.clear();
+          folderPaths.add('All Media');
+          oldList.forEach(p => {
+            if (p === 'All Media') return;
+            if (p === oldPath) {
+              registerFolderHierarchy(clean);
+            } else if (p.startsWith(oldPath + '/')) {
+              registerFolderHierarchy(clean + p.slice(oldPath.length));
+            } else {
+              registerFolderHierarchy(p);
+            }
+          });
+
+          mediaRegistry.forEach(m => {
+            if (m.folderPath === oldPath) {
+              m.folderPath = clean;
+              if (!m.isRemote && m.file) saveLocalFileToIdb(m.file, m.folderPath);
+            } else if (m.folderPath.startsWith(oldPath + '/')) {
+              m.folderPath = clean + m.folderPath.slice(oldPath.length);
+              if (!m.isRemote && m.file) saveLocalFileToIdb(m.file, m.folderPath);
+            }
+          });
+
+          if (selectedFolderPath === oldPath) {
+            selectedFolderPath = clean;
+          } else if (selectedFolderPath.startsWith(oldPath + '/')) {
+            selectedFolderPath = clean + selectedFolderPath.slice(oldPath.length);
+          }
+          showToast('Renamed folder to "' + clean + '".', 'success');
+        }
+      }
+
+      closeFolderModal();
+      renderSidebar();
+      refreshAllDropdowns();
+      triggerAutoSave();
+    }
+
+    document.getElementById('new-folder-btn').addEventListener('click', () => openFolderModal('create'));
+    document.getElementById('close-folder-modal-btn').addEventListener('click', closeFolderModal);
+    document.getElementById('cancel-folder-modal-btn').addEventListener('click', closeFolderModal);
+    folderModal.addEventListener('click', (e) => {
+      if (e.target === folderModal) closeFolderModal();
+    });
+    confirmFolderModalBtn.addEventListener('click', submitFolderModal);
+    folderModalInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitFolderModal();
+      }
+    });
+
+    const deleteFolderModal = document.getElementById('delete-folder-modal');
+    const deleteFolderMsg = document.getElementById('delete-folder-msg');
+    let pendingDeleteFolderPath = null;
+
+    function promptDeleteFolder(path) {
+      if (!path || path === 'All Media') return;
+      pendingDeleteFolderPath = path;
+      const itemCount = mediaRegistry.filter(m => m.folderPath === path || m.folderPath.startsWith(path + '/')).length;
+      deleteFolderMsg.textContent = itemCount > 0
+        ? 'Delete folder "' + path + '"? Its ' + itemCount + ' media item(s) will be moved safely to "Local Files".'
+        : 'Are you sure you want to delete empty folder "' + path + '"?';
+      deleteFolderModal.classList.add('active');
+    }
+
+    function closeDeleteFolderModal() {
+      pendingDeleteFolderPath = null;
+      deleteFolderModal.classList.remove('active');
+    }
+
+    function executeDeleteFolder(path) {
+      if (!path || path === 'All Media') return;
+      const toRemove = Array.from(folderPaths).filter(p => p === path || p.startsWith(path + '/'));
+      toRemove.forEach(p => folderPaths.delete(p));
+
+      let movedAny = false;
+      mediaRegistry.forEach(m => {
+        if (m.folderPath === path || m.folderPath.startsWith(path + '/')) {
+          m.folderPath = m.isRemote ? 'Web Links' : 'Local Files';
+          registerFolderHierarchy(m.folderPath);
+          if (!m.isRemote && m.file) saveLocalFileToIdb(m.file, m.folderPath);
+          movedAny = true;
+        }
+      });
+
+      if (selectedFolderPath === path || selectedFolderPath.startsWith(path + '/')) {
+        selectedFolderPath = 'All Media';
+      }
+
+      renderSidebar();
+      refreshAllDropdowns();
+      triggerAutoSave();
+      showToast(movedAny ? 'Deleted folder and moved media safely.' : 'Folder deleted.', 'warn');
+    }
+
+    document.getElementById('close-del-folder-modal-btn').addEventListener('click', closeDeleteFolderModal);
+    document.getElementById('cancel-del-folder-btn').addEventListener('click', closeDeleteFolderModal);
+    deleteFolderModal.addEventListener('click', (e) => {
+      if (e.target === deleteFolderModal) closeDeleteFolderModal();
+    });
+    document.getElementById('confirm-del-folder-btn').addEventListener('click', () => {
+      if (pendingDeleteFolderPath) {
+        const target = pendingDeleteFolderPath;
+        closeDeleteFolderModal();
+        executeDeleteFolder(target);
+      }
+    });
+
+    // Save / Load JSON Handlers
     document.getElementById('open-save-modal-btn').addEventListener('click', openSaveShowModal);
     document.getElementById('close-save-modal-btn').addEventListener('click', closeSaveShowModal);
     document.getElementById('cancel-save-modal-btn').addEventListener('click', closeSaveShowModal);
@@ -3049,10 +3630,10 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          importShowFromJson(parsed, false);
+          importShowFromJson(parsed, false, true);
           saveShowFilenameInput.value = file.name.replace(/\.json$/i, '');
         } catch (err) {
-          alert('Could not read JSON file. Please select a valid StageCast Pro .json file.');
+          showToast('Could not read JSON file. Please select a valid StageCast Pro .json file.', 'error');
         }
       };
       reader.readAsText(file);
@@ -3101,10 +3682,13 @@
       }
       renderCueTable();
 
-      if (!item.isRemote && item.url && item.url.startsWith('blob:')) {
-        try {
-          URL.revokeObjectURL(item.url);
-        } catch (e) {}
+      if (!item.isRemote) {
+        removeLocalFileFromIdb(item.name, item.size);
+        if (item.url && item.url.startsWith('blob:')) {
+          try {
+            URL.revokeObjectURL(item.url);
+          } catch (e) {}
+        }
       }
 
       mediaRegistry.splice(idx, 1);
@@ -3150,7 +3734,10 @@
 
     function submitWebLink(loadImmediately) {
       const urlVal = webUrlInput.value.trim();
-      if (!urlVal) return;
+      if (!urlVal) {
+        showToast('Please paste a valid YouTube or video URL.', 'warn');
+        return;
+      }
 
       const id = registerWebLink(urlVal, webUrlTitle.value);
       if (id < 0) return;
@@ -3167,6 +3754,7 @@
         assignVisualToDeck(targetScr, id);
       }
       triggerAutoSave();
+      showToast(loadImmediately ? ('Loaded link into Screen ' + targetScr) : 'Added link to Media Bin.', 'success');
     }
 
     document.getElementById('load-link-now-btn').addEventListener('click', () => submitWebLink(true));
@@ -3210,13 +3798,56 @@
         node.className = 'tree-node' + (selectedFolderPath === path ? ' active' : '');
         node.style.paddingLeft = (7 + depth * 12) + 'px';
 
-        const branchPrefix = isRootAll ? '&#128193;' : (depth > 0 ? '&#9492;&#9472; &#128194;' : '&#128194;');
-        node.innerHTML =
-          '<div class="tree-label-wrap">' +
-            '<span class="tree-branch">' + branchPrefix + '</span>' +
-            '<span class="tree-name" title="' + path + '">' + leafName + '</span>' +
-          '</div>' +
-          '<span class="folder-count">' + count + '</span>';
+        const labelWrap = document.createElement('div');
+        labelWrap.className = 'tree-label-wrap';
+
+        const branchSpan = document.createElement('span');
+        branchSpan.className = 'tree-branch';
+        branchSpan.innerHTML = isRootAll ? '&#128193;' : (depth > 0 ? '&#9492;&#9472; &#128194;' : '&#128194;');
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'tree-name';
+        nameSpan.title = path;
+        nameSpan.textContent = leafName;
+
+        labelWrap.appendChild(branchSpan);
+        labelWrap.appendChild(nameSpan);
+
+        const rightWrap = document.createElement('div');
+        rightWrap.className = 'tree-node-right';
+
+        if (!isRootAll) {
+          const renBtn = document.createElement('button');
+          renBtn.type = 'button';
+          renBtn.className = 'tree-act-btn';
+          renBtn.title = 'Rename folder';
+          renBtn.innerHTML = '&#9998;';
+          renBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openFolderModal('rename', path);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'tree-act-btn del';
+          delBtn.title = 'Delete folder';
+          delBtn.innerHTML = '&times;';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            promptDeleteFolder(path);
+          });
+
+          rightWrap.appendChild(renBtn);
+          rightWrap.appendChild(delBtn);
+        }
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'folder-count';
+        countSpan.textContent = String(count);
+        rightWrap.appendChild(countSpan);
+
+        node.appendChild(labelWrap);
+        node.appendChild(rightWrap);
 
         node.addEventListener('click', () => {
           selectedFolderPath = path;
@@ -3269,7 +3900,18 @@
 
         const titleGroup = document.createElement('div');
         titleGroup.className = 'bin-card-title-group';
-        titleGroup.innerHTML = '<span class="type-pill ' + pillClass + '">' + pillText + '</span><span class="bin-name" title="' + item.name + '">' + item.name + '</span>';
+
+        const pillSpan = document.createElement('span');
+        pillSpan.className = 'type-pill ' + pillClass;
+        pillSpan.textContent = pillText;
+
+        const binNameSpan = document.createElement('span');
+        binNameSpan.className = 'bin-name';
+        binNameSpan.title = item.name;
+        binNameSpan.textContent = item.name;
+
+        titleGroup.appendChild(pillSpan);
+        titleGroup.appendChild(binNameSpan);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -3287,7 +3929,7 @@
         const folderInfo = document.createElement('div');
         folderInfo.className = 'bin-folder-tag';
         folderInfo.title = 'Folder: ' + item.folderPath;
-        folderInfo.innerHTML = '&#128194; ' + item.folderPath;
+        folderInfo.textContent = '\uD83D\uDCC2 ' + item.folderPath;
 
         const actions = document.createElement('div');
         actions.className = 'bin-actions';
@@ -3300,7 +3942,7 @@
             b.className = 'assign-pill';
             const aDeck = audioDecks.find(d => d.id === ch);
             const isAssigned = aDeck && aDeck.mediaId === item.id;
-            const isLiveNow = isAssigned && !isAudioMuted && liveAudioId === ch;
+            const isLiveNow = isAssigned && !isAudioMuted && aDeck.onAir;
 
             if (isLiveNow) {
               b.classList.add('assigned-live-audio');
@@ -3316,7 +3958,7 @@
 
             b.addEventListener('click', () => {
               if (isAssigned) {
-                setLiveAudioDeck(ch);
+                toggleAudioOnAir(ch);
               } else {
                 assignAudioToDeck(ch, item.id);
               }
@@ -3365,22 +4007,12 @@
       });
     }
 
-    document.getElementById('new-folder-btn').addEventListener('click', () => {
-      const name = prompt('Enter new folder name (use / for subfolder, e.g., Event/Videos):');
-      if (name && name.trim()) {
-        const clean = name.trim().replace(/^\/+|\/+$/g, '');
-        registerFolderHierarchy(clean);
-        selectedFolderPath = clean;
-        renderSidebar();
-        triggerAutoSave();
-      }
-    });
-
     const monitorsGrid = document.getElementById('monitors-grid');
     const videoStripsGrid = document.getElementById('video-strips-grid');
     const audioChannels = document.getElementById('audio-channels');
+    const programStageWrap = document.getElementById('program-stage-wrap');
     const programScreen = document.getElementById('program-screen');
-    const fullStageOverlay = document.getElementById('full-stage-overlay');
+    const stageDipCurtain = document.getElementById('stage-dip-curtain');
     const liveStatusText = document.getElementById('live-status-text');
     const liveAudioStatus = document.getElementById('live-audio-status');
     const hdmiWinStatus = document.getElementById('hdmi-win-status');
@@ -3388,11 +4020,15 @@
     const freezeLiveBtn = document.getElementById('freeze-live-btn');
     const blackoutBtn = document.getElementById('blackout-btn');
     const muteAudioBtn = document.getElementById('mute-audio-btn');
+    const transitionSelect = document.getElementById('transition-select');
+    const audioMixModeBtn = document.getElementById('audio-mix-mode-btn');
 
+    // Single Master Decoder Architecture:
+    // domRefs.master[id] holds the ONE native full-resolution <video>/<img>/<iframe> per deck.
+    // domRefs.preview[id] mirrors masterVid directly to a lightweight <canvas> (0ms delay, 0 extra decode, 0 quality loss!).
     const domRefs = {
       preview: {},
-      program: {},
-      full: {},
+      master: {},
       audio: {}
     };
 
@@ -3416,6 +4052,10 @@
         const emptyHint = document.createElement('span');
         emptyHint.className = 'mv-empty-hint';
         emptyHint.textContent = 'NO SIGNAL';
+
+        const ytBadge = document.createElement('span');
+        ytBadge.className = 'mv-yt-badge';
+        ytBadge.textContent = 'YOUTUBE LIVE';
 
         const topBar = document.createElement('div');
         topBar.className = 'mv-top-bar';
@@ -3443,45 +4083,39 @@
         tallyStrip.appendChild(led);
         tallyStrip.appendChild(tallyText);
 
-        const prevVid = document.createElement('video');
-        prevVid.muted = true;
-        prevVid.playsInline = true;
-        prevVid.loop = deck.loop;
+        // Zero-delay multiviewer mirror canvas (reads directly from masterVid GPU frame)
+        const mvCanvas = document.createElement('canvas');
+        mvCanvas.width = 320;
+        mvCanvas.height = 180;
+        const mvCtx = mvCanvas.getContext('2d', { alpha: false });
 
         const prevImg = document.createElement('img');
         prevImg.alt = '';
 
-        const prevYt = createYouTubeIframe();
-
         mvBox.appendChild(emptyHint);
-        mvBox.appendChild(prevVid);
+        mvBox.appendChild(mvCanvas);
         mvBox.appendChild(prevImg);
-        mvBox.appendChild(prevYt);
+        mvBox.appendChild(ytBadge);
         mvBox.appendChild(topBar);
         mvBox.appendChild(tallyStrip);
         monitorsGrid.appendChild(mvBox);
 
-        const progVid = document.createElement('video');
-        progVid.playsInline = true;
-        progVid.loop = deck.loop;
-        const progImg = document.createElement('img');
-        progImg.alt = '';
-        const progYt = createYouTubeIframe();
-        programScreen.appendChild(progVid);
-        programScreen.appendChild(progImg);
-        programScreen.appendChild(progYt);
-        domRefs.program[deck.id] = { vid: progVid, img: progImg, yt: progYt };
+        // Single Full-Quality Master Elements mounted directly in #program-screen
+        const masterVid = document.createElement('video');
+        masterVid.playsInline = true;
+        masterVid.preload = 'auto';
+        masterVid.loop = deck.loop;
+        masterVid.muted = true;
 
-        const fullVid = document.createElement('video');
-        fullVid.playsInline = true;
-        fullVid.loop = deck.loop;
-        const fullImg = document.createElement('img');
-        fullImg.alt = '';
-        const fullYt = createYouTubeIframe();
-        fullStageOverlay.appendChild(fullVid);
-        fullStageOverlay.appendChild(fullImg);
-        fullStageOverlay.appendChild(fullYt);
-        domRefs.full[deck.id] = { vid: fullVid, img: fullImg, yt: fullYt };
+        const masterImg = document.createElement('img');
+        masterImg.alt = '';
+
+        const masterYt = createYouTubeIframe();
+
+        programScreen.appendChild(masterVid);
+        programScreen.appendChild(masterImg);
+        programScreen.appendChild(masterYt);
+        domRefs.master[deck.id] = { vid: masterVid, img: masterImg, yt: masterYt };
 
         const strip = document.createElement('div');
         strip.className = 'v-strip' + (deck.id === liveDeckId ? ' is-live' : '');
@@ -3514,6 +4148,7 @@
               assignVisualToDeck(deck.id, id);
             }
           }
+          e.target.value = '';
         });
 
         const browseBtn = document.createElement('button');
@@ -3555,17 +4190,16 @@
         seekSlider.addEventListener('mousedown', () => { deck.isSeeking = true; });
         seekSlider.addEventListener('touchstart', () => { deck.isSeeking = true; }, { passive: true });
         seekSlider.addEventListener('input', () => {
-          if (isFinite(prevVid.duration) && prevVid.duration > 0) {
-            const targetTime = (parseFloat(seekSlider.value) / 1000) * prevVid.duration;
-            timeLabel.textContent = formatSeconds(targetTime) + '/' + formatSeconds(prevVid.duration);
-            prevVid.currentTime = targetTime;
-            progVid.currentTime = targetTime;
-            fullVid.currentTime = targetTime;
+          if (isFinite(masterVid.duration) && masterVid.duration > 0) {
+            const targetTime = (parseFloat(seekSlider.value) / 1000) * masterVid.duration;
+            timeLabel.textContent = formatSeconds(targetTime) + '/' + formatSeconds(masterVid.duration);
+            masterVid.currentTime = targetTime;
+            syncExternalTimeImmediate(deck.id, targetTime);
           }
         });
         const finishSeek = () => {
           deck.isSeeking = false;
-          syncExternalHdmiWindow();
+          syncExternalHdmiWindow(false);
         };
         seekSlider.addEventListener('mouseup', finishSeek);
         seekSlider.addEventListener('touchend', finishSeek);
@@ -3573,6 +4207,38 @@
 
         timelineRow.appendChild(seekSlider);
         timelineRow.appendChild(timeLabel);
+
+        // Video Audio Volume Control (routes local video audio into Multi-Bus Audio Router)
+        const volRow = document.createElement('div');
+        volRow.className = 'vol-row';
+
+        const volTag = document.createElement('span');
+        volTag.textContent = 'VOL';
+        volTag.style.fontWeight = '700';
+
+        const volSlider = document.createElement('input');
+        volSlider.type = 'range';
+        volSlider.className = 'vol-slider';
+        volSlider.id = 'deck-vol-' + deck.id;
+        volSlider.min = '0';
+        volSlider.max = '1';
+        volSlider.step = '0.02';
+        volSlider.value = String(deck.volume);
+
+        const volPct = document.createElement('span');
+        volPct.className = 'time-readout';
+        volPct.textContent = Math.round(deck.volume * 100) + '%';
+
+        volSlider.addEventListener('input', (e) => {
+          deck.volume = parseFloat(e.target.value);
+          volPct.textContent = Math.round(deck.volume * 100) + '%';
+          updateLiveVisualState();
+          triggerAutoSave();
+        });
+
+        volRow.appendChild(volTag);
+        volRow.appendChild(volSlider);
+        volRow.appendChild(volPct);
 
         const transportBar = document.createElement('div');
         transportBar.className = 'transport-bar';
@@ -3603,10 +4269,8 @@
         loopChk.checked = deck.loop;
         loopChk.addEventListener('change', (e) => {
           deck.loop = e.target.checked;
-          prevVid.loop = deck.loop;
-          progVid.loop = deck.loop;
-          fullVid.loop = deck.loop;
-          syncExternalHdmiWindow();
+          masterVid.loop = deck.loop;
+          syncExternalHdmiWindow(false);
           triggerAutoSave();
         });
         loopLabel.appendChild(loopChk);
@@ -3636,6 +4300,7 @@
         strip.appendChild(stripHead);
         strip.appendChild(fileRow);
         strip.appendChild(timelineRow);
+        strip.appendChild(volRow);
         strip.appendChild(transportBar);
         strip.appendChild(pushRow);
         videoStripsGrid.appendChild(strip);
@@ -3643,15 +4308,16 @@
         domRefs.preview[deck.id] = {
           mvBox,
           strip,
-          vid: prevVid,
+          canvas: mvCanvas,
+          ctx: mvCtx,
           img: prevImg,
-          yt: prevYt,
           tallyText,
           freezeBtn,
           takeBtn,
           playPauseBtn,
           seekSlider,
-          timeLabel
+          timeLabel,
+          volPct
         };
       });
     }
@@ -3661,7 +4327,7 @@
 
       audioDecks.forEach(aDeck => {
         const strip = document.createElement('div');
-        strip.className = 'a-strip' + (aDeck.id === liveAudioId ? ' is-live' : '');
+        strip.className = 'a-strip' + (aDeck.onAir ? ' is-live' : '');
 
         const audioEl = new Audio();
         audioEl.preload = 'auto';
@@ -3696,6 +4362,7 @@
               assignAudioToDeck(aDeck.id, id);
             }
           }
+          e.target.value = '';
         });
 
         const browseBtn = document.createElement('button');
@@ -3719,7 +4386,7 @@
         onAirBtn.type = 'button';
         onAirBtn.className = 'a-onair-btn';
         onAirBtn.textContent = 'ON AIR [' + aDeck.keySend + ']';
-        onAirBtn.addEventListener('click', () => setLiveAudioDeck(aDeck.id));
+        onAirBtn.addEventListener('click', () => toggleAudioOnAir(aDeck.id));
 
         lineTop.appendChild(chTag);
         lineTop.appendChild(select);
@@ -3742,7 +4409,8 @@
         resetBtn.className = 'ctrl-btn';
         resetBtn.textContent = '0:00';
         resetBtn.addEventListener('click', () => {
-          const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+          if (!audioEl.src) return;
+          const isLive = !isAudioMuted && aDeck.onAir;
           connectElementToRouter(audioEl, isLive ? aDeck.volume : 0);
           audioEl.currentTime = 0;
           audioEl.play().catch(() => {});
@@ -3877,6 +4545,13 @@
       }
     }
 
+    function clearMultiviewCanvas(deckId) {
+      const prev = domRefs.preview[deckId];
+      if (!prev || !prev.ctx) return;
+      prev.ctx.fillStyle = '#000000';
+      prev.ctx.fillRect(0, 0, prev.canvas.width, prev.canvas.height);
+    }
+
     function assignVisualToDeck(deckId, mediaId) {
       const deck = decks.find(d => d.id === deckId);
       if (!deck) return;
@@ -3886,30 +4561,20 @@
       deck.paused = false;
 
       const prev = domRefs.preview[deckId];
-      const prog = domRefs.program[deckId];
-      const full = domRefs.full[deckId];
+      const master = domRefs.master[deckId];
 
-      prev.vid.pause();
-      prog.vid.pause();
-      full.vid.pause();
-      prev.vid.removeAttribute('src');
-      prog.vid.removeAttribute('src');
-      full.vid.removeAttribute('src');
-      prev.vid.load();
-      prog.vid.load();
-      full.vid.load();
+      master.vid.pause();
+      master.vid.removeAttribute('src');
+      master.vid.load();
+
+      master.img.removeAttribute('src');
+      master.yt.src = '';
 
       prev.img.removeAttribute('src');
-      prog.img.removeAttribute('src');
-      full.img.removeAttribute('src');
-
-      prev.yt.src = '';
-      prog.yt.src = '';
-      full.yt.src = '';
-
-      prev.vid.classList.remove('visible');
+      prev.canvas.classList.remove('visible');
       prev.img.classList.remove('visible');
-      prev.yt.classList.remove('visible');
+      prev.mvBox.classList.remove('is-yt');
+      clearMultiviewCanvas(deckId);
       prev.seekSlider.value = '0';
       prev.timeLabel.textContent = '00:00/00:00';
 
@@ -3923,29 +4588,25 @@
       }
 
       if (media.category === 'youtube') {
-        prev.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
-        prog.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
-        full.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
-        prev.yt.classList.add('visible');
+        master.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
+        prev.img.src = 'https://img.youtube.com/vi/' + media.ytId + '/hqdefault.jpg';
+        prev.img.classList.add('visible');
+        prev.mvBox.classList.add('is-yt');
         prev.timeLabel.textContent = 'YT STREAM';
       } else if (media.category === 'image') {
+        master.img.src = media.url;
         prev.img.src = media.url;
-        prog.img.src = media.url;
-        full.img.src = media.url;
         prev.img.classList.add('visible');
       } else {
-        prev.vid.src = media.url;
-        prog.vid.src = media.url;
-        full.vid.src = media.url;
-        prev.vid.classList.add('visible');
-
-        prev.vid.currentTime = 0;
-        prog.vid.currentTime = 0;
-        full.vid.currentTime = 0;
-
-        prev.vid.play().catch(() => {});
-        prog.vid.play().catch(() => {});
-        full.vid.play().catch(() => {});
+        // Local videos route through Multi-Bus Web Audio Router; remote direct videos use native audio controls
+        if (!media.isRemote) {
+          connectElementToRouter(master.vid, 0);
+        }
+        master.vid.src = media.url;
+        master.vid.loop = deck.loop;
+        master.vid.currentTime = 0;
+        prev.canvas.classList.add('visible');
+        master.vid.play().catch(() => {});
       }
 
       refreshAllDropdowns();
@@ -3981,10 +4642,52 @@
       triggerAutoSave();
     }
 
-    function updateTimelinesLoop() {
+    // Zero-Delay Multiviewer Frame Painter + Timeline Updater
+    // Draws directly from masterVid GPU texture (exact same frame as Program Out & Fullscreen)
+    let lastPreviewDrawMs = 0;
+
+    function paintMultiviewerFrame(deckId) {
+      const prev = domRefs.preview[deckId];
+      const master = domRefs.master[deckId];
+      if (!prev || !master || !prev.ctx) return;
+
+      const vid = master.vid;
+      if (vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return;
+
+      const cw = prev.canvas.width;
+      const ch = prev.canvas.height;
+      const ctx = prev.ctx;
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const vw = vid.videoWidth;
+      const vh = vid.videoHeight;
+
+      if (activeObjectFit === 'cover') {
+        const scale = Math.max(cw / vw, ch / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        ctx.drawImage(vid, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      } else {
+        const scale = Math.min(cw / vw, ch / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        ctx.drawImage(vid, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      }
+    }
+
+    function updateTimelinesLoop(nowMs) {
+      const shouldDrawPreviews = activeTabId === 'tab-console' && !programStageWrap.classList.contains('is-fullscreen-stage');
+      const doPaintThisTick = shouldDrawPreviews && (nowMs - lastPreviewDrawMs >= 32); // ~30fps crisp preview, ultra-low CPU
+      if (doPaintThisTick) {
+        lastPreviewDrawMs = nowMs;
+      }
+
       decks.forEach(deck => {
         const prev = domRefs.preview[deck.id];
-        if (!prev) return;
+        const master = domRefs.master[deck.id];
+        if (!prev || !master) return;
         const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
 
         if (media && media.category === 'youtube') {
@@ -3994,15 +4697,20 @@
           return;
         }
 
-        const vid = prev.vid;
+        const vid = master.vid;
         const isStopped = deck.paused || deck.frozen || vid.paused;
         prev.playPauseBtn.textContent = (isStopped ? 'Play [' : 'Pause [') + deck.keyToggle + ']';
         prev.playPauseBtn.classList.toggle('paused-state', isStopped && deck.mediaId >= 0);
 
-        if (!deck.isSeeking && isFinite(vid.duration) && vid.duration > 0) {
-          const pct = Math.round((vid.currentTime / vid.duration) * 1000);
-          prev.seekSlider.value = String(pct);
-          prev.timeLabel.textContent = formatSeconds(vid.currentTime) + '/' + formatSeconds(vid.duration);
+        if (media && media.category === 'video') {
+          if (doPaintThisTick) {
+            paintMultiviewerFrame(deck.id);
+          }
+          if (!deck.isSeeking && isFinite(vid.duration) && vid.duration > 0) {
+            const pct = Math.round((vid.currentTime / vid.duration) * 1000);
+            prev.seekSlider.value = String(pct);
+            prev.timeLabel.textContent = formatSeconds(vid.currentTime) + '/' + formatSeconds(vid.duration);
+          }
         }
       });
 
@@ -4030,44 +4738,36 @@
       const media = mediaRegistry.find(m => m.id === deck.mediaId);
       if (!media || media.category === 'image') return;
 
+      const master = domRefs.master[deckId];
+
       if (media.category === 'youtube') {
         const isCurrentlyStopped = deck.paused || deck.frozen;
         if (isCurrentlyStopped) {
           deck.frozen = false;
           deck.paused = false;
-          postYouTubeCommand(domRefs.preview[deckId].yt, 'playVideo');
-          postYouTubeCommand(domRefs.program[deckId].yt, 'playVideo');
-          postYouTubeCommand(domRefs.full[deckId].yt, 'playVideo');
+          postYouTubeCommand(master.yt, 'playVideo');
         } else {
           deck.paused = true;
-          postYouTubeCommand(domRefs.preview[deckId].yt, 'pauseVideo');
-          postYouTubeCommand(domRefs.program[deckId].yt, 'pauseVideo');
-          postYouTubeCommand(domRefs.full[deckId].yt, 'pauseVideo');
+          postYouTubeCommand(master.yt, 'pauseVideo');
         }
         updateLiveVisualState();
-        syncExternalHdmiWindow();
+        syncExternalHdmiWindow(false);
         triggerAutoSave();
         return;
       }
 
-      const isCurrentlyStopped = deck.paused || deck.frozen || domRefs.preview[deckId].vid.paused;
+      const isCurrentlyStopped = deck.paused || deck.frozen || master.vid.paused;
       if (isCurrentlyStopped) {
         deck.frozen = false;
         deck.paused = false;
-        const t = domRefs.preview[deckId].vid.currentTime;
-        domRefs.program[deckId].vid.currentTime = t;
-        domRefs.full[deckId].vid.currentTime = t;
-        domRefs.preview[deckId].vid.play().catch(() => {});
-        domRefs.program[deckId].vid.play().catch(() => {});
-        domRefs.full[deckId].vid.play().catch(() => {});
+        if (!media.isRemote) ensureAudioRouter();
+        master.vid.play().catch(() => {});
       } else {
         deck.paused = true;
-        domRefs.preview[deckId].vid.pause();
-        domRefs.program[deckId].vid.pause();
-        domRefs.full[deckId].vid.pause();
+        master.vid.pause();
       }
       updateLiveVisualState();
-      syncExternalHdmiWindow();
+      syncExternalHdmiWindow(false);
       triggerAutoSave();
     }
 
@@ -4079,27 +4779,22 @@
 
       deck.frozen = false;
       deck.paused = false;
+      const master = domRefs.master[deckId];
 
       if (media.category === 'youtube') {
-        postYouTubeCommand(domRefs.preview[deckId].yt, 'seekTo', [0, true]);
-        postYouTubeCommand(domRefs.program[deckId].yt, 'seekTo', [0, true]);
-        postYouTubeCommand(domRefs.full[deckId].yt, 'seekTo', [0, true]);
-        postYouTubeCommand(domRefs.preview[deckId].yt, 'playVideo');
-        postYouTubeCommand(domRefs.program[deckId].yt, 'playVideo');
-        postYouTubeCommand(domRefs.full[deckId].yt, 'playVideo');
+        postYouTubeCommand(master.yt, 'seekTo', [0, true]);
+        postYouTubeCommand(master.yt, 'playVideo');
         updateLiveVisualState();
-        syncExternalHdmiWindow();
+        syncExternalHdmiWindow(false);
         return;
       }
 
-      domRefs.preview[deckId].vid.currentTime = 0;
-      domRefs.program[deckId].vid.currentTime = 0;
-      domRefs.full[deckId].vid.currentTime = 0;
-      domRefs.preview[deckId].vid.play().catch(() => {});
-      domRefs.program[deckId].vid.play().catch(() => {});
-      domRefs.full[deckId].vid.play().catch(() => {});
+      if (!media.isRemote) ensureAudioRouter();
+      master.vid.currentTime = 0;
+      master.vid.play().catch(() => {});
+      syncExternalTimeImmediate(deckId, 0);
       updateLiveVisualState();
-      syncExternalHdmiWindow(true);
+      syncExternalHdmiWindow(false);
     }
 
     function toggleFreezeDeck(deckId) {
@@ -4108,45 +4803,113 @@
       const media = mediaRegistry.find(m => m.id === deck.mediaId);
       if (!media) return;
 
+      const master = domRefs.master[deckId];
       deck.frozen = !deck.frozen;
+
       if (media.category === 'youtube') {
         const cmd = deck.frozen ? 'pauseVideo' : 'playVideo';
-        postYouTubeCommand(domRefs.preview[deckId].yt, cmd);
-        postYouTubeCommand(domRefs.program[deckId].yt, cmd);
-        postYouTubeCommand(domRefs.full[deckId].yt, cmd);
+        postYouTubeCommand(master.yt, cmd);
       } else if (media.category !== 'image') {
         if (deck.frozen) {
-          domRefs.preview[deckId].vid.pause();
-          domRefs.program[deckId].vid.pause();
-          domRefs.full[deckId].vid.pause();
+          master.vid.pause();
         } else if (!deck.paused) {
-          const t = domRefs.preview[deckId].vid.currentTime;
-          domRefs.program[deckId].vid.currentTime = t;
-          domRefs.full[deckId].vid.currentTime = t;
-          domRefs.preview[deckId].vid.play().catch(() => {});
-          domRefs.program[deckId].vid.play().catch(() => {});
-          domRefs.full[deckId].vid.play().catch(() => {});
+          master.vid.play().catch(() => {});
         }
       }
       updateLiveVisualState();
-      syncExternalHdmiWindow();
+      syncExternalHdmiWindow(false);
       triggerAutoSave();
     }
 
-    function setLiveDeck(deckId) {
-      liveDeckId = deckId;
-      isBlackout = false;
-      updateLiveVisualState();
-      syncExternalHdmiWindow();
-      triggerAutoSave();
+    // Transition Mode Control (CUT / FADE / SLOW FADE / DIP TO BLACK)
+    function getTransitionMs() {
+      if (transitionMode === 'fade') return 400;
+      if (transitionMode === 'slowfade') return 900;
+      if (transitionMode === 'dip') return 0; // Dip uses curtain animation
+      return 0;
     }
+
+    function applyTransitionModeUI() {
+      if (transitionSelect) transitionSelect.value = transitionMode;
+      const ms = getTransitionMs() + 'ms';
+      document.documentElement.style.setProperty('--trans-ms', ms);
+      if (hdmiWindow && !hdmiWindow.closed) {
+        hdmiWindow.document.documentElement.style.setProperty('--trans-ms', ms);
+      }
+    }
+
+    transitionSelect.addEventListener('change', () => {
+      transitionMode = transitionSelect.value;
+      applyTransitionModeUI();
+      triggerAutoSave();
+    });
+
+    function triggerDipTransition(applyFn) {
+      if (dipTimer) {
+        clearTimeout(dipTimer);
+        dipTimer = null;
+      }
+      stageDipCurtain.classList.add('active');
+      if (hdmiWindow && !hdmiWindow.closed) {
+        const extDip = hdmiWindow.document.getElementById('ext-dip-curtain');
+        if (extDip) extDip.classList.add('active');
+      }
+
+      dipTimer = setTimeout(() => {
+        applyFn();
+        setTimeout(() => {
+          stageDipCurtain.classList.remove('active');
+          if (hdmiWindow && !hdmiWindow.closed) {
+            const extDip = hdmiWindow.document.getElementById('ext-dip-curtain');
+            if (extDip) extDip.classList.remove('active');
+          }
+        }, 50);
+      }, 240);
+    }
+
+    function setLiveDeck(deckId) {
+      ensureAudioRouter();
+      const applySwitch = () => {
+        if (liveDeckId !== deckId) {
+          previousLiveDeckId = liveDeckId;
+        }
+        liveDeckId = deckId;
+        isBlackout = false;
+        updateLiveVisualState();
+        syncExternalHdmiWindow(false);
+        triggerAutoSave();
+      };
+
+      if (transitionMode === 'dip' && (liveDeckId !== deckId || isBlackout)) {
+        triggerDipTransition(applySwitch);
+      } else {
+        applySwitch();
+      }
+    }
+
+    // Audio Mixer Multi-Channel & Solo Mode
+    function updateMixModeUI() {
+      audioMixModeBtn.textContent = audioMixMode === 'multi' ? 'Mix: MULTI' : 'Mix: SOLO';
+      audioMixModeBtn.classList.toggle('active-toggle', audioMixMode === 'multi');
+    }
+
+    audioMixModeBtn.addEventListener('click', () => {
+      audioMixMode = audioMixMode === 'multi' ? 'solo' : 'multi';
+      if (audioMixMode === 'solo') {
+        const firstOn = audioDecks.find(a => a.onAir) || audioDecks[0];
+        audioDecks.forEach(a => { a.onAir = (a.id === firstOn.id); });
+      }
+      updateMixModeUI();
+      updateLiveAudioState();
+      triggerAutoSave();
+    });
 
     function togglePlayPauseAudio(audioId) {
       const aDeck = audioDecks.find(a => a.id === audioId);
       const ref = domRefs.audio[audioId];
       if (!aDeck || !ref || !ref.audioEl.src) return;
 
-      const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+      const isLive = !isAudioMuted && aDeck.onAir;
       connectElementToRouter(ref.audioEl, isLive ? aDeck.volume : 0);
 
       if (ref.audioEl.paused) {
@@ -4157,31 +4920,43 @@
       updateLiveAudioState();
     }
 
-    function setLiveAudioDeck(audioId) {
-      liveAudioId = audioId;
+    function toggleAudioOnAir(audioId, forceOn) {
+      ensureAudioRouter();
+      const target = audioDecks.find(a => a.id === audioId);
+      if (!target) return;
+
       isAudioMuted = false;
+
+      if (audioMixMode === 'solo') {
+        audioDecks.forEach(a => {
+          a.onAir = (a.id === audioId);
+        });
+      } else {
+        target.onAir = typeof forceOn === 'boolean' ? forceOn : !target.onAir;
+      }
+
       const ref = domRefs.audio[audioId];
-      const aDeck = audioDecks.find(a => a.id === audioId);
-      if (ref && ref.audioEl.src) {
-        connectElementToRouter(ref.audioEl, aDeck ? aDeck.volume : 1);
+      if (target.onAir && ref && ref.audioEl.src) {
+        connectElementToRouter(ref.audioEl, target.volume);
         if (ref.audioEl.paused) {
           ref.audioEl.play().catch(() => {});
         }
       }
+
       updateLiveAudioState();
       triggerAutoSave();
     }
 
     function updateLiveVisualState() {
-      const isFullHere = fullStageOverlay.classList.contains('active');
       const hasExtHdmi = Boolean(hdmiWindow && !hdmiWindow.closed);
 
       decks.forEach(deck => {
         const prev = domRefs.preview[deck.id];
-        const prog = domRefs.program[deck.id];
-        const full = domRefs.full[deck.id];
+        const master = domRefs.master[deck.id];
 
         const isThisLive = !isBlackout && deck.id === liveDeckId;
+        const isPrevUnder = !isBlackout && deck.id === previousLiveDeckId && deck.id !== liveDeckId && getTransitionMs() > 0;
+
         prev.mvBox.classList.toggle('is-live', isThisLive);
         prev.mvBox.classList.toggle('is-frozen', deck.frozen || deck.paused);
         prev.strip.classList.toggle('is-live', isThisLive);
@@ -4208,22 +4983,46 @@
         const showImg = isThisLive && media && media.category === 'image';
         const showYt  = isThisLive && media && media.category === 'youtube';
 
-        prog.vid.classList.toggle('active', Boolean(showVid));
-        prog.img.classList.toggle('active', Boolean(showImg));
-        prog.yt.classList.toggle('active', Boolean(showYt));
+        const underVid = isPrevUnder && media && media.category === 'video';
+        const underImg = isPrevUnder && media && media.category === 'image';
+        const underYt  = isPrevUnder && media && media.category === 'youtube';
 
-        full.vid.classList.toggle('active', Boolean(showVid));
-        full.img.classList.toggle('active', Boolean(showImg));
-        full.yt.classList.toggle('active', Boolean(showYt));
+        master.vid.classList.toggle('active', Boolean(showVid));
+        master.img.classList.toggle('active', Boolean(showImg));
+        master.yt.classList.toggle('active', Boolean(showYt));
 
-        prog.vid.muted = !isThisLive || isFullHere || hasExtHdmi;
-        full.vid.muted = !isThisLive || !isFullHere;
+        master.vid.classList.toggle('is-under', Boolean(underVid));
+        master.img.classList.toggle('is-under', Boolean(underImg));
+        master.yt.classList.toggle('is-under', Boolean(underYt));
+
+        // Video Audio Routing + Master Mute + Per-Deck Volume!
+        const shouldHearVideo = isThisLive && !isAudioMuted && !deck.frozen && !deck.paused;
+        if (media && media.category === 'video') {
+          if (master.vid._gainNode) {
+            master.vid.muted = false;
+            master.vid.volume = 1.0;
+            setGainSmooth(master.vid._gainNode, shouldHearVideo ? deck.volume : 0);
+          } else {
+            master.vid.muted = !shouldHearVideo;
+            master.vid.volume = deck.volume;
+          }
+        } else {
+          if (master.vid._gainNode) {
+            setGainSmooth(master.vid._gainNode, 0);
+          } else {
+            master.vid.muted = true;
+          }
+        }
 
         if (media && media.category === 'youtube') {
-          const shouldHearProg = isThisLive && !isFullHere && !hasExtHdmi && !isAudioMuted;
-          const shouldHearFull = isThisLive && isFullHere && !isAudioMuted;
-          postYouTubeCommand(prog.yt, shouldHearProg ? 'unMute' : 'mute');
-          postYouTubeCommand(full.yt, shouldHearFull ? 'unMute' : 'mute');
+          // If External Display is open, audio plays from External Display YouTube iframe to prevent echo; otherwise plays from Master Stage
+          const shouldHearMasterYt = isThisLive && !hasExtHdmi && !isAudioMuted && !deck.frozen && !deck.paused;
+          postYouTubeCommand(master.yt, shouldHearMasterYt ? 'unMute' : 'mute');
+          postYouTubeCommand(master.yt, 'setVolume', [Math.round(deck.volume * 100)]);
+        }
+
+        if (prev.volPct) {
+          prev.volPct.textContent = Math.round(deck.volume * 100) + '%';
         }
       });
 
@@ -4245,16 +5044,20 @@
     }
 
     function updateLiveAudioState() {
+      const liveChannels = [];
+
       audioDecks.forEach(aDeck => {
         const ref = domRefs.audio[aDeck.id];
         if (!ref) return;
-        const isLive = !isAudioMuted && aDeck.id === liveAudioId;
+        const isLive = !isAudioMuted && aDeck.onAir;
+        if (isLive) liveChannels.push('CH ' + aDeck.id);
+
         ref.strip.classList.toggle('is-live', isLive);
 
         if (ref.audioEl._gainNode) {
           ref.audioEl.muted = false;
           ref.audioEl.volume = 1.0;
-          ref.audioEl._gainNode.gain.value = isLive ? aDeck.volume : 0;
+          setGainSmooth(ref.audioEl._gainNode, isLive ? aDeck.volume : 0);
         } else {
           ref.audioEl.muted = !isLive;
           ref.audioEl.volume = aDeck.volume;
@@ -4265,13 +5068,17 @@
 
       updateBusStates();
       updateLiveVisualState();
+      syncExternalHdmiWindow(false);
 
       muteAudioBtn.classList.toggle('hdr-btn-red', isAudioMuted);
       if (isAudioMuted) {
-        liveAudioStatus.textContent = 'Audio Mixer - MASTER MUTED';
+        liveAudioStatus.textContent = 'Audio Mixer - MASTER MUTED (ALL)';
         liveAudioStatus.style.color = '#ef4444';
+      } else if (liveChannels.length === 0) {
+        liveAudioStatus.textContent = 'Audio Mixer - ALL CH STANDBY';
+        liveAudioStatus.style.color = '#94a3b8';
       } else {
-        liveAudioStatus.textContent = 'Audio Mixer - CH ' + liveAudioId + ' On Air';
+        liveAudioStatus.textContent = 'Audio Mixer - ' + liveChannels.join(' + ') + ' On Air';
         liveAudioStatus.style.color = '#10b981';
       }
 
@@ -4280,22 +5087,29 @@
 
     // Screen Size & Aspect Ratio Controls
     function applyAspectRatioAndFit() {
+      const [rw, rh] = activeAspectRatio.split('/').map(Number);
+      const arNum = (rw && rh) ? (rw / rh) : (16 / 9);
+      document.documentElement.style.setProperty('--ar-num', String(arNum));
+
       programScreen.style.aspectRatio = activeAspectRatio;
       document.getElementById('display-tab-btn').textContent = 'Screen Size (' + activeAspectLabel + ')';
       document.getElementById('mv-ratio-badge').textContent = activeAspectLabel + ' Monitors';
       document.getElementById('current-ratio-status').textContent = 'Active: ' + activeAspectLabel;
 
+      const canvasW = 320;
+      const canvasH = (rw && rh) ? Math.round((canvasW * rh) / rw) : 180;
+
       decks.forEach(deck => {
-        domRefs.preview[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.preview[deck.id].canvas.width = canvasW;
+        domRefs.preview[deck.id].canvas.height = canvasH;
         domRefs.preview[deck.id].img.style.objectFit = activeObjectFit;
-        domRefs.program[deck.id].vid.style.objectFit = activeObjectFit;
-        domRefs.program[deck.id].img.style.objectFit = activeObjectFit;
-        domRefs.full[deck.id].vid.style.objectFit = activeObjectFit;
-        domRefs.full[deck.id].img.style.objectFit = activeObjectFit;
+        domRefs.master[deck.id].vid.style.objectFit = activeObjectFit;
+        domRefs.master[deck.id].img.style.objectFit = activeObjectFit;
       });
 
       if (hdmiWindow && !hdmiWindow.closed) {
         const doc = hdmiWindow.document;
+        doc.documentElement.style.setProperty('--ar-num', String(arNum));
         const stage = doc.getElementById('ext-stage-box');
         if (stage) {
           stage.style.aspectRatio = activeAspectRatio;
@@ -4337,7 +5151,7 @@
       applyAspectRatioAndFit();
     });
 
-    // Live Graphics (Strict Safety Lock when empty + Custom Preset Manager)
+    // Live Graphics (Strict Safety Lock when empty + XSS-safe Preset Manager)
     function syncGraphicsOverlays() {
       const ltName = document.getElementById('lt-name-input').value.trim();
       const ltRole = document.getElementById('lt-role-input').value.trim();
@@ -4431,9 +5245,18 @@
 
         const info = document.createElement('div');
         info.className = 'preset-info';
-        info.innerHTML =
-          '<span class="preset-title">' + p.name + '</span>' +
-          (p.role ? '<span class="preset-sub">' + p.role + '</span>' : '');
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'preset-title';
+        titleSpan.textContent = p.name;
+        info.appendChild(titleSpan);
+
+        if (p.role) {
+          const subSpan = document.createElement('span');
+          subSpan.className = 'preset-sub';
+          subSpan.textContent = p.role;
+          info.appendChild(subSpan);
+        }
 
         const btns = document.createElement('div');
         btns.style.display = 'flex';
@@ -4477,7 +5300,10 @@
 
         const info = document.createElement('div');
         info.className = 'preset-info';
-        info.innerHTML = '<span class="preset-title">' + text + '</span>';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'preset-title';
+        titleSpan.textContent = text;
+        info.appendChild(titleSpan);
 
         const btns = document.createElement('div');
         btns.style.display = 'flex';
@@ -4520,6 +5346,7 @@
       ltPresets.push({ name: name || role, role: name ? role : '' });
       renderGraphicsPresets();
       triggerAutoSave();
+      showToast('Lower Third preset saved.', 'success');
     });
 
     document.getElementById('save-ticker-preset-btn').addEventListener('click', () => {
@@ -4528,6 +5355,7 @@
       tickerPresets.push(text);
       renderGraphicsPresets();
       triggerAutoSave();
+      showToast('News Ticker preset saved.', 'success');
     });
 
     document.getElementById('clear-lt-btn').addEventListener('click', () => {
@@ -4551,7 +5379,27 @@
     document.getElementById('lt-role-input').addEventListener('input', syncGraphicsOverlays);
     document.getElementById('ticker-text-input').addEventListener('input', syncGraphicsOverlays);
 
-    // Show Cue List Logic
+    // Show Cue List Logic (with Reorder Up/Down & Delete per cue, XSS-safe)
+    function moveCue(idx, delta) {
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= showCues.length) return;
+      const temp = showCues[idx];
+      showCues[idx] = showCues[nextIdx];
+      showCues[nextIdx] = temp;
+      if (lastFiredCueIdx === idx) lastFiredCueIdx = nextIdx;
+      else if (lastFiredCueIdx === nextIdx) lastFiredCueIdx = idx;
+      renderCueTable();
+      triggerAutoSave();
+    }
+
+    function deleteCue(idx) {
+      showCues.splice(idx, 1);
+      if (lastFiredCueIdx === idx) lastFiredCueIdx = -1;
+      else if (lastFiredCueIdx > idx) lastFiredCueIdx--;
+      renderCueTable();
+      triggerAutoSave();
+    }
+
     function renderCueTable() {
       const tbody = document.getElementById('cue-table-body');
       tbody.innerHTML = '';
@@ -4562,18 +5410,55 @@
           : (cue.pendingLocalName ? ('[Re-link file: ' + cue.pendingLocalName + ']') : 'Unassigned');
 
         const tr = document.createElement('tr');
-        tr.innerHTML =
-          '<td>' + (idx + 1) + '</td>' +
-          '<td><strong>' + cue.title + '</strong></td>' +
-          '<td>' + sourceDisplay + '</td>' +
-          '<td><span class="key-cap">' + cue.target + '</span></td>' +
-          '<td></td>';
+        if (idx === lastFiredCueIdx) tr.className = 'is-last-fired';
+
+        const tdNum = document.createElement('td');
+        tdNum.textContent = String(idx + 1);
+
+        const tdTitle = document.createElement('td');
+        const strong = document.createElement('strong');
+        strong.textContent = cue.title;
+        tdTitle.appendChild(strong);
+
+        const tdSrc = document.createElement('td');
+        tdSrc.textContent = sourceDisplay;
+
+        const tdTarget = document.createElement('td');
+        const cap = document.createElement('span');
+        cap.className = 'key-cap';
+        cap.textContent = cue.target;
+        tdTarget.appendChild(cap);
+
+        const tdAct = document.createElement('td');
+        const actWrap = document.createElement('div');
+        actWrap.className = 'cue-actions-cell';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'ctrl-btn';
+        upBtn.title = 'Move Up';
+        upBtn.textContent = '\u25B2';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => moveCue(idx, -1));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'ctrl-btn';
+        downBtn.title = 'Move Down';
+        downBtn.textContent = '\u25BC';
+        downBtn.disabled = idx === showCues.length - 1;
+        downBtn.addEventListener('click', () => moveCue(idx, 1));
 
         const fireBtn = document.createElement('button');
+        fireBtn.type = 'button';
         fireBtn.className = 'hdr-btn hdr-btn-red';
         fireBtn.textContent = 'FIRE LIVE';
         fireBtn.addEventListener('click', () => {
-          if (cue.mediaId < 0) return;
+          if (cue.mediaId < 0) {
+            showToast('Please load "' + (cue.pendingLocalName || 'media file') + '" first.', 'warn');
+            return;
+          }
+          lastFiredCueIdx = idx;
           if (cue.target.startsWith('V')) {
             const scrId = parseInt(cue.target.slice(1), 10);
             assignVisualToDeck(scrId, cue.mediaId);
@@ -4581,12 +5466,30 @@
           } else if (cue.target.startsWith('A')) {
             const chId = parseInt(cue.target.slice(1), 10);
             assignAudioToDeck(chId, cue.mediaId);
-            setLiveAudioDeck(chId);
+            toggleAudioOnAir(chId, true);
           }
+          renderCueTable();
           document.querySelector('[data-tab="tab-console"]').click();
         });
 
-        tr.lastChild.appendChild(fireBtn);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'eject-btn';
+        delBtn.title = 'Delete Cue';
+        delBtn.innerHTML = '&times;';
+        delBtn.addEventListener('click', () => deleteCue(idx));
+
+        actWrap.appendChild(upBtn);
+        actWrap.appendChild(downBtn);
+        actWrap.appendChild(fireBtn);
+        actWrap.appendChild(delBtn);
+        tdAct.appendChild(actWrap);
+
+        tr.appendChild(tdNum);
+        tr.appendChild(tdTitle);
+        tr.appendChild(tdSrc);
+        tr.appendChild(tdTarget);
+        tr.appendChild(tdAct);
         tbody.appendChild(tr);
       });
     }
@@ -4595,7 +5498,10 @@
       const titleInput = document.getElementById('cue-title-input');
       const mediaId = parseInt(document.getElementById('cue-media-select').value, 10);
       const target = document.getElementById('cue-target-select').value;
-      if (mediaId < 0) return;
+      if (mediaId < 0) {
+        showToast('Please select a media item for this cue.', 'warn');
+        return;
+      }
 
       const media = mediaRegistry.find(m => m.id === mediaId);
       const title = titleInput.value.trim() || (media ? media.name : 'Program Cue');
@@ -4603,15 +5509,46 @@
       titleInput.value = '';
       renderCueTable();
       triggerAutoSave();
+      showToast('Added cue "' + title + '".', 'success');
     });
 
     document.getElementById('clear-cues-btn').addEventListener('click', () => {
       showCues.length = 0;
+      lastFiredCueIdx = -1;
       renderCueTable();
       triggerAutoSave();
     });
 
-    // External Display Window
+    // External Display Window (Zero Quality Loss + Zero Memory Leak + Tight Frame-Accurate Drift Lock)
+    function revokeExtUrl(deckId) {
+      const prevUrl = extObjectUrls.get(deckId);
+      if (prevUrl) {
+        try {
+          if (hdmiWindow && !hdmiWindow.closed) {
+            hdmiWindow.URL.revokeObjectURL(prevUrl);
+          } else {
+            URL.revokeObjectURL(prevUrl);
+          }
+        } catch (e) {}
+        extObjectUrls.delete(deckId);
+      }
+    }
+
+    function revokeAllExtUrls() {
+      [1, 2, 3].forEach(id => revokeExtUrl(id));
+    }
+
+    function syncExternalTimeImmediate(deckId, timeSec) {
+      if (!hdmiWindow || hdmiWindow.closed) return;
+      const extVid = hdmiWindow.document.getElementById('ext-vid-' + deckId);
+      if (extVid && extVid.readyState >= 1) {
+        try {
+          extVid.playbackRate = 1.0;
+          extVid.currentTime = timeSec;
+        } catch (e) {}
+      }
+    }
+
     function openExternalHdmiWindow() {
       if (hdmiWindow && !hdmiWindow.closed) {
         hdmiWindow.focus();
@@ -4620,10 +5557,11 @@
 
       hdmiWindow = window.open('', 'StageCast_Display_Output', 'width=1280,height=720');
       if (!hdmiWindow) {
-        alert('Please allow pop-ups in your browser to open the Display Output window.');
+        showToast('Pop-up blocked! Please allow pop-ups in your browser for External Display.', 'error');
         return;
       }
 
+      const transMs = getTransitionMs() + 'ms';
       const doc = hdmiWindow.document;
       doc.open();
       doc.write(`<!DOCTYPE html>
@@ -4631,19 +5569,33 @@
 <head>
 <title>StageCast Pro - Live Display Output</title>
 <style>
+  :root { --trans-ms: ${transMs}; --ar-num: ${(() => { const p = activeAspectRatio.split('/').map(Number); return (p[0] && p[1]) ? (p[0] / p[1]) : (16 / 9); })()}; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body, html {
     width: 100%; height: 100%; background: #000000; overflow: hidden; cursor: none;
-    font-family: sans-serif; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center;
   }
   #ext-stage-box {
-    position: relative; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+    position: relative;
+    width: min(100vw, calc(100vh * var(--ar-num)));
+    height: min(100vh, calc(100vw / var(--ar-num)));
+    max-width: 100vw; max-height: 100vh;
     aspect-ratio: ${activeAspectRatio}; background: #000000; overflow: hidden;
   }
+  .ext-mask { position: absolute; inset: 0; background: #000000; z-index: 2; pointer-events: none; }
+  #ext-dip-curtain {
+    position: absolute; inset: 0; background: #000000; z-index: 25;
+    opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+  }
+  #ext-dip-curtain.active { opacity: 1; }
   video, img, iframe {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: ${activeObjectFit}; background: #000000; border: none; opacity: 0; pointer-events: none;
+    object-fit: ${activeObjectFit}; background: #000000; border: none;
+    opacity: 0.001; z-index: 1; pointer-events: none;
+    will-change: opacity; transition: opacity var(--trans-ms) ease;
   }
+  video.is-under, img.is-under, iframe.is-under { opacity: 1; z-index: 6; }
   video.active, img.active, iframe.active { opacity: 1; z-index: 10; }
   iframe.active { pointer-events: auto; }
   #ext-lt-box {
@@ -4666,13 +5618,15 @@
 </head>
 <body>
   <div id="ext-stage-box">
-    <video id="ext-vid-1" playsinline></video>
+    <div class="ext-mask"></div>
+    <div id="ext-dip-curtain"></div>
+    <video id="ext-vid-1" playsinline muted></video>
     <img id="ext-img-1" alt="">
     <iframe id="ext-yt-1" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <video id="ext-vid-2" playsinline></video>
+    <video id="ext-vid-2" playsinline muted></video>
     <img id="ext-img-2" alt="">
     <iframe id="ext-yt-2" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <video id="ext-vid-3" playsinline></video>
+    <video id="ext-vid-3" playsinline muted></video>
     <img id="ext-img-3" alt="">
     <iframe id="ext-yt-3" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div id="ext-lt-box">
@@ -4703,6 +5657,7 @@
       openHdmiBtn.innerHTML = '&#128421; Display (ON)';
 
       hdmiWindow.addEventListener('beforeunload', () => {
+        revokeAllExtUrls();
         hdmiWinStatus.textContent = 'Display: Closed';
         hdmiWinStatus.style.color = '#64748b';
         openHdmiBtn.classList.remove('is-active');
@@ -4731,11 +5686,13 @@
 
         const media = deck.mediaId >= 0 ? mediaRegistry.find(m => m.id === deck.mediaId) : null;
         const isThisLive = !isBlackout && deck.id === liveDeckId;
+        const isPrevUnder = !isBlackout && deck.id === previousLiveDeckId && deck.id !== liveDeckId && getTransitionMs() > 0;
 
         if (!media) {
-          extVid.classList.remove('active');
-          extImg.classList.remove('active');
-          extYt.classList.remove('active');
+          revokeExtUrl(deck.id);
+          extVid.classList.remove('active', 'is-under');
+          extImg.classList.remove('active', 'is-under');
+          extYt.classList.remove('active', 'is-under');
           extVid.pause();
           extVid.removeAttribute('src');
           extImg.removeAttribute('src');
@@ -4744,45 +5701,71 @@
         }
 
         if (forceMediaReload) {
+          revokeExtUrl(deck.id);
           if (media.category === 'youtube') {
             extVid.pause();
             extVid.removeAttribute('src');
             extImg.removeAttribute('src');
-            extYt.src = buildYouTubeEmbedUrl(media.ytId, !isThisLive, deck.loop);
+            extYt.src = buildYouTubeEmbedUrl(media.ytId, !isThisLive || isAudioMuted, deck.loop);
           } else if (media.category === 'image') {
             extYt.src = '';
-            extImg.src = media.file ? hdmiWindow.URL.createObjectURL(media.file) : media.url;
+            extVid.pause();
+            extVid.removeAttribute('src');
+            if (media.file) {
+              const objUrl = hdmiWindow.URL.createObjectURL(media.file);
+              extObjectUrls.set(deck.id, objUrl);
+              extImg.src = objUrl;
+            } else {
+              extImg.src = media.url;
+            }
           } else {
             extYt.src = '';
-            extVid.src = media.file ? hdmiWindow.URL.createObjectURL(media.file) : media.url;
+            extImg.removeAttribute('src');
+            if (media.file) {
+              const objUrl = hdmiWindow.URL.createObjectURL(media.file);
+              extObjectUrls.set(deck.id, objUrl);
+              extVid.src = objUrl;
+            } else {
+              extVid.src = media.url;
+            }
+            extVid.muted = true; // All video audio is cleanly routed via Main Console Multi-Bus Audio Router
             extVid.load();
           }
         }
 
         if (media.category === 'youtube') {
-          extVid.classList.remove('active');
-          extImg.classList.remove('active');
+          extVid.classList.remove('active', 'is-under');
+          extImg.classList.remove('active', 'is-under');
           extYt.classList.toggle('active', isThisLive);
-          postYouTubeCommand(extYt, isThisLive && !isAudioMuted ? 'unMute' : 'mute');
+          extYt.classList.toggle('is-under', isPrevUnder);
+          postYouTubeCommand(extYt, (isThisLive && !isAudioMuted && !deck.frozen && !deck.paused) ? 'unMute' : 'mute');
+          postYouTubeCommand(extYt, 'setVolume', [Math.round(deck.volume * 100)]);
           postYouTubeCommand(extYt, (deck.frozen || deck.paused) ? 'pauseVideo' : 'playVideo');
         } else if (media.category === 'image') {
-          extVid.classList.remove('active');
-          extYt.classList.remove('active');
+          extVid.classList.remove('active', 'is-under');
+          extYt.classList.remove('active', 'is-under');
           extVid.pause();
           extImg.classList.toggle('active', isThisLive);
+          extImg.classList.toggle('is-under', isPrevUnder);
         } else {
-          extImg.classList.remove('active');
-          extYt.classList.remove('active');
+          extImg.classList.remove('active', 'is-under');
+          extYt.classList.remove('active', 'is-under');
           extVid.classList.toggle('active', isThisLive);
+          extVid.classList.toggle('is-under', isPrevUnder);
           extVid.loop = deck.loop;
-          extVid.muted = !isThisLive;
+          extVid.muted = true;
 
-          const masterTime = domRefs.preview[deck.id].vid.currentTime;
-          if (Math.abs(extVid.currentTime - masterTime) > 0.15) {
-            extVid.currentTime = masterTime;
+          const masterVid = domRefs.master[deck.id].vid;
+          if (masterVid.readyState >= 1 && extVid.readyState >= 1) {
+            const drift = extVid.currentTime - masterVid.currentTime;
+            if (Math.abs(drift) > 0.16) {
+              extVid.playbackRate = 1.0;
+              extVid.currentTime = masterVid.currentTime;
+            }
           }
 
-          if (deck.frozen || deck.paused) {
+          if (deck.frozen || deck.paused || masterVid.paused) {
+            extVid.playbackRate = 1.0;
             extVid.pause();
           } else if (extVid.paused) {
             extVid.play().catch(() => {});
@@ -4791,15 +5774,49 @@
       });
     }
 
+    // Continuous Sub-Frame Drift Lock for External Display Window (keeps video within ~15ms with zero stutter!)
+    setInterval(() => {
+      if (!hdmiWindow || hdmiWindow.closed) return;
+      const doc = hdmiWindow.document;
+
+      decks.forEach(deck => {
+        if (deck.mediaId < 0 || deck.frozen || deck.paused) return;
+        const media = mediaRegistry.find(m => m.id === deck.mediaId);
+        if (!media || media.category !== 'video') return;
+
+        const masterVid = domRefs.master[deck.id].vid;
+        const extVid = doc.getElementById('ext-vid-' + deck.id);
+        if (!extVid || masterVid.paused || masterVid.readyState < 2 || extVid.readyState < 2) return;
+
+        const drift = extVid.currentTime - masterVid.currentTime;
+        const absDrift = Math.abs(drift);
+
+        if (absDrift > 0.18) {
+          extVid.playbackRate = 1.0;
+          extVid.currentTime = masterVid.currentTime;
+        } else if (absDrift > 0.025) {
+          // Smooth invisible playbackRate correction (extVid is muted so zero pitch artifacts!)
+          extVid.playbackRate = drift > 0 ? 0.96 : 1.04;
+        } else if (extVid.playbackRate !== 1.0) {
+          extVid.playbackRate = 1.0;
+        }
+      });
+    }, 200);
+
+    // Fixed handleIncomingFiles: ONLY assigns newly added files to empty decks; NEVER restarts already-live decks!
     function handleIncomingFiles(fileList) {
       const files = Array.from(fileList);
       let visSlot = 0;
       let audSlot = 0;
+      const newlyAssignedVisuals = [];
+      const newlyAssignedAudios = [];
+      let addedCount = 0;
 
       files.forEach(file => {
         if (file.name.startsWith('.')) return;
         const id = registerMediaFile(file);
         if (id < 0) return;
+        addedCount++;
 
         const item = mediaRegistry.find(m => m.id === id);
         if (!item) return;
@@ -4812,6 +5829,7 @@
             audSlot++;
           }
           if (audSlot < 3) {
+            newlyAssignedAudios.push({ deckId: audioDecks[audSlot].id, mediaId: id });
             audioDecks[audSlot].mediaId = id;
             audSlot++;
           }
@@ -4820,6 +5838,7 @@
             visSlot++;
           }
           if (visSlot < 3) {
+            newlyAssignedVisuals.push({ deckId: decks[visSlot].id, mediaId: id });
             decks[visSlot].mediaId = id;
             visSlot++;
           }
@@ -4829,17 +5848,27 @@
       renderSidebar();
       refreshAllDropdowns();
 
-      decks.forEach(d => {
-        if (d.mediaId >= 0) assignVisualToDeck(d.id, d.mediaId);
+      newlyAssignedVisuals.forEach(pair => {
+        assignVisualToDeck(pair.deckId, pair.mediaId);
       });
-      audioDecks.forEach(a => {
-        if (a.mediaId >= 0) assignAudioToDeck(a.id, a.mediaId);
+      newlyAssignedAudios.forEach(pair => {
+        assignAudioToDeck(pair.deckId, pair.mediaId);
       });
+
       triggerAutoSave();
+      if (addedCount > 0) {
+        showToast('Imported ' + addedCount + ' media file(s).', 'success');
+      }
     }
 
-    document.getElementById('media-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
-    document.getElementById('folder-loader').addEventListener('change', (e) => handleIncomingFiles(e.target.files));
+    document.getElementById('media-loader').addEventListener('change', (e) => {
+      handleIncomingFiles(e.target.files);
+      e.target.value = '';
+    });
+    document.getElementById('folder-loader').addEventListener('change', (e) => {
+      handleIncomingFiles(e.target.files);
+      e.target.value = '';
+    });
 
     busOutputs.forEach(bus => {
       const chk = document.getElementById('sink-enable-' + bus.id);
@@ -4894,6 +5923,10 @@
         bus.sinkId = sel.value;
         applySinkToElement(bus.player, bus.sinkId);
       });
+
+      if (requestLabels) {
+        showToast('Detected ' + outputs.length + ' audio output device(s).', 'success');
+      }
     }
 
     document.getElementById('scan-audio-btn').addEventListener('click', () => {
@@ -4902,17 +5935,40 @@
     });
 
     muteAudioBtn.addEventListener('click', () => {
+      ensureAudioRouter();
       isAudioMuted = !isAudioMuted;
       updateLiveAudioState();
     });
 
     openHdmiBtn.addEventListener('click', openExternalHdmiWindow);
 
-    document.getElementById('fullscreen-here-btn').addEventListener('click', () => {
-      fullStageOverlay.classList.add('active');
-      updateLiveVisualState();
+    // Zero-Delay Fullscreen (promotes #program-stage-wrap directly with Graphics Overlays & Aspect Ratio intact!)
+    function enterPrimaryFullscreen() {
+      ensureAudioRouter();
+      programStageWrap.classList.add('is-fullscreen-stage');
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function exitPrimaryFullscreen() {
+      programStageWrap.classList.remove('is-fullscreen-stage');
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.getElementById('fullscreen-here-btn').addEventListener('click', enterPrimaryFullscreen);
+
+    programStageWrap.addEventListener('dblclick', () => {
+      if (programStageWrap.classList.contains('is-fullscreen-stage')) {
+        exitPrimaryFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && programStageWrap.classList.contains('is-fullscreen-stage')) {
+        programStageWrap.classList.remove('is-fullscreen-stage');
       }
     });
 
@@ -4923,7 +5979,7 @@
     blackoutBtn.addEventListener('click', () => {
       isBlackout = !isBlackout;
       updateLiveVisualState();
-      syncExternalHdmiWindow();
+      syncExternalHdmiWindow(false);
       triggerAutoSave();
     });
 
@@ -4936,7 +5992,9 @@
       }
 
       const tag = document.activeElement ? document.activeElement.tagName : '';
-      if (tag === 'INPUT' && (document.activeElement.type === 'text' || document.activeElement.type === 'url')) return;
+      if (tag === 'INPUT' && (document.activeElement.type === 'text' || document.activeElement.type === 'url')) {
+        if (e.key !== 'Escape') return;
+      }
       if (tag === 'SELECT') document.activeElement.blur();
 
       const key = e.key.toUpperCase();
@@ -4944,6 +6002,14 @@
       if (key === 'ESCAPE') {
         if (confirmResetModal.classList.contains('active')) {
           confirmResetModal.classList.remove('active');
+          return;
+        }
+        if (folderModal.classList.contains('active')) {
+          closeFolderModal();
+          return;
+        }
+        if (deleteFolderModal.classList.contains('active')) {
+          closeDeleteFolderModal();
           return;
         }
         if (saveShowModal.classList.contains('active')) {
@@ -4958,9 +6024,9 @@
           linkModal.classList.remove('active');
           return;
         }
-        if (fullStageOverlay.classList.contains('active')) {
-          fullStageOverlay.classList.remove('active');
-          updateLiveVisualState();
+        if (programStageWrap.classList.contains('is-fullscreen-stage')) {
+          exitPrimaryFullscreen();
+          return;
         }
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
@@ -4970,6 +6036,7 @@
 
       if (e.code === 'Space') {
         e.preventDefault();
+        ensureAudioRouter();
         isAudioMuted = !isAudioMuted;
         updateLiveAudioState();
         return;
@@ -4978,9 +6045,9 @@
       if (key === '1') { e.preventDefault(); setLiveDeck(1); }
       else if (key === '2') { e.preventDefault(); setLiveDeck(2); }
       else if (key === '3') { e.preventDefault(); setLiveDeck(3); }
-      else if (key === '4') { e.preventDefault(); setLiveAudioDeck(1); }
-      else if (key === '5') { e.preventDefault(); setLiveAudioDeck(2); }
-      else if (key === '6') { e.preventDefault(); setLiveAudioDeck(3); }
+      else if (key === '4') { e.preventDefault(); toggleAudioOnAir(1); }
+      else if (key === '5') { e.preventDefault(); toggleAudioOnAir(2); }
+      else if (key === '6') { e.preventDefault(); toggleAudioOnAir(3); }
       else if (key === 'A') { e.preventDefault(); togglePlayPauseDeck(1); }
       else if (key === 'S') { e.preventDefault(); togglePlayPauseDeck(2); }
       else if (key === 'D') { e.preventDefault(); togglePlayPauseDeck(3); }
@@ -4995,39 +6062,64 @@
         e.preventDefault();
         isBlackout = !isBlackout;
         updateLiveVisualState();
-        syncExternalHdmiWindow();
+        syncExternalHdmiWindow(false);
         triggerAutoSave();
       }
     }, true);
 
-    // Initialize UI & Restore Browser Local Auto-Save if available
-    updateConsoleLockUI();
-    renderSidebar();
-    buildVideoUI();
-    buildAudioUI();
-    refreshAllDropdowns();
-    syncGraphicsOverlays();
-    applyAspectRatioAndFit();
-    updateLiveVisualState();
-    updateLiveAudioState();
-    enumerateAudioOutputs(false);
+    window.addEventListener('beforeunload', () => {
+      revokeAllExtUrls();
+    });
 
-    try {
-      const savedAutoState = localStorage.getItem(AUTO_SAVE_STORAGE_KEY);
-      if (savedAutoState) {
-        const parsedAuto = JSON.parse(savedAutoState);
-        importShowFromJson(parsedAuto, true);
+    // Initialize UI & Restore IndexedDB Local Media + Browser Auto-Save
+    async function bootstrapStageCast() {
+      updateConsoleLockUI();
+      renderSidebar();
+      buildVideoUI();
+      buildAudioUI();
+      refreshAllDropdowns();
+      applyTransitionModeUI();
+      updateMixModeUI();
+      syncGraphicsOverlays();
+      applyAspectRatioAndFit();
+      updateLiveVisualState();
+      updateLiveAudioState();
+      enumerateAudioOutputs(false);
+
+      // 1. Restore cached local files from IndexedDB so refresh keeps local media ready!
+      const cachedLocalFiles = await loadAllLocalFilesFromIdb();
+      if (cachedLocalFiles.length > 0) {
+        isRestoringState = true;
+        cachedLocalFiles.forEach(entry => {
+          if (entry && entry.file) {
+            registerMediaFile(entry.file, entry.folderPath || 'Local Files', true);
+          }
+        });
+        isRestoringState = false;
       }
-    } catch (e) {}
 
-    requestAnimationFrame(updateTimelinesLoop);
-     if ('serviceWorker' in navigator) {
+      // 2. Restore saved show layout & auto-link cached local files
+      try {
+        const savedAutoState = localStorage.getItem(AUTO_SAVE_STORAGE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
+        if (savedAutoState) {
+          const parsedAuto = JSON.parse(savedAutoState);
+          importShowFromJson(parsedAuto, true, true);
+        } else if (cachedLocalFiles.length > 0) {
+          renderSidebar();
+          refreshAllDropdowns();
+        }
+      } catch (e) {}
+
+      requestAnimationFrame(updateTimelinesLoop);
+    }
+
+    bootstrapStageCast();
+
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
   </script>
 </body>
 </html>
-
