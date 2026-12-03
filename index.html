@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title>StageCast Pro - Live Broadcast Studio Suite</title>
   <link rel="manifest" href="manifest.json">
 
   <style>
     :root {
+      color-scheme: dark;
       --bg-root: #07090d;
       --bg-panel: #0f131b;
       --bg-card: #151b26;
@@ -2544,8 +2546,8 @@
   <!-- Global Drag & Drop Import Indicator -->
   <div id="global-drop-banner">
     <div class="drop-banner-box">
-      <strong>Drop Videos, Images, or Audio Files</strong>
-      <span>Drop anywhere to import into Media Bin — or drop directly onto SCR 1-3, CH 1-3, or the Soundboard</span>
+      <strong>Drop Folders, Videos, Images, or Audio Files</strong>
+      <span>Drop any folder to import all subfolders with StageCast theme — or drop files onto SCR 1-3, CH 1-3, or the Soundboard</span>
     </div>
   </div>
 
@@ -2732,6 +2734,22 @@
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
           <button class="ctrl-btn" id="cancel-delete-btn" style="padding:6px 12px;">Cancel</button>
           <button class="hdr-btn hdr-btn-red" id="confirm-delete-btn" style="padding:6px 14px;">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom StageCast-Themed Folder Import Confirmation Modal (Triggered on Folder Drag & Drop) -->
+    <div class="modal-backdrop" id="import-folder-modal">
+      <div class="modal-box" style="max-width:440px;">
+        <div class="modal-head" style="color:#38bdf8;">
+          <span id="import-folder-modal-title">Import Folder to StageCast Pro</span>
+          <button class="sb-mini-btn" id="close-import-folder-btn">&times;</button>
+        </div>
+        <p id="import-folder-modal-msg" style="font-size:12px; color:#e2e8f0; line-height:1.55;"></p>
+        <div class="save-summary-box" id="import-folder-summary"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="ctrl-btn" id="cancel-import-folder-btn" style="padding:6px 12px;">Cancel</button>
+          <button class="hdr-btn hdr-btn-blue" id="confirm-import-folder-btn" style="padding:6px 14px;">Import Media</button>
         </div>
       </div>
     </div>
@@ -6802,16 +6820,18 @@
 
     // Fixed handleIncomingFiles: ONLY assigns newly added files to empty decks; NEVER restarts already-live decks!
     function handleIncomingFiles(fileList) {
-      const files = Array.from(fileList);
+      const entries = Array.from(fileList);
       let visSlot = 0;
       let audSlot = 0;
       const newlyAssignedVisuals = [];
       const newlyAssignedAudios = [];
       let addedCount = 0;
 
-      files.forEach(file => {
-        if (file.name.startsWith('.')) return;
-        const id = registerMediaFile(file);
+      entries.forEach(entry => {
+        const file = entry && entry.file instanceof File ? entry.file : entry;
+        const customFolder = entry && entry.file instanceof File ? entry.customFolder : undefined;
+        if (!file || !file.name || file.name.startsWith('.')) return;
+        const id = registerMediaFile(file, customFolder);
         if (id < 0) return;
         addedCount++;
 
@@ -7402,11 +7422,133 @@
       }
     });
 
-    window.addEventListener('drop', (e) => {
+    const importFolderModal = document.getElementById('import-folder-modal');
+    const importFolderModalTitle = document.getElementById('import-folder-modal-title');
+    const importFolderModalMsg = document.getElementById('import-folder-modal-msg');
+    const importFolderSummary = document.getElementById('import-folder-summary');
+    const confirmImportFolderBtn = document.getElementById('confirm-import-folder-btn');
+    let pendingFolderImportEntries = [];
+
+    function closeImportFolderModal() {
+      importFolderModal.classList.remove('active');
+      pendingFolderImportEntries = [];
+    }
+
+    function openImportFolderModal(playableEntries, rootNames) {
+      pendingFolderImportEntries = playableEntries;
+      let videoCount = 0;
+      let imageCount = 0;
+      let audioCount = 0;
+      const folderSet = new Set();
+
+      playableEntries.forEach(item => {
+        const cat = detectPlayableCategory(item.file.name, item.file.type);
+        if (cat === 'video') videoCount++;
+        else if (cat === 'image') imageCount++;
+        else if (cat === 'audio') audioCount++;
+        if (item.customFolder) folderSet.add(item.customFolder);
+      });
+
+      const folderLabel = rootNames.length === 1
+        ? rootNames[0]
+        : (rootNames.length + ' folders');
+
+      importFolderModalTitle.textContent = 'Import ' + playableEntries.length + ' Media Files?';
+      importFolderModalMsg.innerHTML =
+        'Load all playable media from <strong>' + escapeHtml(folderLabel) + '</strong> into your <strong>StageCast Pro</strong> Media Bin?';
+      importFolderSummary.innerHTML =
+        '&bull; <strong>' + playableEntries.length + '</strong> playable media file(s) across <strong>' + folderSet.size + '</strong> folder(s)<br>' +
+        '&bull; Breakdown: <strong>' + videoCount + '</strong> Video &bull; <strong>' + imageCount + '</strong> Image &bull; <strong>' + audioCount + '</strong> Audio<br>' +
+        '&bull; Files stay 100% local in your browser &mdash; never uploaded to any external server.';
+      confirmImportFolderBtn.textContent = 'Import ' + playableEntries.length + ' Files';
+      importFolderModal.classList.add('active');
+    }
+
+    document.getElementById('close-import-folder-btn').addEventListener('click', closeImportFolderModal);
+    document.getElementById('cancel-import-folder-btn').addEventListener('click', closeImportFolderModal);
+    importFolderModal.addEventListener('click', (e) => {
+      if (e.target === importFolderModal) closeImportFolderModal();
+    });
+    confirmImportFolderBtn.addEventListener('click', () => {
+      const filesToImport = pendingFolderImportEntries.slice();
+      closeImportFolderModal();
+      if (filesToImport.length > 0) {
+        handleIncomingFiles(filesToImport);
+      }
+    });
+
+    function readAllDirectoryEntries(dirReader) {
+      return new Promise((resolve) => {
+        const results = [];
+        function readBatch() {
+          dirReader.readEntries((entries) => {
+            if (!entries || entries.length === 0) {
+              resolve(results);
+            } else {
+              results.push(...entries);
+              readBatch();
+            }
+          }, () => resolve(results));
+        }
+        readBatch();
+      });
+    }
+
+    async function collectFilesFromFsEntry(entry, parentFolderPath) {
+      if (!entry) return [];
+      if (entry.isFile) {
+        return new Promise((resolve) => {
+          entry.file((file) => {
+            if (!file || file.name.startsWith('.')) {
+              resolve([]);
+              return;
+            }
+            resolve([{ file, customFolder: parentFolderPath || 'Local Files' }]);
+          }, () => resolve([]));
+        });
+      }
+      if (entry.isDirectory) {
+        const nextFolder = parentFolderPath ? (parentFolderPath + '/' + entry.name) : entry.name;
+        const children = await readAllDirectoryEntries(entry.createReader());
+        const collected = [];
+        for (const child of children) {
+          const subFiles = await collectFilesFromFsEntry(child, nextFolder);
+          collected.push(...subFiles);
+        }
+        return collected;
+      }
+      return [];
+    }
+
+    window.addEventListener('drop', async (e) => {
       if (!isFileDragEvent(e) || isConsoleLocked) return;
       e.preventDefault();
       globalDragCounter = 0;
       globalDropBanner.classList.remove('active');
+
+      // Capture FileSystemEntry handles synchronously before any await
+      const dtItems = e.dataTransfer && e.dataTransfer.items ? Array.from(e.dataTransfer.items) : [];
+      const fsEntries = dtItems
+        .map(item => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
+        .filter(Boolean);
+      const hasDirectory = fsEntries.some(entry => entry.isDirectory);
+
+      if (hasDirectory) {
+        const rootNames = fsEntries.filter(entry => entry.isDirectory).map(entry => entry.name);
+        const collected = [];
+        for (const entry of fsEntries) {
+          const items = await collectFilesFromFsEntry(entry, '');
+          collected.push(...items);
+        }
+        const playableEntries = collected.filter(item => Boolean(detectPlayableCategory(item.file.name, item.file.type)));
+        if (playableEntries.length === 0) {
+          showToast('No supported video, image, or audio files found in that folder.', 'warn');
+          return;
+        }
+        openImportFolderModal(playableEntries, rootNames);
+        return;
+      }
+
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
         handleIncomingFiles(e.dataTransfer.files);
       }
@@ -8208,6 +8350,7 @@
           deleteFolderModal.classList.contains('active') ||
           saveShowModal.classList.contains('active') ||
           confirmDeleteModal.classList.contains('active') ||
+          importFolderModal.classList.contains('active') ||
           linkModal.classList.contains('active');
         if (!anyOverlayOpen) {
           e.preventDefault();
@@ -8269,6 +8412,10 @@
           closeDeleteModal();
           return;
         }
+        if (importFolderModal.classList.contains('active')) {
+          closeImportFolderModal();
+          return;
+        }
         if (linkModal.classList.contains('active')) {
           linkModal.classList.remove('active');
           return;
@@ -8316,6 +8463,7 @@
         if (deleteFolderModal.classList.contains('active')) closeDeleteFolderModal();
         if (saveShowModal.classList.contains('active')) closeSaveShowModal();
         if (confirmDeleteModal.classList.contains('active')) closeDeleteModal();
+        if (importFolderModal.classList.contains('active')) closeImportFolderModal();
         if (linkModal.classList.contains('active')) linkModal.classList.remove('active');
         if (isMobileViewport() && leftSidebar.classList.contains('mobile-open')) syncSidebarState(true);
         const consoleTabBtn = document.querySelector('[data-tab="tab-console"]');
