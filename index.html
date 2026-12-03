@@ -444,15 +444,190 @@
       background: var(--bg-elevated);
     }
 
+    /* Sidebar Top Quick-Import Bar (+ Add Files / + Add Folder / + Link) */
+    .sb-import-bar {
+      padding: 7px 8px;
+      background: rgba(10, 13, 19, 0.7);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sb-import-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .sb-imp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: center;
+      white-space: nowrap;
+      transition: filter 0.12s ease, transform 0.08s ease;
+    }
+
+    .sb-imp-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .sb-imp-btn:active {
+      transform: scale(0.98);
+    }
+
+    .sb-imp-files {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .sb-imp-folder {
+      background: #0e7490;
+      border-color: #06b6d4;
+      color: #ffffff;
+    }
+
+    .sb-imp-link {
+      width: 100%;
+      background: rgba(217, 119, 6, 0.2);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fcd34d;
+      font-size: 10px;
+      padding: 5px 6px;
+    }
+
+    /* Top Bar Project Dropdown Menu */
+    .project-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .project-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #e2e8f0;
+    }
+
+    .project-menu-btn.open {
+      background: var(--bg-elevated);
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .project-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 220px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 9998;
+    }
+
+    .project-dropdown.open {
+      display: flex;
+    }
+
+    .proj-dd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 7px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .proj-dd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .proj-dd-item:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .proj-dd-item.save-item:hover {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .proj-dd-item.load-item:hover {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .proj-dd-item.danger-item {
+      color: #fca5a5;
+    }
+
+    .proj-dd-item.danger-item:hover {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    .proj-dd-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .proj-dd-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 2px 4px;
+    }
+
     /* Folder Tree Styling */
     .folder-tree {
-      max-height: 175px;
+      max-height: 165px;
       overflow-y: auto;
       padding: 5px;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       gap: 2px;
+      flex-shrink: 0;
     }
 
     .tree-node {
@@ -2390,7 +2565,6 @@
         <nav class="nav-tabs">
           <button class="tab-btn active" data-tab="tab-console">Live Console</button>
           <button class="tab-btn" data-tab="tab-soundboard">Soundboard</button>
-          <button class="tab-btn" data-tab="tab-mediaproject">Media &amp; Project</button>
           <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
           <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
           <button class="tab-btn" data-tab="tab-routing">Audio Routing</button>
@@ -2400,6 +2574,48 @@
 
       <div class="nav-right">
         <div class="studio-clock" id="studio-clock">00:00:00</div>
+        <div class="project-menu-wrap" id="project-menu-wrap">
+          <button type="button" class="hdr-btn project-menu-btn" id="project-menu-btn" aria-haspopup="true" aria-expanded="false" title="Add Files, Add Folder, YouTube Link, Save or Load Show">Media &amp; Project &#9662;</button>
+          <div class="project-dropdown" id="project-dropdown" role="menu">
+            <div class="proj-dd-head">
+              <span>Import Media</span>
+              <span id="mp-media-stats" style="color:#64d2ff;">0 Items</span>
+            </div>
+            <label class="proj-dd-item media-item" id="dd-add-files-label" for="media-loader" role="menuitem">
+              <span>+ Add Files</span>
+              <span class="proj-dd-sub">Video &middot; Image &middot; Audio</span>
+            </label>
+            <label class="proj-dd-item folder-item" id="dd-add-folder-label" for="folder-loader" role="menuitem">
+              <span>+ Add Folder</span>
+              <span class="proj-dd-sub">All Subfolders</span>
+            </label>
+            <button type="button" class="proj-dd-item link-item" id="open-link-modal-btn" role="menuitem">
+              <span>+ YouTube / Web Link</span>
+              <span class="proj-dd-sub">Stream URL</span>
+            </button>
+            <div class="proj-dd-divider"></div>
+            <div class="proj-dd-head">
+              <span>Show Project</span>
+              <span style="color:#30d158;">Auto-Saved</span>
+            </div>
+            <button type="button" class="proj-dd-item save-item" id="open-save-modal-btn" role="menuitem">
+              <span>Save Show</span>
+              <span class="proj-dd-sub">.JSON</span>
+            </button>
+            <label class="proj-dd-item load-item" id="load-show-label" for="load-show-input" role="menuitem">
+              <span>Load Show</span>
+              <span class="proj-dd-sub">.JSON</span>
+            </label>
+            <div class="proj-dd-divider"></div>
+            <button type="button" class="proj-dd-item danger-item" id="open-reset-modal-btn" role="menuitem">
+              <span>Clear Local / Reset</span>
+              <span class="proj-dd-sub">Wipe</span>
+            </button>
+            <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
+            <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
+            <input type="file" id="load-show-input" accept=".json,application/json" style="display:none;">
+          </div>
+        </div>
         <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Single-Click to Lock Keys &amp; Mouse | Double-Click to Unlock">Console: UNLOCKED</button>
         <button class="hdr-btn display-launch-btn" id="open-hdmi-btn" title="Open Clean External Stage Display Window">&#128421; Display</button>
         <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
@@ -2528,12 +2744,12 @@
     <div class="workspace-body">
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-      <!-- Collapsible Left Folder Tree & Media Sidebar -->
+      <!-- Collapsible Left Folder Tree & Media Bin Sidebar -->
       <aside class="left-sidebar" id="left-sidebar">
         <div class="sb-section-head">
           <span>Folder Tree</span>
-          <div style="display:flex; gap:4px;">
-            <button class="sb-mini-btn" id="new-folder-btn">+ New</button>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button class="sb-mini-btn" id="new-folder-btn" title="Create a new virtual folder">+ New Folder</button>
             <button class="sb-mini-btn" id="close-sidebar-btn" title="Close Sidebar">&times;</button>
           </div>
         </div>
@@ -2643,85 +2859,7 @@
           </section>
         </div>
 
-        <!-- TAB 2: MEDIA & PROJECT MANAGEMENT -->
-        <div class="tab-view" id="tab-mediaproject">
-          <div class="page-container">
-            <div class="studio-card">
-              <div class="card-title">
-                <span>Import Media Files, Folders &amp; Live Links</span>
-                <span id="mp-media-stats" style="color:#38bdf8;">0 Media Items Loaded</span>
-              </div>
-              <p style="font-size:11px; color:#94a3b8;">
-                Load local videos, images, music tracks, entire folders, or paste YouTube / web video URLs into your Media Bin. Local files are automatically cached on this PC (IndexedDB) so they stay ready even after a page refresh.
-              </p>
-              <div class="action-tiles-grid">
-                <div class="action-tile">
-                  <div>
-                    <h4>+ Add Media Files</h4>
-                    <p>Select one or multiple video, image, or audio files from your device.</p>
-                  </div>
-                  <label class="hdr-btn hdr-btn-blue tile-btn" for="media-loader">+ Files</label>
-                  <input type="file" id="media-loader" accept="video/*,image/*,audio/*" multiple style="display:none;">
-                </div>
-
-                <div class="action-tile">
-                  <div>
-                    <h4>+ Import Entire Folder</h4>
-                    <p>Import a complete folder along with its subfolder structure into the Folder Tree.</p>
-                  </div>
-                  <label class="hdr-btn tile-btn" for="folder-loader">+ Folder</label>
-                  <input type="file" id="folder-loader" webkitdirectory directory multiple style="display:none;">
-                </div>
-
-                <div class="action-tile">
-                  <div>
-                    <h4>+ Stream YouTube / Web Link</h4>
-                    <p>Paste any YouTube or direct video URL to stream directly onto a live screen.</p>
-                  </div>
-                  <button class="hdr-btn hdr-btn-amber tile-btn" id="open-link-modal-btn">+ Link</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="studio-card">
-              <div class="card-title">
-                <span>Show Project Backup (.JSON) &amp; Browser Local Save</span>
-                <span style="color:#10b981;">Auto-Save + Local Media Cache Active</span>
-              </div>
-              <p style="font-size:11px; color:#94a3b8;">
-                Download your entire show setup as a custom-named <strong>.JSON</strong> project file, restore a saved show file, or safely clear browser local storage &amp; media cache.
-              </p>
-              <div class="action-tiles-grid">
-                <div class="action-tile">
-                  <div>
-                    <h4>Save Show Project (.JSON)</h4>
-                    <p>Save folders, web links, cue list, graphics presets, transitions, volumes, and screen settings.</p>
-                  </div>
-                  <button class="hdr-btn hdr-btn-green tile-btn" id="open-save-modal-btn">Save Show</button>
-                </div>
-
-                <div class="action-tile">
-                  <div>
-                    <h4>Load Show Project (.JSON)</h4>
-                    <p>Restore a previously saved StageCast Pro .JSON file and rebuild your exact show layout.</p>
-                  </div>
-                  <label class="hdr-btn tile-btn" for="load-show-input">Load Show</label>
-                  <input type="file" id="load-show-input" accept=".json,application/json" style="display:none;">
-                </div>
-
-                <div class="action-tile">
-                  <div>
-                    <h4>Clear Local Browser Save</h4>
-                    <p>Safely erase auto-saved show data and cached local files from this browser and reset StageCast Pro.</p>
-                  </div>
-                  <button class="hdr-btn tile-btn" id="open-reset-modal-btn" style="border-color:rgba(239,68,68,0.55); color:#fca5a5;">Clear Local</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: SHOW CUE LIST -->
+        <!-- TAB 2: SHOW CUE LIST -->
         <div class="tab-view" id="tab-showlist">
           <div class="page-container">
             <div class="studio-card">
@@ -3177,11 +3315,12 @@
       return null;
     }
 
-    function buildYouTubeEmbedUrl(ytId, muted, loop) {
+    function buildYouTubeEmbedUrl(ytId, muted, loop, autoPlay) {
       const muteFlag = muted ? '1' : '0';
+      const autoFlag = autoPlay ? '1' : '0';
       const loopParams = loop ? ('&loop=1&playlist=' + ytId) : '';
       return 'https://www.youtube.com/embed/' + ytId +
-        '?autoplay=1&mute=' + muteFlag +
+        '?autoplay=' + autoFlag + '&mute=' + muteFlag +
         '&controls=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' + loopParams;
     }
 
@@ -3231,6 +3370,7 @@
       consoleLockShield.classList.toggle('active', isConsoleLocked);
 
       if (isConsoleLocked) {
+        if (typeof closeProjectDropdown === 'function') closeProjectDropdown();
         if (typeof syncSidebarState === 'function' && typeof isMobileViewport === 'function' && isMobileViewport()) {
           syncSidebarState(true);
         }
@@ -4014,9 +4154,48 @@
       showToast('Local save and media cache cleared.', 'warn');
     }
 
+    // Top Bar Project Dropdown Handlers
+    const projectMenuWrap = document.getElementById('project-menu-wrap');
+    const projectMenuBtn = document.getElementById('project-menu-btn');
+    const projectDropdown = document.getElementById('project-dropdown');
+
+    function closeProjectDropdown() {
+      if (projectDropdown) projectDropdown.classList.remove('open');
+      if (projectMenuBtn) {
+        projectMenuBtn.classList.remove('open');
+        projectMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    if (projectMenuBtn && projectDropdown) {
+      projectMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !projectDropdown.classList.contains('open');
+        projectDropdown.classList.toggle('open', willOpen);
+        projectMenuBtn.classList.toggle('open', willOpen);
+        projectMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (projectDropdown.classList.contains('open') && projectMenuWrap && !projectMenuWrap.contains(e.target)) {
+          closeProjectDropdown();
+        }
+      });
+
+      ['dd-add-files-label', 'dd-add-folder-label', 'load-show-label'].forEach(labelId => {
+        const el = document.getElementById(labelId);
+        if (el) {
+          el.addEventListener('click', () => {
+            closeProjectDropdown();
+          });
+        }
+      });
+    }
+
     // Clear Local Confirmation Modal Handlers
     const confirmResetModal = document.getElementById('confirm-reset-modal');
     document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
+      closeProjectDropdown();
       confirmResetModal.classList.add('active');
     });
     document.getElementById('close-reset-modal-btn').addEventListener('click', () => {
@@ -4190,7 +4369,10 @@
     });
 
     // Save / Load JSON Handlers
-    document.getElementById('open-save-modal-btn').addEventListener('click', openSaveShowModal);
+    document.getElementById('open-save-modal-btn').addEventListener('click', () => {
+      closeProjectDropdown();
+      openSaveShowModal();
+    });
     document.getElementById('close-save-modal-btn').addEventListener('click', closeSaveShowModal);
     document.getElementById('cancel-save-modal-btn').addEventListener('click', closeSaveShowModal);
     saveShowModal.addEventListener('click', (e) => {
@@ -4332,6 +4514,7 @@
     const webUrlTarget = document.getElementById('web-url-target');
 
     document.getElementById('open-link-modal-btn').addEventListener('click', () => {
+      closeProjectDropdown();
       linkModal.classList.add('active');
       webUrlInput.focus();
     });
@@ -4364,13 +4547,13 @@
 
       let loadedNow = false;
       if (loadImmediately) {
-        loadedNow = assignVisualToDeck(targetScr, id);
+        loadedNow = assignVisualToDeck(targetScr, id, false, false);
       }
       triggerAutoSave();
       if (!loadImmediately) {
         showToast('Added link to Media Bin.', 'success');
       } else if (loadedNow) {
-        showToast('Loaded link into Screen ' + targetScr, 'success');
+        showToast('Cued link on Screen ' + targetScr + ' (Paused — press Play when ready).', 'success');
       }
     }
 
@@ -4394,7 +4577,7 @@
       const mpStatsEl = document.getElementById('mp-media-stats');
 
       if (mpStatsEl) {
-        mpStatsEl.textContent = mediaRegistry.length + ' Media Items Loaded';
+        mpStatsEl.textContent = mediaRegistry.length + ' Item' + (mediaRegistry.length === 1 ? '' : 's');
       }
 
       treeEl.innerHTML = '';
@@ -5333,7 +5516,7 @@
       showToast('Screen ' + deckId + (deck.locked ? ' media LOCKED.' : ' media UNLOCKED.'), deck.locked ? 'warn' : 'info');
     }
 
-    function assignVisualToDeck(deckId, mediaId, forceBypassLock) {
+    function assignVisualToDeck(deckId, mediaId, forceBypassLock, autoPlay) {
       const deck = decks.find(d => d.id === deckId);
       if (!deck) return false;
 
@@ -5344,13 +5527,15 @@
         return false;
       }
 
+      const shouldAutoPlay = Boolean(autoPlay);
       deck.mediaId = mediaId;
       deck.frozen = false;
-      deck.paused = false;
+      deck.paused = !shouldAutoPlay;
 
       const prev = domRefs.preview[deckId];
       const master = domRefs.master[deckId];
 
+      master.vid.onloadeddata = null;
       master.vid.pause();
       master.vid.removeAttribute('src');
       master.vid.load();
@@ -5376,12 +5561,13 @@
       }
 
       if (media.category === 'youtube') {
-        master.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop);
+        master.yt.src = buildYouTubeEmbedUrl(media.ytId, true, deck.loop, shouldAutoPlay);
         prev.img.src = 'https://img.youtube.com/vi/' + media.ytId + '/hqdefault.jpg';
         prev.img.classList.add('visible');
         prev.mvBox.classList.add('is-yt');
         prev.timeLabel.textContent = 'YT STREAM';
       } else if (media.category === 'image') {
+        deck.paused = false;
         master.img.src = media.url;
         prev.img.src = media.url;
         prev.img.classList.add('visible');
@@ -5390,11 +5576,19 @@
         if (!media.isRemote) {
           connectElementToRouter(master.vid, 0);
         }
+        master.vid.preload = 'auto';
         master.vid.src = media.url;
         master.vid.loop = deck.loop;
         master.vid.currentTime = 0;
         prev.canvas.classList.add('visible');
-        master.vid.play().catch(() => {});
+        master.vid.onloadeddata = () => {
+          paintMultiviewerFrame(deckId);
+        };
+        if (shouldAutoPlay) {
+          master.vid.play().catch(() => {});
+        } else {
+          master.vid.pause();
+        }
       }
 
       refreshAllDropdowns();
@@ -6311,7 +6505,7 @@
               return;
             }
             if (targetDeck && targetDeck.mediaId !== cue.mediaId) {
-              assignVisualToDeck(scrId, cue.mediaId);
+              assignVisualToDeck(scrId, cue.mediaId, false, true);
             }
             setLiveDeck(scrId);
           } else if (cue.target.startsWith('A')) {
@@ -6565,7 +6759,7 @@
             extVid.pause();
             extVid.removeAttribute('src');
             extImg.removeAttribute('src');
-            extYt.src = buildYouTubeEmbedUrl(media.ytId, !isThisLive || isAudioMuted, deck.loop);
+            extYt.src = buildYouTubeEmbedUrl(media.ytId, !isThisLive || isAudioMuted, deck.loop, !deck.paused && !deck.frozen);
           } else if (media.category === 'image') {
             extYt.src = '';
             extVid.pause();
@@ -7877,6 +8071,10 @@
       const key = e.key.toUpperCase();
 
       if (key === 'ESCAPE') {
+        if (projectDropdown && projectDropdown.classList.contains('open')) {
+          closeProjectDropdown();
+          return;
+        }
         if (confirmResetModal.classList.contains('active')) {
           confirmResetModal.classList.remove('active');
           return;
@@ -7945,6 +8143,7 @@
       }
       else if (key === 'L' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        closeProjectDropdown();
         if (confirmResetModal.classList.contains('active')) confirmResetModal.classList.remove('active');
         if (folderModal.classList.contains('active')) closeFolderModal();
         if (deleteFolderModal.classList.contains('active')) closeDeleteFolderModal();

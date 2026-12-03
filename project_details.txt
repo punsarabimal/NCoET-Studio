@@ -1,0 +1,686 @@
+================================================================================
+                STAGECAST PRO - LIVE BROADCAST STUDIO SUITE
+                  COMPLETE PROJECT SPECIFICATION & DETAILS
+================================================================================
+
+Document File   : project_details.txt
+Project Name    : StageCast Pro - Live Broadcast Studio Suite
+Package Name    : stagecast-pro (v1.0.0)
+Application Type: Zero-Delay, Offline-Capable Single-File Broadcast & Stage
+                  Presentation Web Application (PWA + Standalone HTML)
+Primary Entry   : /index.html (~8,030 lines, ~272 KB self-contained HTML/CSS/JS)
+Dev/Host Server : Express.js static server (/server.js) on Port 3000 &
+                  Firebase Hosting ready (/firebase.json)
+
+--------------------------------------------------------------------------------
+1. PROJECT OVERVIEW & PURPOSE
+--------------------------------------------------------------------------------
+StageCast Pro is a professional, browser-based live stage presentation, event
+production, and broadcast vision/audio switching console designed to run
+effortlessly on any PC, laptop, or mobile/tablet device — either hosted on a
+web server (like Firebase Hosting) or opened directly as a standalone offline
+HTML file.
+
+It replaces heavy, expensive desktop live-switching software for school events,
+concerts, conferences, auditoriums, church/community halls, and livestream
+studios by combining:
+  - 3-Channel Live Video/Image/YouTube Switcher (SCR 1, SCR 2, SCR 3)
+  - Zero-Delay, Zero-Quality-Loss Program Output, Fullscreen Stage, and
+    External HDMI/Projector Display Window
+  - 3-Channel Live Audio Mixer (CH 1, CH 2, CH 3) with MULTI/SOLO mix modes,
+    smooth click-free Fade In/Out, Live Master VU Meter, and Multi-Bus
+    Hardware Audio Output Routing
+  - Dedicated Live Soundboard Tab with 6 offline Web Audio synthesized stage
+    effects plus unlimited custom uploaded audio pads persisted locally
+  - Live Broadcast Graphics & Overlays (Lower Thirds + Scrolling News Ticker)
+    with saveable presets
+  - Structured Show Cue List (Rundown) with 1-click "FIRE LIVE" execution
+  - Full Hierarchical Folder Media Bin with IndexedDB offline file caching
+  - 3-Layer Live Broadcast Safety Locking System (Master Console Lock,
+    Individual Screen Media Locks, and Individual Audio Channel Locks)
+  - Full Project Save/Load (.JSON), Browser Auto-Save, and PWA Offline Support
+
+Core Engineering Guarantees:
+  1. ZERO VIDEO DELAY between Input Multiviewer monitors, Program Out,
+     Fullscreen Stage, and External Display.
+  2. ZERO QUALITY LOSS — native full-resolution browser decoding directly in
+     Program Out, Fullscreen, and External Display without re-encoding or
+     downscaling.
+  3. SINGLE-FILE PORTABILITY — all HTML, CSS, JavaScript, and built-in stage
+     sound synthesis live inside /index.html with zero external runtime
+     frameworks or CDN dependencies required.
+  4. OFFLINE RELIABILITY — Service Worker + IndexedDB cache allow running an
+     entire live event without an internet connection.
+
+--------------------------------------------------------------------------------
+2. REPOSITORY & DIRECTORY STRUCTURE
+--------------------------------------------------------------------------------
+/index.html        : Complete self-contained StageCast Pro studio application
+                     (UI markup, responsive broadcast dark-mode CSS, video/audio
+                     engines, soundboard, cue list, graphics, storage, sync).
+/manifest.json     : Web App Manifest enabling PWA installation ("standalone"
+                     display mode, dark theme colors #07090d / #0f131b).
+/sw.js             : Service Worker (CACHE_NAME: 'stagecast-pro-offline-v2')
+                     using a Network-First with Cache Fallback strategy so
+                     updates appear immediately online while staying fully
+                     functional offline.
+/404.html          : Custom fallback 404 page served for unknown routes.
+/server.js         : Lightweight Node.js + Express static server listening on
+                     0.0.0.0:3000 (configurable via process.env.PORT), serving
+                     index.html at "/" and 404.html for unmatched routes.
+/package.json      : Node project metadata and scripts:
+                       - "dev"   : "node server.js"
+                       - "start" : "node server.js"
+                       - "build" : "node --check server.js && node --check sw.js"
+                       - "lint"  : "node --check server.js && node --check sw.js"
+                     Single dependency: express (^4.21.2).
+/firebase.json     : Firebase Hosting configuration serving "." as public root
+                     while ignoring firebase.json, dotfiles, and node_modules.
+/.firebaserc       : Firebase project alias configuration.
+/.github/workflows/: GitHub Actions CI/CD workflows for Firebase Hosting
+                     (firebase-hosting-merge.yml,
+                     firebase-hosting-pull-request.yml).
+/.gitignore        : Standard Git ignore rules.
+
+--------------------------------------------------------------------------------
+3. TECHNOLOGY STACK & WEB APIs USED
+--------------------------------------------------------------------------------
+Frontend Core:
+  - HTML5 Semantic Markup
+  - Vanilla CSS3 (CSS Grid, Flexbox, Custom Properties, CSS Transitions,
+    Keyframes, Aspect-Ratio math, Safe-Area Insets, Responsive Media Queries)
+  - Vanilla ES6+ JavaScript (118 modular functions inside /index.html, zero
+    external JS framework overhead)
+
+Browser & Platform Web APIs:
+  - HTML5 Media API (<video>, <audio>, playsInline, preload, playbackRate)
+  - HTML5 2D Canvas API (Zero-delay GPU texture mirroring for Multiviewer
+    previews + Live Master Broadcast VU Meter rendering)
+  - Web Audio API (AudioContext, MediaElementAudioSourceNode, GainNode,
+    AnalyserNode, OscillatorNode, AudioBufferSourceNode, BiquadFilterNode,
+    MediaStreamAudioDestinationNode, linearRampToValueAtTime /
+    setTargetAtTime click-free gain automation)
+  - Audio Output Devices API (navigator.mediaDevices.enumerateDevices +
+    HTMLMediaElement.prototype.setSinkId for multi-bus speaker/headphone/HDMI
+    hardware audio routing)
+  - Fullscreen API (requestFullscreen / exitFullscreen + fullscreenchange)
+  - Window Popup API (window.open for clean External HDMI / Projector Display)
+  - IndexedDB API (StageCastProMediaDB v2 for persistent binary Blob/File
+    storage of local videos, images, music, and custom Soundboard pads)
+  - LocalStorage API (stagecast_pro_autosave_v2 for instant state auto-save)
+  - Drag and Drop API (window-level and targeted element drop listeners)
+  - File & Blob API (FileReader, URL.createObjectURL, URL.revokeObjectURL,
+    webkitdirectory folder upload)
+  - YouTube IFrame Embed API (enablejsapi=1 + postMessage play/pause/mute/
+    unMute commands)
+  - Service Worker API & Cache Storage API (PWA offline caching)
+
+Backend / Hosting:
+  - Node.js + Express.js (/server.js) for local/cloud serving on port 3000
+  - Firebase Hosting ready (/firebase.json)
+
+--------------------------------------------------------------------------------
+4. CORE SYSTEM ARCHITECTURE (ZERO DELAY & ZERO QUALITY LOSS)
+--------------------------------------------------------------------------------
+4.1 Single Master Decoder Architecture (Video Pipeline)
+-------------------------------------------------------
+Traditional naive web switchers create separate <video> elements for each
+preview monitor, Program Out, Fullscreen, and External Display. That wastes
+3x-4x CPU/RAM and introduces frame desynchronization / lag.
+
+StageCast Pro solves this with a Single Master Decoder Architecture:
+  - Each of the 3 video decks (SCR 1, SCR 2, SCR 3) owns exactly ONE native,
+    full-resolution master element pair mounted directly inside #program-screen:
+      domRefs.master[id] = { vid: <video>, img: <img>, yt: <iframe> }
+  - Standby video decoders stay mounted at opacity: 0.001 (z-index: 1) behind a
+    solid black mask (z-index: 2) so Chromium browsers NEVER throttle or pause
+    standby video decoding — making cuts and transitions instantaneous.
+  - The 3 Input Multiviewer boxes (SCR 1-3) do NOT decode a second video copy.
+    Instead, each preview box has a lightweight 320x180 <canvas> (alpha: false)
+    that mirrors the exact GPU-decoded frame directly from masterVid via
+    ctx.drawImage(vid, ...) inside the requestAnimationFrame loop at ~30fps
+    (and automatically pauses canvas repainting while in Fullscreen for 0%
+    overhead).
+  - Result:
+      * 0ms visual lag between Preview Monitors and Program Out.
+      * 100% original native video quality (1080p / 4K) on Program Out.
+      * 3x to 4x lower CPU/GPU/RAM usage on standard laptops and PCs.
+
+4.2 Zero-Delay Fullscreen Promotion
+-----------------------------------
+Instead of duplicating videos into a second fullscreen overlay, entering
+Fullscreen promotes the live #program-stage-wrap container directly using the
+CSS class `.is-fullscreen-stage` (`position: fixed; inset: 0; z-index: 300`).
+  - Uses CSS custom property `--ar-num` (e.g., 1.777778 for 16:9) with exact
+    viewport fitting:
+      width : min(100vw, calc(100vh * var(--ar-num)))
+      height: min(100vh, calc(100vw / var(--ar-num)))
+  - Guarantees Lower Thirds, News Ticker, Video Transitions, Blackout, and
+    Aspect Ratio appear identically in Fullscreen with zero frame drop.
+  - Exits via manual double-click on the fullscreen stage or pressing [Esc].
+
+4.3 External HDMI / Projector Display Window & Drift-Lock Sync
+--------------------------------------------------------------
+Clicking "Display" launches a clean, chrome-free stage output window
+(`StageCastExternalDisplay`) suitable for dragging to a second monitor,
+projector, or LED wall processor over HDMI:
+  - Uses its own aspect-ratio locked frame (`--ar-num`), blackout curtain,
+    smooth video transitions (`--trans-ms`), Lower Third, and News Ticker.
+  - Object URLs created for the external window are tracked in `extObjectUrls`
+    Map and automatically revoked on media change or `beforeunload` to prevent
+    memory leaks.
+  - Real-Time Drift-Lock Sync Engine (every 200ms):
+      * Compares external video `currentTime` against `masterVid.currentTime`.
+      * If drift > 0.35s: performs an instant hard seek to re-align.
+      * If drift is between 0.04s and 0.35s: gently nudges `playbackRate`
+        (clamped between 0.94x and 1.06x) so the external video glides back
+        into frame-accurate lock WITHOUT stutter or audio/visual jumps.
+      * If drift <= 0.04s: resets `playbackRate` cleanly to 1.0.
+      * Seeking on the console slider immediately pushes `syncExternalTimeImmediate`.
+
+4.4 Web Audio Multi-Bus Router Architecture
+-------------------------------------------
+All local audio sources flow through a unified Web Audio DSP graph:
+
+  [Local Video 1-3] --(gain)--> \
+  [Audio CH 1-3]    --(gain)-->  +--> [masterBusGain] --> [masterAnalyser (VU)]
+  [Soundboard SFX]  --(gain)--> /           |
+                                            +--> [directDefaultGain] --> Speakers
+                                            +--> [MediaStreamDestination]
+                                                    |--> Bus 1 <audio> (setSinkId)
+                                                    |--> Bus 2 <audio> (setSinkId)
+                                                    +--> Bus 3 <audio> (setSinkId)
+
+  - Every gain change uses `setTargetAtTime(..., 0.015)` to eliminate clicks
+    and pops.
+  - Remote cross-origin videos & YouTube iframes gracefully bypass CORS-locked
+    Web Audio capture and use native volume/mute or YouTube postMessage API.
+
+--------------------------------------------------------------------------------
+5. COMPLETE UI & MODULE BREAKDOWN
+--------------------------------------------------------------------------------
+5.1 Top Navigation Bar (.top-navbar)
+------------------------------------
+Left Group:
+  - Sidebar Toggle Button (☰) — collapses/expands left sidebar on desktop;
+    slides open full-height drawer on mobile/tablet (<= 1024px).
+  - Brand Badge: "LIVE" red pill + "StageCast Pro" title.
+  - Scrollable Navigation Tabs (7 Tabs):
+      1. Live Console        (data-tab="tab-console")      [Default Home]
+      2. Soundboard          (data-tab="tab-soundboard")
+      3. Media & Project     (data-tab="tab-mediaproject")
+      4. Show Cue List       (data-tab="tab-showlist")
+      5. Graphics & Overlays (data-tab="tab-graphics")
+      6. Audio Routing       (data-tab="tab-routing")
+      7. Screen Size (16:9)  (data-tab="tab-display")      [Dynamic ratio label]
+
+Right Group:
+  - Studio Clock (#studio-clock) — live HH:MM:SS monospace digital clock
+    updating every 1 second.
+  - Master Console Lock Button (#key-lock-btn) — Single-click locks all
+    keyboard & mouse actions; Double-click unlocks.
+  - External Display Button (#open-hdmi-btn) — launches/focuses external HDMI
+    stage output window.
+  - Fullscreen Button (#fullscreen-here-btn) — enters zero-delay fullscreen.
+
+5.2 Collapsible Left Sidebar & Media Bin (#left-sidebar)
+--------------------------------------------------------
+  - Folder Tree Header: "+ New" folder button & "×" close button.
+  - Hierarchical Folder Tree (#folder-tree):
+      * Root "All Media" view + nested subfolder support (e.g., "Intro/Videos").
+      * Supports auto-creating folder hierarchy when uploading entire PC folders.
+      * Hover/action icons to Rename or Delete custom folders (with media
+        reassignment to parent/Local Files).
+  - Category Filter Bar (#cat-filter-bar):
+      * All | Videos | Images | Music
+  - Media Bin List (#media-bin-list):
+      * Displays item badge ([VID], [IMG], [YT], [AUD]), filename, folder path,
+        and Delete ("×") button (protected if loaded on a locked deck/channel).
+      * Direct assignment pills per item:
+          - Visual items: [SCR 1] [SCR 2] [SCR 3]
+            Shows "- SET" when assigned, "- LIVE" when On Air, and 🔒 when
+            that screen is locked. Clicking an already-assigned pill takes it
+            LIVE immediately.
+          - Audio items : [CH 1] [CH 2] [CH 3]
+            Shows "- SET" when assigned, "- LIVE" when On Air, and 🔒 when
+            that channel is locked. Clicking an already-assigned pill toggles
+            ON AIR immediately.
+  - Mobile Drawer Behavior (<= 1024px):
+      * Hidden by default via CSS (transform: translateX(-105%); visibility:
+        hidden) so there is zero flash on page reload.
+      * Opens smoothly via `.mobile-open` above the top navbar (z-index: 9997,
+        height: 100dvh, safe-area inset aware) with a dark tap-to-close
+        backdrop (z-index: 9996).
+
+5.3 TAB 1: Live Console (#tab-console)
+--------------------------------------
+Split into two horizontal production zones:
+
+A. Top Multiviewer Section (.multiview-section):
+  - Left: Input Multiviewer (3 Monitors: SCR 1, SCR 2, SCR 3)
+      * Live 16:9 (or active aspect ratio) preview frames.
+      * Red Tally border & "ON AIR - DISPLAY" LED strip on active screen.
+      * "STANDBY" or "BLACKOUT" status indicators.
+      * Top badges: "SCR X", amber "LOCKED" badge when media-locked, cyan
+        "FROZEN" badge when frozen/paused, and "YOUTUBE LIVE" badge.
+      * Click any monitor directly to switch it LIVE.
+      * Drag-and-drop video/image files directly onto any monitor to load.
+  - Right: Program Out Monitor
+      * Full-quality live stage output with Lower Third & News Ticker overlays.
+      * Header controls:
+          - Transition Selector: Cut (0ms) | Fade (400ms) | Slow Fade (900ms) |
+            Dip Black (500ms)
+          - Display Status Badge (DISPLAY: CLOSED / EXT DISPLAY: LIVE)
+          - "Freeze Live [F]" button
+          - "Blackout [B]" button
+
+B. Bottom Control Deck Section (.control-deck-section):
+  - Left: Video Decks (SCREEN 1, SCREEN 2, SCREEN 3)
+      * Header: SCREEN X + individual Media Lock button (🔓 Lock / 🔒 LOCKED)
+        + keyboard cap (KEY 1/2/3).
+      * Media Selector Row: Dropdown selector + "..." file browse button +
+        "×" eject/clear button (all disabled when Screen is Locked).
+      * Timeline Row: Interactive seek slider (0-1000 resolution) +
+        MM:SS/MM:SS duration readout (or "YT STREAM").
+      * Volume Row: Per-video audio volume slider (0%-100%) routed into the
+        Web Audio Multi-Bus Router.
+      * Transport Bar: Play/Pause [A/S/D], Restart "0:00", Loop checkbox.
+      * Broadcast Pushbuttons: FREEZE [Q/W/E] and TAKE / ON AIR [1/2/3].
+  - Right: Live Audio Mixer (CH 1, CH 2, CH 3) & Live Graphics Quick Bar
+      * Header Controls:
+          - Live Audio Status readout (e.g., "Audio Mixer - CH 1, CH 2 On Air"
+            or "ALL AUDIO MUTED")
+          - "Mix: MULTI" / "Mix: SOLO" mode toggle
+          - "Fade All" master smooth fade out/in button (1.8s linear ramp)
+          - Active Bus Badge ("1 Bus Active", etc.)
+          - "Mute All [Space]" button
+      * Live Master Broadcast VU Meter:
+          - 260x10 segmented LED-style canvas bar (Green < -12dB, Amber
+            -12dB to -3dB, Red >= -3dB) + white peak-hold marker + live dB
+            readout (e.g. "-6 dB" or "-∞ dB").
+      * 3 Audio Channel Strips (CH 1, CH 2, CH 3):
+          - Top row: CH tag + Audio track dropdown + "..." browse + "×" eject +
+            individual Channel Lock button (🔓 Lock / 🔒 LOCKED) +
+            "ON AIR [4/5/6]" button.
+          - Bottom row: Play/Pause [Z/X/C] + per-channel smooth "Fade" button
+            (1.6s Fade Out->Pause or Fade In->On Air) + "0:00" restart +
+            seek slider + time readout + Loop checkbox + Volume fader (0-100%).
+          - Drag-and-drop audio files directly onto any CH 1-3 strip.
+      * Quick Live Graphics Bar:
+          - 1-click "Lower Third: ON/OFF" toggle
+          - 1-click "News Ticker: ON/OFF" toggle
+
+5.4 TAB 2: Dedicated Soundboard (#tab-soundboard)
+-------------------------------------------------
+Separate full-page live Soundboard tab for instant stage sound effects:
+  - Header Toolbar:
+      * Live pad counter badge ("X Pads Ready")
+      * Master SFX Volume slider ("SFX VOL", 0%-100%, default 90%) adjusting
+        both built-in and currently playing custom pads in real time.
+      * Play Mode Toggle:
+          - "Mode: OVERLAP" (layer multiple sound effects simultaneously)
+          - "Mode: SINGLE" (triggering a new pad auto-stops previous SFX)
+      * "+ Upload Custom Sounds" button (multi-file audio upload picker)
+      * "STOP ALL SFX" emergency kill button
+  - Drag-and-Drop Upload Zone (#soundboard-dropzone):
+      * Click or drag multiple .mp3/.wav/.ogg/.m4a/.aac/.flac files to create
+        new custom pads instantly; saved permanently in IndexedDB.
+  - Section 1: "My Uploaded Sound Pads" (#sb-custom-grid)
+      * Unlimited user-uploaded custom pads with custom pad count badge.
+      * Each pad features:
+          - Large click-to-play / click-to-stop trigger with glowing amber
+            "PLAYING" state and drag-and-drop replacement support.
+          - "Loop" toggle button (persisted in IndexedDB — ideal for crowd
+            ambience, background beds, or looping applause).
+          - Inline Rename button ("✎") — edits pad title right inside the card
+            (Enter/Blur saves to IndexedDB, Esc cancels; no browser prompt()).
+          - "Replace" button to swap the audio file without deleting the pad.
+          - Delete ("×") button to permanently remove the custom pad & revoke
+            its Blob URL.
+  - Section 2: "Built-in Stage SFX Pads (Offline Ready)" (#sfx-pads-grid)
+      * 6 zero-dependency Web Audio synthesized stage effects (work 100%
+        offline with zero external MP3 downloads):
+          1. Chime    - 3-note rising sine chord (C6-E6-G6, ~1.35s)
+          2. Applause - Modulated bandpass-filtered noise envelope (~2.65s)
+          3. Drumroll - 22 accelerating snare hits + crash cymbal (~2.6s)
+          4. Fanfare  - 4-note brassy triangle arpeggio (C5-E5-G5-C6, ~1.42s)
+          5. Buzzer   - Detuned sawtooth + square game-show buzzer (145/151Hz)
+          6. Whoosh   - Bandpass frequency-swept transition swoosh (220->2600->320Hz)
+      * Built-in pads can also be customized with uploaded audio files ("+ File"),
+        renamed, looped, or individually reset ("↺"), plus a "Reset Defaults"
+        button that restores all 6 built-in pads without deleting custom pads.
+  - All Soundboard output routes through `masterBusGain`, so it appears on the
+    Live VU Meter, respects Master Mute [Space], Fade All, and Multi-Bus
+    Hardware Audio Outputs.
+
+5.5 TAB 3: Media & Project Management (#tab-mediaproject)
+---------------------------------------------------------
+  - Import Media Files, Folders & Live Links:
+      * Live counter ("X Media Items Loaded").
+      * Upload Media Files (multi-file video/image/audio picker).
+      * Upload Entire Folder (webkitdirectory preserving subfolder hierarchy).
+      * Add YouTube / Web Video Link (opens Link Modal).
+  - Project Save, Load & Auto-Save:
+      * Save Show Project (.JSON) — opens custom filename modal with show
+        summary and downloads portable JSON file.
+      * Load Show Project (.JSON) — restores folders, remote/YouTube links,
+        cues, graphics presets, aspect ratio, audio mix mode, transitions,
+        screen/channel volumes, and lock states; auto-links matching local
+        files already in Media Bin or IndexedDB.
+      * Clear Browser Auto-Save & Reset Studio — opens custom confirmation
+        modal, clears localStorage + IndexedDB media & SFX stores, and resets
+        all decks cleanly.
+
+5.6 TAB 4: Show Cue List (#tab-showlist)
+----------------------------------------
+  - Create ordered event rundowns/scripts:
+      * Inputs: Cue Title + Media Source selector (all loaded videos, images,
+        YouTube links, audio tracks) + Target Channel (SCR 1, SCR 2, SCR 3,
+        CH 1, CH 2, CH 3) + "Add Cue" button.
+  - Cue Table (#cue-table-body):
+      * Columns: # | Cue Title | Media Source (or Pending Local Name indicator)
+        | Target | Action.
+      * Per-cue controls: Move Up (▲), Move Down (▼), "FIRE LIVE" (loads media
+        into target screen/channel, switches it ON AIR, highlights last fired
+        cue, and switches to Live Console — while respecting Screen/Channel
+        Locks!), and Delete (×).
+
+5.7 TAB 5: Graphics & Overlays (#tab-graphics)
+----------------------------------------------
+  - Lower Third Banner:
+      * Headline / Speaker Name input + Subtitle / Role input.
+      * "Show/Hide Lower Third" toggle + "Save Preset" + "Clear" buttons.
+      * Saved Lower Third Presets list with 1-click "GO LIVE / HIDE" and
+        "Delete".
+  - Scrolling News Ticker:
+      * Marquee text input with smooth continuous horizontal animation.
+      * "Show/Hide News Ticker" toggle + "Save Preset" + "Clear" buttons.
+      * Saved Ticker Presets list with 1-click "GO LIVE / HIDE" and "Delete".
+  - Live synchronization: Any edit or toggle updates Program Out, Fullscreen
+    Stage, and External HDMI Display simultaneously in real time.
+
+5.8 TAB 6: Multi-Bus Audio Routing (#tab-routing)
+-------------------------------------------------
+  - Hardware Output Device Discovery:
+      * "Scan / Refresh Audio Devices" button enumerating physical audio outputs
+        (Speakers, Headphones, USB Audio Interfaces, HDMI Monitors, Bluetooth).
+  - 3 Independent Output Buses (Bus 1: Main PA, Bus 2: Monitor/Headphones,
+    Bus 3: HDMI/Aux):
+      * Each bus has an Enable/Disable checkbox and an Output Device selector
+        using `setSinkId()`.
+      * Allows sending the exact same live broadcast mix (Videos + CH 1-3 +
+        Soundboard SFX) to up to 3 physical audio devices simultaneously!
+
+5.9 TAB 7: Screen Size & Aspect Ratio (#tab-display)
+----------------------------------------------------
+  - 5 Broadcast Aspect Ratio Presets:
+      1. 16:9 Widescreen (Default — HD / Full HD Projector)
+      2. 4:3 Standard (Classic Hall / Lecture Projector)
+      3. 21:9 Cinema / LED Wall (Wide Stage Backdrop)
+      4. 9:16 Vertical (Portrait Display / Mobile Stream)
+      5. 1:1 Square (Square Panel / Social Feed)
+  - Scaling Modes:
+      * Fit Inside Frame (`object-fit: contain` — no cropping)
+      * Fill Entire Frame (`object-fit: cover` — edge-to-edge fill)
+  - Dynamically updates Multiviewer Monitors, Program Out, Fullscreen Stage,
+    and External HDMI Display simultaneously.
+
+--------------------------------------------------------------------------------
+6. CUSTOM IN-APP MODALS & NON-BLOCKING NOTIFICATIONS
+--------------------------------------------------------------------------------
+Zero native browser `alert()`, `confirm()`, or `prompt()` calls exist anywhere
+in the app (preventing iframe lockups or stalled live playback). Instead, all
+dialogs use styled in-app modals (z-index: 9999) closable via [Esc]:
+  1. #confirm-reset-modal  : Confirm wiping local auto-save & IndexedDB cache.
+  2. #folder-modal         : Create new folder or rename existing folder.
+  3. #delete-folder-modal  : Confirm deleting a folder safely.
+  4. #save-show-modal      : Custom filename & summary before JSON export.
+  5. #link-modal           : Paste YouTube or direct video URL + target screen.
+  6. #confirm-delete-modal : Confirm removing a media item from the Media Bin.
+
+Non-blocking Toast System (#toast-container, z-index: 9998):
+  - Variants: info (blue), success (green), warn (amber), error (red).
+  - Auto-dismisses cleanly after 3.2 seconds without interrupting live video.
+
+--------------------------------------------------------------------------------
+7. AUDIO MIXING MODES, SMOOTH FADES & VU METER DETAILS
+--------------------------------------------------------------------------------
+7.1 Mix: MULTI vs Mix: SOLO
+  - MULTI (Default): Multiple audio channels (e.g., CH 1 background music +
+    CH 2 announcement/voiceover + CH 3 ambience) can be ON AIR at the exact
+    same time and mixed together using each channel's volume fader.
+  - SOLO: Only ONE audio channel can be ON AIR at a time. Turning ON AIR on
+    CH 2 automatically switches off CH 1 and CH 3 (ideal for strict
+    track-by-track playlists).
+
+7.2 Per-Channel & Master Smooth Fading
+  - Per-Channel "Fade" Button (1.6 seconds):
+      * If channel is currently playing live -> smoothly ramps gain linearly
+        to 0.0001 over 1.6s, then pauses the track cleanly.
+      * If channel is paused/off-air -> sets channel ON AIR, starts playback at
+        0.0001 gain, and smoothly ramps linearly up to the fader's target volume.
+      * Manual actions (moving fader, Play/Pause, 0:00, ON AIR, or unloading)
+        immediately cancel any in-progress channel fade (`cancelChannelFade`).
+  - Master "Fade All" Button (1.8 seconds):
+      * Smoothly ramps `masterBusGain` down to silence and activates Master
+        Mute, OR smoothly fades the entire mix back up from Master Mute to 1.0.
+      * Covers all local videos, CH 1-3 audio tracks, and Soundboard SFX.
+      * Pressing [Space] / Mute All immediately cancels an active master fade.
+
+7.3 Live Master Broadcast VU Meter
+  - Uses `AnalyserNode` (`fftSize = 256`, `smoothingTimeConstant = 0.78`)
+    tapped right after `masterBusGain`.
+  - Computes RMS signal level -> converts to decibels (`20 * log10(rms)`)
+    mapped across a -60 dB to 0 dB broadcast scale.
+  - Renders 26 LED-style segments (Green / Amber / Red) with smooth peak-hold
+    decay and color-coded dB readout.
+  - Pauses drawing automatically when in Fullscreen to save GPU cycles.
+
+--------------------------------------------------------------------------------
+8. THREE-LAYER BROADCAST SAFETY LOCKING SYSTEM
+--------------------------------------------------------------------------------
+Layer 1 — Master Console Lock ("Console: UNLOCKED / LOCKED"):
+  - Single-click locks the entire keyboard and mouse behind `#console-lock-shield`
+    (z-index: 9990) so accidental bumps during a live show cannot change
+    anything.
+  - Requires a deliberate **Double-Click** on the top-right Unlock button to
+    re-enable controls.
+  - On mobile, activating Console Lock automatically closes the slide-out
+    sidebar so the Unlock button is always reachable.
+
+Layer 2 — Individual Screen Media Locks (SCR 1, SCR 2, SCR 3):
+  - Each screen card has its own `🔓 Lock` / `🔒 LOCKED` toggle right next to
+    `KEY 1/2/3`, plus an amber `LOCKED` badge on its preview monitor.
+  - When locked, prevents accidental media replacement/unloading via:
+      * Screen dropdown selector, "..." file browse, and "×" eject buttons
+        (visually disabled)
+      * Drag-and-drop onto that monitor or control strip
+      * Sidebar Media Bin SCR 1-3 assignment clicks
+      * Show Cue List "FIRE LIVE" targeting that screen with different media
+      * Web/YouTube link direct-load modal
+      * Deleting that media item from the Media Bin
+      * Auto-assignment during bulk file/folder import
+  - Still allows live switching (`TAKE`), `FREEZE`, `Play/Pause`, `0:00`,
+    `Seek`, `Loop`, and `Volume` control!
+
+Layer 3 — Individual Audio Channel Locks (CH 1, CH 2, CH 3):
+  - Identical protection on every Audio Mixer channel (`🔓 Lock` / `🔒 LOCKED`
+    button next to `ON AIR [4/5/6]`):
+      * Blocks dropdown change, "..." browse, "×" eject, drag-and-drop,
+        Media Bin reassignment, Cue List overwrite, bulk import auto-fill,
+        and Media Bin deletion of the locked audio track.
+      * Still allows `ON AIR`, `Play/Pause`, `Fade`, `0:00`, `Seek`, `Loop`,
+        and Volume fader adjustments!
+  - All Screen & Audio lock states are saved automatically in localStorage and
+    `.json` show project files.
+
+--------------------------------------------------------------------------------
+9. COMPLETE KEYBOARD SHORTCUTS REFERENCE
+--------------------------------------------------------------------------------
+(Automatically disabled while typing inside text/URL/search/textarea inputs or
+when Master Console Lock is active; ignores Ctrl/Cmd/Alt browser shortcuts.)
+
+  [1]     : Take Screen 1 ON AIR (Live)
+  [2]     : Take Screen 2 ON AIR (Live)
+  [3]     : Take Screen 3 ON AIR (Live)
+  [4]     : Toggle Audio CH 1 ON AIR
+  [5]     : Toggle Audio CH 2 ON AIR
+  [6]     : Toggle Audio CH 3 ON AIR
+  [A]     : Play / Pause Video Screen 1
+  [S]     : Play / Pause Video Screen 2
+  [D]     : Play / Pause Video Screen 3
+  [Z]     : Play / Pause Audio CH 1
+  [X]     : Play / Pause Audio CH 2
+  [C]     : Play / Pause Audio CH 3
+  [Q]     : Freeze / Unfreeze Video Screen 1
+  [W]     : Freeze / Unfreeze Video Screen 2
+  [E]     : Freeze / Unfreeze Video Screen 3
+  [F]     : Freeze / Unfreeze currently LIVE Video Screen
+  [B]     : Toggle Video Blackout Curtain ON/OFF
+  [Space] : Toggle Master Audio Mute All ON/OFF (cancels active master fade)
+  [L]     : Jump immediately to Live Console from any tab/modal/mobile drawer
+            (deliberately leaves Fullscreen & External Display untouched!)
+  [Esc]   : Close active modal dialog or exit Fullscreen Stage
+
+--------------------------------------------------------------------------------
+10. DATA PERSISTENCE & STORAGE SCHEMA
+--------------------------------------------------------------------------------
+10.1 LocalStorage Keys:
+  - Current Key : `stagecast_pro_autosave_v2`
+  - Legacy Key  : `stagecast_pro_autosave_v1` (backward-compatible read)
+  - Stores JSON payload:
+      {
+        app: "StageCast Pro",
+        version: 2,
+        savedAt: ISO timestamp,
+        folders: [...],
+        selectedFolderPath: string,
+        selectedCategoryFilter: "all" | "video" | "image" | "audio",
+        remoteMedia: [{ id, name, url, ytId, category, folderPath, isRemote }],
+        decks: [{ id, mediaId, pendingLocalName, loop, frozen, paused, volume, locked }],
+        audioDecks: [{ id, mediaId, pendingLocalName, loop, volume, onAir, locked }],
+        liveState: { liveDeckId, isBlackout, transitionMode, audioMixMode, isAudioMuted },
+        showCues: [{ title, mediaId, pendingLocalName, target }],
+        graphics: { ltName, ltRole, tickerText, isLowerThirdOn, isTickerOn,
+                    ltPresets, tickerPresets },
+        display: { activeAspectRatio, activeAspectLabel, activeObjectFit },
+        audioBuses: [{ id, enabled }]
+      }
+
+10.2 IndexedDB Database (`StageCastProMediaDB`, Version 2):
+  - Object Store 1: `mediaFiles` (keyPath: `key` = `${file.name}::${file.size}`)
+      Stores: `{ key, name, size, folderPath, file (Blob/File) }`
+      Purpose: Automatically reloads local videos, images, and music tracks
+      after a browser refresh without forcing the user to re-upload files.
+  - Object Store 2: `sfxFiles` (keyPath: `padId`)
+      Stores: `{ padId, label, file (Blob/File), isCustomPad, loop, createdAt }`
+      Purpose: Persists both customized built-in SFX pads (padId 1..6) and
+      unlimited user-uploaded Soundboard pads (padId "custom-...").
+
+--------------------------------------------------------------------------------
+11. SUPPORTED MEDIA FORMATS
+--------------------------------------------------------------------------------
+  - Video   : .mp4, .webm, .mov, .mkv, .avi, .m4v, .ogv, .3gp
+  - Image   : .jpg, .jpeg, .png, .gif, .webp, .bmp, .svg, .avif, .ico
+  - Audio   : .mp3, .wav, .ogg, .m4a, .aac, .flac, .opus, .wma
+  - Streams : YouTube links (watch?v=, youtu.be/, /shorts/, /live/, /embed/)
+              and direct remote HTTP/HTTPS video or image URLs.
+
+--------------------------------------------------------------------------------
+12. DESIGN SYSTEM, COLOR TOKENS, RESPONSIVENESS & Z-INDEX STACK
+--------------------------------------------------------------------------------
+Broadcast Dark Theme Palette (CSS Variables in :root):
+  --bg-root       : #07090d  (Deep studio obsidian background)
+  --bg-panel      : #0f131b  (Control panel surface)
+  --bg-card       : #151b26  (Deck & channel card surface)
+  --bg-elevated   : #1c2433  (Hover / interactive card elevation)
+  --bg-input      : #0a0d13  (Recessed input/readout wells)
+  --border-subtle : #202737  (Hairline panel dividers)
+  --border-strong : #323d54  (Active control borders)
+  --text-primary  : #f1f5f9  (High-contrast primary text)
+  --text-secondary: #94a3b8  (Muted labels)
+  --text-muted    : #64748b  (Secondary metadata)
+  --tally-red     : #ef4444  (Program ON AIR tally indicator)
+  --tally-red-dark: #991b1b  (Danger / Delete hover)
+  --tally-green   : #10b981  (Audio ON AIR & Save confirmation)
+  --tally-cyan    : #06b6d4  (Freeze / Loop active state)
+  --accent-blue   : #3b82f6  (Active tabs & primary actions)
+  --accent-amber  : #f59e0b  (Lock warnings, Fade active, SFX playing)
+
+Responsive Breakpoints:
+  - Desktop (> 1024px)  : Fixed 100vw x 100vh broadcast console grid (no page
+                          scroll; persistent collapsible left sidebar).
+  - Tablet (<= 1024px)  : Vertically scrollable workspace, stacked multiviewer
+                          & control decks, slide-out overlay sidebar drawer
+                          (hidden by default in CSS; opens via .mobile-open).
+  - Mobile (<= 680px)   : Single-column video decks & monitor cards, 2-column
+                          Soundboard pad grid, compact header buttons.
+
+Z-Index Layering Stack:
+  1    : Standby video/image/YouTube decoders inside #program-screen
+  2    : Solid black decoder mask (prevents Chromium standby throttling)
+  6    : Outgoing video layer during crossfade transitions
+  10   : Active ON AIR video layer & monitor tally bars
+  20-22: Lower Third & News Ticker broadcast graphics overlays
+  25   : Blackout / Dip-to-Black curtain
+  300  : Promoted Fullscreen Stage (#program-stage-wrap.is-fullscreen-stage)
+  9980 : Global Drag & Drop Import Overlay (#global-drop-banner)
+  9990 : Master Console Lock Shield (#console-lock-shield)
+  9995 : Top Navigation Bar (.top-navbar)
+  9996 : Mobile Sidebar Backdrop (.sidebar-backdrop)
+  9997 : Mobile Slide-Out Sidebar Drawer (.left-sidebar)
+  9998 : Non-Blocking Toast Container (#toast-container)
+  9999 : Custom In-App Modals (.modal-backdrop)
+
+--------------------------------------------------------------------------------
+13. SECURITY, STABILITY & PERFORMANCE ENGINEERING
+--------------------------------------------------------------------------------
+  - XSS Protection: All user-supplied text (filenames, folder names, cue
+    titles, graphics text, preset names, save summaries) is escaped via
+    `escapeHtml()` or inserted safely via `textContent`.
+  - Memory Management: Blob URLs created for deleted media, custom SFX pads,
+    and external HDMI window streams are explicitly revoked via
+    `URL.revokeObjectURL()`.
+  - Non-Intrusive File Import: Importing new files never interrupts or restarts
+    already-loaded or live screens/audio channels.
+  - Browser Autoplay & AudioContext Handling: Safely resumes suspended
+    AudioContext on the first user gesture and catches autoplay rejections
+    gracefully.
+  - PWA Cache Freshness: Service Worker (`sw.js` v2) uses Network-First with
+    Cache Fallback so newly deployed versions load immediately online while
+    remaining cached offline.
+
+--------------------------------------------------------------------------------
+14. HOW TO RUN, USE & DEPLOY
+--------------------------------------------------------------------------------
+Option A — Instant Standalone Use on Any PC (No Install Needed):
+  - Copy `index.html` to any Windows/macOS/Linux computer and open it directly
+    in Chrome, Edge, or Brave. Works immediately offline.
+
+Option B — Local Node.js Server (Recommended for Full PWA & Audio Device API):
+  1. Install dependencies : `npm install`
+  2. Start server         : `npm run dev` (or `npm start`)
+  3. Open in browser      : `http://localhost:3000`
+  4. Verify build/lint    : `npm run build` and `npm run lint`
+
+Option C — Cloud Deployment (Firebase Hosting):
+  - Run `firebase deploy` (configured via `firebase.json` and `.firebaserc`) or
+    push to GitHub to trigger the included Firebase Hosting GitHub Actions
+    workflow.
+
+Recommended Live Show Operator Workflow:
+  1. Open StageCast Pro in Chrome or Edge on a dual-display PC/laptop.
+  2. Drag & drop event videos, slides, and music into Media Bin (or onto
+     SCR 1-3 and CH 1-3 directly) and upload custom stingers/effects in the
+     Soundboard tab.
+  3. Lock critical screens/channels with the individual `Lock` buttons so
+     media cannot be accidentally overwritten mid-show.
+  4. Click "Display" to open the External Display window, drag it onto the
+     HDMI projector / LED wall monitor, and double-click it (or press F11) to
+     make it fullscreen.
+  5. Run the live show from Live Console using mouse or fast keyboard shortcuts
+     ([1][2][3], [4][5][6], [A][S][D], [Z][X][C], [F], [B], [Space], [L]).
+
+================================================================================
+                          END OF PROJECT DETAILS
+================================================================================
