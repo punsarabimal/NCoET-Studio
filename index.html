@@ -1156,34 +1156,6 @@
       display: none !important;
     }
 
-    .program-stage-wrap.is-fullscreen-stage .overlay-lower-third {
-      left: 5%;
-      bottom: 10%;
-      border-left-width: 8px;
-      padding: 14px 28px;
-      border-radius: 0 8px 8px 0;
-    }
-
-    .program-stage-wrap.is-fullscreen-stage .lt-name {
-      font-size: clamp(20px, 2.6vw, 36px);
-    }
-
-    .program-stage-wrap.is-fullscreen-stage .lt-role {
-      font-size: clamp(14px, 1.6vw, 22px);
-      margin-top: 3px;
-    }
-
-    .program-stage-wrap.is-fullscreen-stage .overlay-ticker {
-      height: 48px;
-      font-size: clamp(16px, 1.8vw, 24px);
-      border-top-width: 2px;
-    }
-
-    .program-stage-wrap.is-fullscreen-stage .ticker-badge {
-      padding: 0 20px;
-      font-size: clamp(14px, 1.4vw, 20px);
-    }
-
     .program-monitor-frame {
       position: relative;
       width: 100%;
@@ -1271,83 +1243,6 @@
 
     .program-monitor-frame.is-frozen .pgm-frozen-overlay {
       display: block;
-    }
-
-    /* Live Lower Third & News Ticker Overlay */
-    .overlay-lower-third {
-      position: absolute;
-      left: 4%;
-      bottom: 14%;
-      z-index: 20;
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.92));
-      border-left: 4px solid #38bdf8;
-      padding: 5px 12px;
-      border-radius: 0 4px 4px 0;
-      display: none;
-      flex-direction: column;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-      max-width: 90%;
-    }
-
-    .overlay-lower-third.visible {
-      display: flex;
-    }
-
-    .lt-name {
-      font-size: 12px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .lt-role {
-      font-size: 9px;
-      font-weight: 600;
-      color: #93c5fd;
-    }
-
-    .overlay-ticker {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 22px;
-      z-index: 22;
-      background: #b91c1c;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      overflow: hidden;
-      border-top: 1px solid #fca5a5;
-    }
-
-    .overlay-ticker.visible {
-      display: flex;
-    }
-
-    .ticker-badge {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 0 8px;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      font-size: 9px;
-      font-weight: 800;
-      z-index: 2;
-      flex-shrink: 0;
-    }
-
-    .ticker-track {
-      white-space: nowrap;
-      padding-left: 100%;
-      animation: tickerScroll 18s linear infinite;
-    }
-
-    @keyframes tickerScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
     }
 
     /* Lower Control Console */
@@ -2082,20 +1977,6 @@
       color: var(--text-secondary);
     }
 
-    .quick-overlay-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 10px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-
     /* DEDICATED STUDIO PAGES */
     .page-container {
       flex: 1;
@@ -2227,53 +2108,6 @@
       display: flex;
       align-items: center;
       gap: 4px;
-    }
-
-    .preset-list-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .preset-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 5px;
-      padding: 7px 10px;
-    }
-
-    .preset-row.is-live-preset {
-      border-color: var(--accent-blue);
-      background: rgba(59, 130, 246, 0.14);
-    }
-
-    .preset-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .preset-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .preset-sub {
-      font-size: 10px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .bus-card-grid {
@@ -2539,7 +2373,6 @@
           <button class="tab-btn active" data-tab="tab-console">Live Console</button>
           <button class="tab-btn" data-tab="tab-soundboard">Soundboard</button>
           <button class="tab-btn" data-tab="tab-showlist">Show Cue List</button>
-          <button class="tab-btn" data-tab="tab-graphics">Graphics &amp; Overlays</button>
           <button class="tab-btn" data-tab="tab-routing">Audio Routing</button>
           <button class="tab-btn" data-tab="tab-display" id="display-tab-btn">Screen Size (16:9)</button>
         </nav>
@@ -2770,14 +2603,6 @@
                   <div class="stage-bg-mask"></div>
                   <div class="stage-dip-curtain" id="stage-dip-curtain"></div>
                   <div class="pgm-frozen-overlay">FRAME FROZEN</div>
-                  <div class="overlay-lower-third" id="pgm-lt-box">
-                    <span class="lt-name" id="pgm-lt-name"></span>
-                    <span class="lt-role" id="pgm-lt-role"></span>
-                  </div>
-                  <div class="overlay-ticker" id="pgm-ticker-box">
-                    <span class="ticker-badge">LIVE</span>
-                    <div class="ticker-track" id="pgm-ticker-text"></div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -2820,14 +2645,6 @@
               </div>
 
               <div class="audio-channels" id="audio-channels"></div>
-
-              <div class="quick-overlay-strip">
-                <span style="font-weight:700; color:#94a3b8;">LIVE GRAPHICS:</span>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                  <button class="ctrl-btn" id="quick-lt-btn">Lower Third: OFF</button>
-                  <button class="ctrl-btn" id="quick-ticker-btn">News Ticker: OFF</button>
-                </div>
-              </div>
             </div>
           </section>
         </div>
@@ -2889,54 +2706,7 @@
           </div>
         </div>
 
-        <!-- TAB 4: GRAPHICS & OVERLAYS (BLANK BY DEFAULT) -->
-        <div class="tab-view" id="tab-graphics">
-          <div class="page-container">
-            <div class="studio-card">
-              <div class="card-title">
-                <span>Create &amp; Control Lower Third (Blank by Default)</span>
-                <div style="display:flex; gap:6px;">
-                  <button class="ctrl-btn" id="clear-lt-btn">Clear</button>
-                  <button class="ctrl-btn" id="tab-lt-toggle">Lower Third: OFF</button>
-                </div>
-              </div>
-              <div class="form-grid-2">
-                <div class="form-field">
-                  <label>Speaker / Presenter Name</label>
-                  <input type="text" id="lt-name-input" value="" placeholder="Type speaker name here...">
-                </div>
-                <div class="form-field">
-                  <label>Designation / Subtitle (Optional)</label>
-                  <input type="text" id="lt-role-input" value="" placeholder="Type designation or topic here...">
-                </div>
-              </div>
-              <div style="display:flex; justify-content:flex-end;">
-                <button class="hdr-btn hdr-btn-blue" id="save-lt-preset-btn">+ Save Lower Third Preset</button>
-              </div>
-              <div class="preset-list-box" id="lt-presets-list"></div>
-            </div>
-
-            <div class="studio-card">
-              <div class="card-title">
-                <span>Create &amp; Control Scrolling News Ticker (Blank by Default)</span>
-                <div style="display:flex; gap:6px;">
-                  <button class="ctrl-btn" id="clear-ticker-btn">Clear</button>
-                  <button class="ctrl-btn" id="tab-ticker-toggle">News Ticker: OFF</button>
-                </div>
-              </div>
-              <div class="form-field">
-                <label>Ticker Announcement Text</label>
-                <input type="text" id="ticker-text-input" value="" placeholder="Type scrolling announcement message here...">
-              </div>
-              <div style="display:flex; justify-content:flex-end;">
-                <button class="hdr-btn hdr-btn-blue" id="save-ticker-preset-btn">+ Save Ticker Preset</button>
-              </div>
-              <div class="preset-list-box" id="ticker-presets-list"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 5: MULTI-BUS AUDIO ROUTING -->
+        <!-- TAB 4: MULTI-BUS AUDIO ROUTING -->
         <div class="tab-view" id="tab-routing">
           <div class="page-container">
             <div class="studio-card">
@@ -3475,11 +3245,6 @@
     let audioMixMode = 'multi'; // multi | solo
     let isAudioMuted = false;
 
-    let isLowerThirdOn = false;
-    let isTickerOn = false;
-    let ltPresets = [];
-    let tickerPresets = [];
-
     let activeAspectRatio = '16/9';
     let activeAspectLabel = '16:9';
     let activeObjectFit = 'contain';
@@ -3803,15 +3568,6 @@
             target: c.target
           };
         }),
-        graphics: {
-          ltName: document.getElementById('lt-name-input').value,
-          ltRole: document.getElementById('lt-role-input').value,
-          tickerText: document.getElementById('ticker-text-input').value,
-          isLowerThirdOn,
-          isTickerOn,
-          ltPresets: ltPresets.slice(),
-          tickerPresets: tickerPresets.slice()
-        },
         display: {
           activeAspectRatio,
           activeAspectLabel,
@@ -3843,7 +3599,7 @@
       saveSummaryBox.innerHTML =
         '<strong>Included in Show File:</strong><br>' +
         '&bull; Custom Folders: ' + folderCount + ' &bull; Web / YouTube Links: ' + remoteCount + ' &bull; Local Refs: ' + localCount + '<br>' +
-        '&bull; Show Cues: ' + showCues.length + ' &bull; Graphics Presets: ' + (ltPresets.length + tickerPresets.length) + '<br>' +
+        '&bull; Show Cues: ' + showCues.length + '<br>' +
         '&bull; Screen Volumes, Mix Mode (' + escapeHtml(audioMixMode.toUpperCase()) + '), Transition (' + escapeHtml(transitionMode.toUpperCase()) + ') &amp; Ratio (' + escapeHtml(activeAspectLabel) + ')';
       saveShowModal.classList.add('active');
       saveShowFilenameInput.focus();
@@ -3973,16 +3729,6 @@
       }
       renderCueTable();
 
-      if (data.graphics) {
-        document.getElementById('lt-name-input').value = data.graphics.ltName || '';
-        document.getElementById('lt-role-input').value = data.graphics.ltRole || '';
-        document.getElementById('ticker-text-input').value = data.graphics.tickerText || '';
-        ltPresets = Array.isArray(data.graphics.ltPresets) ? data.graphics.ltPresets.slice() : [];
-        tickerPresets = Array.isArray(data.graphics.tickerPresets) ? data.graphics.tickerPresets.slice() : [];
-        isLowerThirdOn = Boolean(data.graphics.isLowerThirdOn);
-        isTickerOn = Boolean(data.graphics.isTickerOn);
-      }
-
       if (data.display) {
         activeAspectRatio = data.display.activeAspectRatio || '16/9';
         activeAspectLabel = data.display.activeAspectLabel || '16:9';
@@ -4072,7 +3818,6 @@
       updateMixModeUI();
       isRestoringState = false;
 
-      syncGraphicsOverlays();
       applyAspectRatioAndFit();
       updateLiveVisualState();
       updateLiveAudioState();
@@ -4111,7 +3856,6 @@
         ],
         liveState: { liveDeckId: 1, isBlackout: false, transitionMode: 'cut', audioMixMode: 'multi', isAudioMuted: false },
         showCues: [],
-        graphics: { ltName: '', ltRole: '', tickerText: '', isLowerThirdOn: false, isTickerOn: false, ltPresets: [], tickerPresets: [] },
         display: { activeAspectRatio: '16/9', activeAspectLabel: '16:9', activeObjectFit: 'contain' },
         audioBuses: [
           { id: 1, enabled: true },
@@ -6161,234 +5905,6 @@
       applyAspectRatioAndFit();
     });
 
-    // Live Graphics (Strict Safety Lock when empty + XSS-safe Preset Manager)
-    function syncGraphicsOverlays() {
-      const ltName = document.getElementById('lt-name-input').value.trim();
-      const ltRole = document.getElementById('lt-role-input').value.trim();
-      const tickerText = document.getElementById('ticker-text-input').value.trim();
-
-      if (!ltName && !ltRole) {
-        isLowerThirdOn = false;
-      }
-      if (!tickerText) {
-        isTickerOn = false;
-      }
-
-      document.getElementById('pgm-lt-name').textContent = ltName;
-      document.getElementById('pgm-lt-role').textContent = ltRole;
-      document.getElementById('pgm-lt-role').style.display = ltRole ? 'block' : 'none';
-      document.getElementById('pgm-lt-box').classList.toggle('visible', isLowerThirdOn);
-
-      document.getElementById('pgm-ticker-text').textContent = tickerText;
-      document.getElementById('pgm-ticker-box').classList.toggle('visible', isTickerOn);
-
-      const qLtBtn = document.getElementById('quick-lt-btn');
-      const tLtBtn = document.getElementById('tab-lt-toggle');
-      qLtBtn.textContent = isLowerThirdOn ? 'Lower Third: ON' : 'Lower Third: OFF';
-      tLtBtn.textContent = isLowerThirdOn ? 'Lower Third: ON' : 'Lower Third: OFF';
-      qLtBtn.classList.toggle('active-toggle', isLowerThirdOn);
-      tLtBtn.classList.toggle('active-toggle', isLowerThirdOn);
-
-      const qTkBtn = document.getElementById('quick-ticker-btn');
-      const tTkBtn = document.getElementById('tab-ticker-toggle');
-      qTkBtn.textContent = isTickerOn ? 'News Ticker: ON' : 'News Ticker: OFF';
-      tTkBtn.textContent = isTickerOn ? 'News Ticker: ON' : 'News Ticker: OFF';
-      qTkBtn.classList.toggle('active-toggle', isTickerOn);
-      tTkBtn.classList.toggle('active-toggle', isTickerOn);
-
-      if (hdmiWindow && !hdmiWindow.closed) {
-        const doc = hdmiWindow.document;
-        const extLt = doc.getElementById('ext-lt-box');
-        const extTk = doc.getElementById('ext-ticker-box');
-        if (extLt) {
-          doc.getElementById('ext-lt-name').textContent = ltName;
-          const extRoleEl = doc.getElementById('ext-lt-role');
-          extRoleEl.textContent = ltRole;
-          extRoleEl.style.display = ltRole ? 'block' : 'none';
-          extLt.style.display = isLowerThirdOn ? 'flex' : 'none';
-        }
-        if (extTk) {
-          doc.getElementById('ext-ticker-text').textContent = tickerText;
-          extTk.style.display = isTickerOn ? 'flex' : 'none';
-        }
-      }
-
-      renderGraphicsPresets();
-      triggerAutoSave();
-    }
-
-    function toggleLowerThird() {
-      const ltName = document.getElementById('lt-name-input').value.trim();
-      const ltRole = document.getElementById('lt-role-input').value.trim();
-      if (!isLowerThirdOn && !ltName && !ltRole) {
-        document.querySelector('[data-tab="tab-graphics"]').click();
-        document.getElementById('lt-name-input').focus();
-        return;
-      }
-      isLowerThirdOn = !isLowerThirdOn;
-      syncGraphicsOverlays();
-    }
-
-    function toggleTicker() {
-      const tickerText = document.getElementById('ticker-text-input').value.trim();
-      if (!isTickerOn && !tickerText) {
-        document.querySelector('[data-tab="tab-graphics"]').click();
-        document.getElementById('ticker-text-input').focus();
-        return;
-      }
-      isTickerOn = !isTickerOn;
-      syncGraphicsOverlays();
-    }
-
-    function renderGraphicsPresets() {
-      const ltBox = document.getElementById('lt-presets-list');
-      const tkBox = document.getElementById('ticker-presets-list');
-      const currentName = document.getElementById('lt-name-input').value.trim();
-      const currentRole = document.getElementById('lt-role-input').value.trim();
-      const currentTk = document.getElementById('ticker-text-input').value.trim();
-
-      ltBox.innerHTML = '';
-      ltPresets.forEach((p, idx) => {
-        const isActiveLive = isLowerThirdOn && p.name === currentName && p.role === currentRole;
-        const row = document.createElement('div');
-        row.className = 'preset-row' + (isActiveLive ? ' is-live-preset' : '');
-
-        const info = document.createElement('div');
-        info.className = 'preset-info';
-
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'preset-title';
-        titleSpan.textContent = p.name;
-        info.appendChild(titleSpan);
-
-        if (p.role) {
-          const subSpan = document.createElement('span');
-          subSpan.className = 'preset-sub';
-          subSpan.textContent = p.role;
-          info.appendChild(subSpan);
-        }
-
-        const btns = document.createElement('div');
-        btns.style.display = 'flex';
-        btns.style.gap = '6px';
-
-        const fireBtn = document.createElement('button');
-        fireBtn.className = isActiveLive ? 'hdr-btn hdr-btn-red' : 'hdr-btn hdr-btn-blue';
-        fireBtn.textContent = isActiveLive ? 'ON AIR (OFF)' : 'GO LIVE';
-        fireBtn.addEventListener('click', () => {
-          if (isActiveLive) {
-            isLowerThirdOn = false;
-          } else {
-            document.getElementById('lt-name-input').value = p.name;
-            document.getElementById('lt-role-input').value = p.role;
-            isLowerThirdOn = true;
-          }
-          syncGraphicsOverlays();
-        });
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'ctrl-btn';
-        delBtn.textContent = 'Delete';
-        delBtn.addEventListener('click', () => {
-          ltPresets.splice(idx, 1);
-          renderGraphicsPresets();
-          triggerAutoSave();
-        });
-
-        btns.appendChild(fireBtn);
-        btns.appendChild(delBtn);
-        row.appendChild(info);
-        row.appendChild(btns);
-        ltBox.appendChild(row);
-      });
-
-      tkBox.innerHTML = '';
-      tickerPresets.forEach((text, idx) => {
-        const isActiveLive = isTickerOn && text === currentTk;
-        const row = document.createElement('div');
-        row.className = 'preset-row' + (isActiveLive ? ' is-live-preset' : '');
-
-        const info = document.createElement('div');
-        info.className = 'preset-info';
-        const titleSpan = document.createElement('span');
-        titleSpan.className = 'preset-title';
-        titleSpan.textContent = text;
-        info.appendChild(titleSpan);
-
-        const btns = document.createElement('div');
-        btns.style.display = 'flex';
-        btns.style.gap = '6px';
-
-        const fireBtn = document.createElement('button');
-        fireBtn.className = isActiveLive ? 'hdr-btn hdr-btn-red' : 'hdr-btn hdr-btn-blue';
-        fireBtn.textContent = isActiveLive ? 'ON AIR (OFF)' : 'GO LIVE';
-        fireBtn.addEventListener('click', () => {
-          if (isActiveLive) {
-            isTickerOn = false;
-          } else {
-            document.getElementById('ticker-text-input').value = text;
-            isTickerOn = true;
-          }
-          syncGraphicsOverlays();
-        });
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'ctrl-btn';
-        delBtn.textContent = 'Delete';
-        delBtn.addEventListener('click', () => {
-          tickerPresets.splice(idx, 1);
-          renderGraphicsPresets();
-          triggerAutoSave();
-        });
-
-        btns.appendChild(fireBtn);
-        btns.appendChild(delBtn);
-        row.appendChild(info);
-        row.appendChild(btns);
-        tkBox.appendChild(row);
-      });
-    }
-
-    document.getElementById('save-lt-preset-btn').addEventListener('click', () => {
-      const name = document.getElementById('lt-name-input').value.trim();
-      const role = document.getElementById('lt-role-input').value.trim();
-      if (!name && !role) return;
-      ltPresets.push({ name: name || role, role: name ? role : '' });
-      renderGraphicsPresets();
-      triggerAutoSave();
-      showToast('Lower Third preset saved.', 'success');
-    });
-
-    document.getElementById('save-ticker-preset-btn').addEventListener('click', () => {
-      const text = document.getElementById('ticker-text-input').value.trim();
-      if (!text) return;
-      tickerPresets.push(text);
-      renderGraphicsPresets();
-      triggerAutoSave();
-      showToast('News Ticker preset saved.', 'success');
-    });
-
-    document.getElementById('clear-lt-btn').addEventListener('click', () => {
-      document.getElementById('lt-name-input').value = '';
-      document.getElementById('lt-role-input').value = '';
-      isLowerThirdOn = false;
-      syncGraphicsOverlays();
-    });
-
-    document.getElementById('clear-ticker-btn').addEventListener('click', () => {
-      document.getElementById('ticker-text-input').value = '';
-      isTickerOn = false;
-      syncGraphicsOverlays();
-    });
-
-    document.getElementById('quick-lt-btn').addEventListener('click', toggleLowerThird);
-    document.getElementById('tab-lt-toggle').addEventListener('click', toggleLowerThird);
-    document.getElementById('quick-ticker-btn').addEventListener('click', toggleTicker);
-    document.getElementById('tab-ticker-toggle').addEventListener('click', toggleTicker);
-    document.getElementById('lt-name-input').addEventListener('input', syncGraphicsOverlays);
-    document.getElementById('lt-role-input').addEventListener('input', syncGraphicsOverlays);
-    document.getElementById('ticker-text-input').addEventListener('input', syncGraphicsOverlays);
-
     // Show Cue List Logic (with Reorder Up/Down & Delete per cue, XSS-safe)
     function moveCue(idx, delta) {
       const nextIdx = idx + delta;
@@ -6624,22 +6140,6 @@
   video.is-under, img.is-under, iframe.is-under { opacity: 1; z-index: 6; }
   video.active, img.active, iframe.active { opacity: 1; z-index: 10; }
   iframe.active { pointer-events: auto; }
-  #ext-lt-box {
-    position: absolute; left: 5%; bottom: 10%; z-index: 30;
-    background: linear-gradient(90deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.94));
-    border-left: 8px solid #38bdf8; padding: 14px 28px; border-radius: 0 8px 8px 0;
-    display: none; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-  }
-  #ext-lt-name { font-size: 32px; font-weight: 800; color: #ffffff; }
-  #ext-lt-role { font-size: 20px; font-weight: 600; color: #93c5fd; margin-top: 4px; }
-  #ext-ticker-box {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 35;
-    background: #b91c1c; color: #ffffff; font-size: 22px; font-weight: 700;
-    display: none; align-items: center; overflow: hidden; border-top: 2px solid #fca5a5;
-  }
-  .t-badge { background: #0f172a; padding: 0 20px; height: 100%; display: flex; align-items: center; font-weight: 800; z-index: 2; }
-  #ext-ticker-text { white-space: nowrap; padding-left: 100%; animation: sc 20s linear infinite; }
-  @keyframes sc { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 </style>
 </head>
 <body>
@@ -6655,14 +6155,6 @@
     <video id="ext-vid-3" playsinline muted></video>
     <img id="ext-img-3" alt="">
     <iframe id="ext-yt-3" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <div id="ext-lt-box">
-      <span id="ext-lt-name"></span>
-      <span id="ext-lt-role"></span>
-    </div>
-    <div id="ext-ticker-box">
-      <span class="t-badge">LIVE</span>
-      <div id="ext-ticker-text"></div>
-    </div>
   </div>
   <script>
     document.addEventListener('dblclick', () => {
@@ -6694,7 +6186,6 @@
 
       setTimeout(() => {
         syncExternalHdmiWindow(true);
-        syncGraphicsOverlays();
         applyAspectRatioAndFit();
         updateLiveVisualState();
       }, 150);
@@ -7986,7 +7477,7 @@
 
     openHdmiBtn.addEventListener('click', openExternalHdmiWindow);
 
-    // Zero-Delay Fullscreen (promotes #program-stage-wrap directly with Graphics Overlays & Aspect Ratio intact!)
+    // Zero-Delay Fullscreen (promotes #program-stage-wrap directly with Aspect Ratio intact!)
     function enterPrimaryFullscreen() {
       ensureAudioRouter();
       programStageWrap.classList.add('is-fullscreen-stage');
@@ -8143,7 +7634,6 @@
       refreshAllDropdowns();
       applyTransitionModeUI();
       updateMixModeUI();
-      syncGraphicsOverlays();
       applyAspectRatioAndFit();
       updateLiveVisualState();
       updateLiveAudioState();
