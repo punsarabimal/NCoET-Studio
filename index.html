@@ -1661,6 +1661,45 @@
       color: #ffffff;
     }
 
+    .ctrl-btn.hdr-btn-red {
+      background: var(--tally-red);
+      border-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
+    }
+
+    .ctrl-btn.hdr-btn-red:hover {
+      background: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .pane-label.audio-mixer-header {
+      flex-wrap: nowrap;
+      min-width: 0;
+      gap: 6px;
+    }
+
+    #live-audio-status {
+      flex: 1 1 0;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .audio-mixer-controls {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    #mute-audio-btn {
+      min-width: 108px;
+      text-align: center;
+    }
+
     .transport-bar {
       display: flex;
       align-items: center;
@@ -2527,6 +2566,11 @@
         font-size: 11px;
       }
 
+      .pane-label.audio-mixer-header,
+      .audio-mixer-controls {
+        flex-wrap: wrap;
+      }
+
       .studio-footer {
         display: none;
       }
@@ -2817,13 +2861,13 @@
             </div>
 
             <div class="deck-panel">
-              <div class="pane-label">
+              <div class="pane-label audio-mixer-header">
                 <span id="live-audio-status" style="color:#10b981;">Audio Mixer - CH 1 On Air</span>
-                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <div class="audio-mixer-controls">
                   <button class="ctrl-btn active-toggle" id="audio-mix-mode-btn" title="MULTI allows playing multiple audio channels together; SOLO plays one channel at a time">Mix: MULTI</button>
                   <button class="ctrl-btn" id="master-fade-btn" title="Smoothly Fade Out / Fade In Master Audio">Fade All</button>
-                  <span id="active-bus-badge" style="color:#38bdf8;">1 Bus Active</span>
-                  <button class="ctrl-btn" id="mute-audio-btn">Mute All [Space]</button>
+                  <span id="active-bus-badge" style="color:#38bdf8; white-space:nowrap;">1 Bus Active</span>
+                  <button class="ctrl-btn" id="mute-audio-btn" aria-pressed="false" title="Click or press [Space] to mute all audio">Mute All [Space]</button>
                 </div>
               </div>
 
@@ -6189,11 +6233,17 @@
       syncExternalHdmiWindow(false);
 
       muteAudioBtn.classList.toggle('hdr-btn-red', isAudioMuted);
+      muteAudioBtn.textContent = isAudioMuted ? 'Unmute [Space]' : 'Mute All [Space]';
+      muteAudioBtn.setAttribute('aria-pressed', String(isAudioMuted));
+      muteAudioBtn.title = isAudioMuted
+        ? 'All audio is MUTED — Click or press [Space] to unmute'
+        : 'Click or press [Space] to mute all audio';
+
       if (isAudioMuted) {
-        liveAudioStatus.textContent = 'Audio Mixer - MASTER MUTED (ALL)';
+        liveAudioStatus.textContent = 'Audio Mixer - MUTED';
         liveAudioStatus.style.color = '#ef4444';
       } else if (liveChannels.length === 0) {
-        liveAudioStatus.textContent = 'Audio Mixer - ALL CH STANDBY';
+        liveAudioStatus.textContent = 'Audio Mixer - STANDBY';
         liveAudioStatus.style.color = '#94a3b8';
       } else {
         liveAudioStatus.textContent = 'Audio Mixer - ' + liveChannels.join(' + ') + ' On Air';
