@@ -297,27 +297,6 @@
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
     }
 
-    /* Dedicated Display Safe Exit / Lock Protection Button */
-    .display-lock-btn {
-      background: rgba(100, 116, 139, 0.16);
-      border-color: var(--border-strong);
-      color: var(--text-secondary);
-      font-weight: 700;
-    }
-
-    .display-lock-btn.is-protected {
-      background: rgba(6, 182, 212, 0.16);
-      border-color: #38bdf8;
-      color: #7dd3fc;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
-    }
-
-    .display-lock-btn.is-protected:hover {
-      background: rgba(6, 182, 212, 0.24);
-      border-color: #7dd3fc;
-      color: #e0f2fe;
-    }
-
     /* Master Console Lock Button (Always clickable even when locked) */
     .key-lock-btn {
       position: relative;
@@ -2634,9 +2613,8 @@
           </div>
         </div>
         <button class="hdr-btn key-lock-btn" id="key-lock-btn" title="Single-Click to Lock Keys &amp; Mouse | Double-Click to Unlock">Console: UNLOCKED</button>
-        <button class="hdr-btn display-launch-btn" id="open-hdmi-btn" title="Open Clean External Stage Display Window">&#128421; Display</button>
-        <button type="button" class="hdr-btn display-lock-btn is-protected" id="display-lock-btn" title="Display Protection ON: Double-click exit &amp; accidental close blocked. Double-click here or press Ctrl+Shift+U to unlock.">&#128274; Display Lock: ON</button>
-        <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn">Fullscreen</button>
+        <button class="hdr-btn display-launch-btn" id="open-hdmi-btn" title="Open Clean External Stage Display Window (Hold ESC to exit)">&#128421; Display</button>
+        <button class="hdr-btn hdr-btn-red" id="fullscreen-here-btn" title="Enter Fullscreen Stage (Hold ESC to exit)">Fullscreen</button>
       </div>
     </header>
 
@@ -3086,7 +3064,7 @@
     <!-- Bottom Status Strip -->
     <footer class="studio-footer" id="studio-footer">
       <span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout &bull; [L] Live Console</span>
-      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Esc] Exit</span>
+      <span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Hold Esc] Exit Fullscreen</span>
     </footer>
   </div>
 
@@ -3347,7 +3325,7 @@
         keyLockBtn.classList.remove('is-locked');
         keyLockBtn.innerHTML = '&#128275; Console: UNLOCKED';
         if (studioFooter) {
-          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout &bull; [L] Live Console</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Ctrl+Shift+U] Display Lock</span>';
+          studioFooter.innerHTML = '<span>Video: [1][2][3] On Air &bull; [A][S][D] Stop/Play &bull; [Q][W][E] Freeze &bull; [B] Blackout &bull; [L] Live Console</span><span>Audio: [4][5][6] On Air &bull; [Z][X][C] Stop/Play &bull; [Space] Mute All &bull; [Hold Esc] Exit Fullscreen</span>';
         }
       }
     }
@@ -6477,9 +6455,8 @@
       }
     }
 
-    // Dedicated Display Protection (Safe Exit Control)
-    let isDisplayProtected = true;
-    const displayLockBtn = document.getElementById('display-lock-btn');
+    // Always-On Fullscreen & External Display Protection (Hold ESC to Exit Safely)
+    const ESC_HOLD_EXIT_MS = 1200;
 
     function applyKeyboardEscLock(targetWin, shouldLock) {
       try {
@@ -6496,66 +6473,6 @@
       } catch (e) {}
     }
 
-    function syncDisplayProtectionState() {
-      if (displayLockBtn) {
-        displayLockBtn.classList.toggle('is-protected', isDisplayProtected);
-        displayLockBtn.innerHTML = isDisplayProtected
-          ? '&#128274; Display Lock: ON'
-          : '&#128275; Display Lock: OFF';
-        displayLockBtn.title = isDisplayProtected
-          ? 'Display Protected: Double-click exit, ESC tap & accidental close blocked. Double-click here or press Ctrl+Shift+U to unlock.'
-          : 'Display Unlocked: Safe to exit fullscreen or close display. Single-click here or press Ctrl+Shift+U to re-lock.';
-      }
-
-      if (hdmiWindow && !hdmiWindow.closed) {
-        try {
-          hdmiWindow.__stageCastDisplayProtected = isDisplayProtected;
-        } catch (e) {}
-        applyKeyboardEscLock(hdmiWindow, isDisplayProtected);
-        hdmiWinStatus.textContent = isDisplayProtected
-          ? 'Display: Open (Protected)'
-          : 'Display: Open (Unlocked - Safe Exit)';
-        hdmiWinStatus.style.color = isDisplayProtected ? '#10b981' : '#f59e0b';
-      }
-
-      applyKeyboardEscLock(window, isDisplayProtected && programStageWrap.classList.contains('is-fullscreen-stage'));
-    }
-
-    function setDisplayProtected(nextProtected, silent) {
-      isDisplayProtected = Boolean(nextProtected);
-      syncDisplayProtectionState();
-      if (!silent && !programStageWrap.classList.contains('is-fullscreen-stage')) {
-        showToast(
-          isDisplayProtected
-            ? 'Display Lock ON — Double-click exit & accidental close blocked.'
-            : 'Display Unlocked — Safe to exit fullscreen or close display.',
-          isDisplayProtected ? 'success' : 'warn'
-        );
-      }
-    }
-
-    window.__stageCastToggleDisplayProtection = function() {
-      setDisplayProtected(!isDisplayProtected, false);
-    };
-
-    if (displayLockBtn) {
-      displayLockBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!isDisplayProtected) {
-          setDisplayProtected(true, false);
-        } else if (e.detail === 1) {
-          showToast('Display Lock is ON — Double-click this button or press Ctrl+Shift+U to unlock.', 'info');
-        }
-      });
-
-      displayLockBtn.addEventListener('dblclick', (e) => {
-        e.stopPropagation();
-        if (isDisplayProtected) {
-          setDisplayProtected(false, false);
-        }
-      });
-    }
-
     function openExternalHdmiWindow() {
       if (hdmiWindow && !hdmiWindow.closed) {
         hdmiWindow.focus();
@@ -6569,7 +6486,6 @@
       }
 
       const transMs = getTransitionMs() + 'ms';
-      const initialProtected = isDisplayProtected ? 'true' : 'false';
       const doc = hdmiWindow.document;
       doc.open();
       doc.write(`<!DOCTYPE html>
@@ -6624,12 +6540,22 @@
     <iframe id="ext-yt-3" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
   </div>
   <script>
-    window.__stageCastDisplayProtected = ${initialProtected};
+    const EXT_ESC_HOLD_MS = ${ESC_HOLD_EXIT_MS};
+    let extEscHoldTimer = null;
+    let extEscHoldTriggered = false;
+    window.__stageCastAllowClose = false;
+
+    function cancelExtEscHold() {
+      if (extEscHoldTimer) {
+        clearTimeout(extEscHoldTimer);
+        extEscHoldTimer = null;
+      }
+    }
 
     function syncExtEscLock() {
       try {
         if (!navigator.keyboard) return;
-        if (window.__stageCastDisplayProtected && document.fullscreenElement) {
+        if (document.fullscreenElement) {
           if (typeof navigator.keyboard.lock === 'function') {
             navigator.keyboard.lock(['Escape']).catch(() => {});
           }
@@ -6642,40 +6568,49 @@
     document.addEventListener('dblclick', (e) => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().then(syncExtEscLock).catch(() => {});
-      } else if (!window.__stageCastDisplayProtected) {
-        document.exitFullscreen().catch(() => {});
       } else {
+        // Block accidental double-click exit while fullscreen; Hold ESC to exit safely
         e.preventDefault();
         e.stopPropagation();
       }
     });
 
-    document.addEventListener('fullscreenchange', syncExtEscLock);
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        cancelExtEscHold();
+      }
+      syncExtEscLock();
+    });
 
     document.addEventListener('contextmenu', (e) => {
-      if (window.__stageCastDisplayProtected) {
-        e.preventDefault();
-      }
+      e.preventDefault();
     });
 
     window.addEventListener('keydown', (e) => {
       const k = (e.key || '').toUpperCase();
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'U') {
+      if (e.key === 'Escape' || k === 'ESCAPE') {
         e.preventDefault();
         e.stopPropagation();
-        try {
-          if (window.opener && typeof window.opener.__stageCastToggleDisplayProtection === 'function') {
-            window.opener.__stageCastToggleDisplayProtection();
-          } else {
-            window.__stageCastDisplayProtected = !window.__stageCastDisplayProtected;
-            syncExtEscLock();
-          }
-        } catch (err) {}
+        if (!extEscHoldTriggered && !extEscHoldTimer) {
+          extEscHoldTimer = setTimeout(() => {
+            extEscHoldTimer = null;
+            extEscHoldTriggered = true;
+            if (document.fullscreenElement) {
+              try {
+                if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
+                  navigator.keyboard.unlock();
+                }
+              } catch (err) {}
+              document.exitFullscreen().catch(() => {});
+            } else {
+              window.__stageCastAllowClose = true;
+              window.close();
+            }
+          }, EXT_ESC_HOLD_MS);
+        }
         return;
       }
-      if (!window.__stageCastDisplayProtected) return;
       if (
-        e.key === 'Escape' ||
         e.key === 'F5' ||
         e.key === 'F11' ||
         ((e.ctrlKey || e.metaKey) && (k === 'W' || k === 'R'))
@@ -6685,8 +6620,20 @@
       }
     }, true);
 
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Escape' || (e.key || '').toUpperCase() === 'ESCAPE') {
+        cancelExtEscHold();
+        extEscHoldTriggered = false;
+      }
+    }, true);
+
+    window.addEventListener('blur', () => {
+      cancelExtEscHold();
+      extEscHoldTriggered = false;
+    });
+
     window.addEventListener('beforeunload', (e) => {
-      if (window.__stageCastDisplayProtected) {
+      if (!window.__stageCastAllowClose) {
         e.preventDefault();
         e.returnValue = '';
         return '';
@@ -6699,7 +6646,8 @@
 
       openHdmiBtn.classList.add('is-active');
       openHdmiBtn.innerHTML = '&#128421; Display (ON)';
-      syncDisplayProtectionState();
+      hdmiWinStatus.textContent = 'Display: Open';
+      hdmiWinStatus.style.color = '#10b981';
 
       // Cleanup ONLY when the window actually closes (not on cancelled beforeunload!)
       const handleExtClosed = () => {
@@ -6717,7 +6665,7 @@
 
       setTimeout(() => {
         syncExternalHdmiWindow(true);
-        syncDisplayProtectionState();
+        applyKeyboardEscLock(hdmiWindow, true);
         applyAspectRatioAndFit();
         updateLiveVisualState();
       }, 150);
@@ -8143,20 +8091,43 @@
 
     openHdmiBtn.addEventListener('click', openExternalHdmiWindow);
 
-    // Zero-Delay Fullscreen (promotes #program-stage-wrap directly with Aspect Ratio & Safe Exit Protection!)
+    // Zero-Delay Fullscreen (promotes #program-stage-wrap directly with Always-On Protection — Hold ESC to Exit!)
+    let primaryEscHoldTimer = null;
+    let primaryEscHoldTriggered = false;
+
+    function cancelPrimaryEscHold() {
+      if (primaryEscHoldTimer) {
+        clearTimeout(primaryEscHoldTimer);
+        primaryEscHoldTimer = null;
+      }
+    }
+
+    function isPrimaryFullscreenActive() {
+      return programStageWrap.classList.contains('is-fullscreen-stage') || Boolean(document.fullscreenElement);
+    }
+
+    function isExternalFullscreenActive() {
+      try {
+        return Boolean(hdmiWindow && !hdmiWindow.closed && hdmiWindow.document && hdmiWindow.document.fullscreenElement);
+      } catch (e) {
+        return false;
+      }
+    }
+
     function enterPrimaryFullscreen() {
       ensureAudioRouter();
       programStageWrap.classList.add('is-fullscreen-stage');
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen()
-          .then(() => applyKeyboardEscLock(window, isDisplayProtected))
+          .then(() => applyKeyboardEscLock(window, true))
           .catch(() => {});
       } else {
-        applyKeyboardEscLock(window, isDisplayProtected);
+        applyKeyboardEscLock(window, true);
       }
     }
 
     function exitPrimaryFullscreen() {
+      cancelPrimaryEscHold();
       programStageWrap.classList.remove('is-fullscreen-stage');
       applyKeyboardEscLock(window, false);
       if (document.fullscreenElement) {
@@ -8168,27 +8139,25 @@
 
     programStageWrap.addEventListener('dblclick', (e) => {
       if (programStageWrap.classList.contains('is-fullscreen-stage')) {
-        if (isDisplayProtected) {
-          e.preventDefault();
-          e.stopPropagation();
-          return;
-        }
-        exitPrimaryFullscreen();
+        // Block accidental double-click exit; Hold ESC to exit safely
+        e.preventDefault();
+        e.stopPropagation();
       }
     });
 
     programStageWrap.addEventListener('contextmenu', (e) => {
-      if (programStageWrap.classList.contains('is-fullscreen-stage') && isDisplayProtected) {
+      if (programStageWrap.classList.contains('is-fullscreen-stage')) {
         e.preventDefault();
       }
     });
 
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && programStageWrap.classList.contains('is-fullscreen-stage')) {
+        cancelPrimaryEscHold();
         programStageWrap.classList.remove('is-fullscreen-stage');
         applyKeyboardEscLock(window, false);
       } else if (document.fullscreenElement && programStageWrap.classList.contains('is-fullscreen-stage')) {
-        applyKeyboardEscLock(window, isDisplayProtected);
+        applyKeyboardEscLock(window, true);
       }
     });
 
@@ -8206,18 +8175,60 @@
     window.addEventListener('keydown', (e) => {
       const key = (e.key || '').toUpperCase();
 
-      // Safe Exit Shortcut: Ctrl+Shift+U toggles Display Protection even during fullscreen
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && key === 'U') {
-        e.preventDefault();
-        e.stopPropagation();
-        if (programStageWrap.classList.contains('is-fullscreen-stage') && isDisplayProtected) {
-          setDisplayProtected(false, true);
-          exitPrimaryFullscreen();
-          showToast('Display Unlocked & Exited Fullscreen (Ctrl+Shift+U).', 'warn');
-        } else {
-          setDisplayProtected(!isDisplayProtected, false);
+      // Always-On Fullscreen Protection: Single ESC tap & accidental refresh/close are blocked.
+      // Holding ESC continuously exits fullscreen safely (even if Console Lock is active).
+      if (isPrimaryFullscreenActive()) {
+        if (
+          e.key === 'F5' ||
+          e.key === 'F11' ||
+          ((e.ctrlKey || e.metaKey) && (key === 'W' || key === 'R'))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
         }
-        return;
+        if (e.key === 'Escape' || key === 'ESCAPE') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!primaryEscHoldTriggered && !primaryEscHoldTimer) {
+            primaryEscHoldTimer = setTimeout(() => {
+              primaryEscHoldTimer = null;
+              primaryEscHoldTriggered = true;
+              exitPrimaryFullscreen();
+              showToast('Exited Fullscreen (Hold ESC).', 'info');
+            }, ESC_HOLD_EXIT_MS);
+          }
+          return;
+        }
+      } else if (isExternalFullscreenActive() && (e.key === 'Escape' || key === 'ESCAPE')) {
+        const anyOverlayOpen =
+          (projectDropdown && projectDropdown.classList.contains('open')) ||
+          confirmResetModal.classList.contains('active') ||
+          folderModal.classList.contains('active') ||
+          deleteFolderModal.classList.contains('active') ||
+          saveShowModal.classList.contains('active') ||
+          confirmDeleteModal.classList.contains('active') ||
+          linkModal.classList.contains('active');
+        if (!anyOverlayOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!primaryEscHoldTriggered && !primaryEscHoldTimer) {
+            primaryEscHoldTimer = setTimeout(() => {
+              primaryEscHoldTimer = null;
+              primaryEscHoldTriggered = true;
+              try {
+                if (hdmiWindow && !hdmiWindow.closed) {
+                  applyKeyboardEscLock(hdmiWindow, false);
+                  if (hdmiWindow.document && hdmiWindow.document.fullscreenElement) {
+                    hdmiWindow.document.exitFullscreen().catch(() => {});
+                  }
+                }
+              } catch (err) {}
+              showToast('External Display exited Fullscreen (Hold ESC).', 'info');
+            }, ESC_HOLD_EXIT_MS);
+          }
+          return;
+        }
       }
 
       if (isConsoleLocked) {
@@ -8261,21 +8272,6 @@
         if (linkModal.classList.contains('active')) {
           linkModal.classList.remove('active');
           return;
-        }
-        if (programStageWrap.classList.contains('is-fullscreen-stage')) {
-          if (isDisplayProtected) {
-            e.preventDefault();
-            return;
-          }
-          exitPrimaryFullscreen();
-          return;
-        }
-        if (document.fullscreenElement) {
-          if (isDisplayProtected) {
-            e.preventDefault();
-            return;
-          }
-          document.exitFullscreen().catch(() => {});
         }
         return;
       }
@@ -8327,9 +8323,21 @@
       }
     }, true);
 
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Escape' || (e.key || '').toUpperCase() === 'ESCAPE') {
+        cancelPrimaryEscHold();
+        primaryEscHoldTriggered = false;
+      }
+    }, true);
+
+    window.addEventListener('blur', () => {
+      cancelPrimaryEscHold();
+      primaryEscHoldTriggered = false;
+    });
+
     window.addEventListener('beforeunload', (e) => {
       const displayIsLive = programStageWrap.classList.contains('is-fullscreen-stage') || (hdmiWindow && !hdmiWindow.closed);
-      if (isDisplayProtected && displayIsLive) {
+      if (displayIsLive) {
         e.preventDefault();
         e.returnValue = '';
         return '';
@@ -8343,7 +8351,6 @@
     // Initialize UI & Restore IndexedDB Local Media + Custom SFX + Browser Auto-Save
     async function bootstrapStageCast() {
       updateConsoleLockUI();
-      syncDisplayProtectionState();
       renderSidebar();
       buildVideoUI();
       buildAudioUI();
